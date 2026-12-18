@@ -1,6 +1,6 @@
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/logo-dark.svg"><img src="docs/media/logo-light.svg" alt="Tidepool" width="300"></picture></h1>
 
-<p align="center"><img src="docs/media/tidepool.gif" width="100%" alt="One pool shown three ways, with slanted lines between them: as round LEDs, smooth, and as square pixels. A garden pond with koi, a reef and the deep sea follow each other."></p>
+<p align="center"><a href="https://phantomoffkanagawa.github.io/tidepool/welcome/"><img src="docs/media/pool-three-ways.gif" width="100%" alt="One pool shown three ways, with slanted lines between them: as round LEDs, smooth, and as square pixels. A garden pond with koi, a reef and the deep sea follow each other."></a></p>
 
 <p align="center">A pool seen from above, as a web page and as firmware for an LED panel.</p>
 
