@@ -1,10 +1,12 @@
-# Tidepool
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/logo-dark.svg"><img src="docs/media/logo-light.svg" alt="Tidepool" width="300"></picture></h1>
 
-<p align="center"><img src="docs/media/tidepool.gif" width="272" alt="A 32 by 32 LED panel showing three pools in turn: koi in a garden pond, a reef, and the deep sea."></p>
+<p align="center"><img src="docs/media/tidepool.gif" width="100%" alt="One pool shown three ways, with slanted lines between them: as round LEDs, smooth, and as square pixels. A garden pond with koi, a reef and the deep sea follow each other."></p>
 
-A pool seen from above, as a web page and as firmware for an LED panel.
+<p align="center">A pool seen from above, as a web page and as firmware for an LED panel.</p>
 
-See it live: [the pool](https://phantomoffkanagawa.github.io/tidepool/), [what it is](https://phantomoffkanagawa.github.io/tidepool/welcome/), [install it on a panel](https://phantomoffkanagawa.github.io/tidepool/install/).
+<p align="center"><a href="https://github.com/PhantomOffKanagawa/tidepool/releases/latest"><img src="https://img.shields.io/github/v/release/PhantomOffKanagawa/tidepool?label=release&style=flat-square&labelColor=0d343a&color=45b5c4" alt="Latest release"></a> <a href="https://github.com/PhantomOffKanagawa/tidepool/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/PhantomOffKanagawa/tidepool/test.yml?branch=main&label=tests&style=flat-square&labelColor=0d343a" alt="Tests"></a> <a href="https://esphome.io/"><img src="https://img.shields.io/badge/ESPHome-2026.12-45b5c4?style=flat-square&labelColor=0d343a&logo=esphome&logoColor=e8eaed" alt="ESPHome 2026.12"></a> <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-ready-ffb050?style=flat-square&labelColor=0d343a&logo=homeassistant&logoColor=e8eaed" alt="Works with Home Assistant"></a> <a href="LICENSE"><img src="https://img.shields.io/github/license/PhantomOffKanagawa/tidepool?style=flat-square&labelColor=0d343a&color=45b5c4" alt="MIT license"></a></p>
+
+<p align="center"><a href="https://phantomoffkanagawa.github.io/tidepool/welcome/"><img src="docs/media/link-what.gif" width="32%" alt="What it is"></a> <a href="https://phantomoffkanagawa.github.io/tidepool/"><img src="docs/media/link-live.gif" width="32%" alt="See it live"></a> <a href="https://phantomoffkanagawa.github.io/tidepool/install/"><img src="docs/media/link-install.gif" width="32%" alt="Install it on a panel"></a></p>
 
 Every animal is a jointed skeleton that swims, schools, hunts, eats, lays eggs and grows old. The air of the room reaches the pool: with much CO₂ the animals slow down and lose their color under a murky haze, warmth turns the light amber and makes everything hungrier while cold turns it blue and slows the swimmers, plants stand tall in damp air and short in dry air, and fine dust drifts past as silt.
 
