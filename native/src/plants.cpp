@@ -77,7 +77,7 @@ struct Artist {
     if (!ink && glow > 0) for (int q = 3; q > 0; q--) { const int R = led(size * 1.9f * q / 3); part.ellipse(at.x, at.y, R, R, 0); put(tip, (int)(glow * 30)); }
     const int n = clampi((int)fminf(count, size * 5 / UNIT + 4), 4, 30);
     for (int out = 1; out >= 0; out--) {
-      for (int k = 0; k < n; k++) if ((k % 3 != 0) == out) { const float a = k * TAU_F / n + dice(i, 100 + k, -.15f, .15f) + sway(.9f, dice(i, 200 + k) * 6) * .16f * wave, l = size * (out ? 1 : .6f) * dice(i, 300 + k, .85f, 1.1f), lx = (s.bx + s.px) * l * 1.6f, ly = (s.by + s.py) * l * 1.6f; part.stroke((const Pt[2]){at, {at.x + led(cosf(a) * l + lx), at.y + led(sinf(a) * l + ly)}}, 2, wide(width), false); }
+      for (int k = 0; k < n; k++) if ((k % 3 != 0) == out) { const float a = k * TAU_F / n + dice(i, 100 + k, -.15f, .15f) + sway(.9f, dice(i, 200 + k) * 6) * .16f * wave, l = size * (out ? 1 : .6f) * dice(i, 300 + k, .85f, 1.1f), lx = (s.bx + s.px) * l * 1.6f, ly = (s.by + s.py) * l * 1.6f; const Pt arm[2] = {at, {at.x + led(cosf(a) * l + lx), at.y + led(sinf(a) * l + ly)}}; part.stroke(arm, 2, wide(width), false); }
       toRgb(col, c, tint, out ? -7 : 5); put(col, 256);
     }
     if (!ink) { const int R = led(size) / 2; part.ellipse(at.x, at.y, R, R, 0); put(tip, 256); } // on LEDs: a bright middle in a soft ring
