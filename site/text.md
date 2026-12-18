@@ -41,6 +41,11 @@ QA Testing Panel
 
 Tidepool: a small sea that answers to your room
 
+### social.alt
+> Describes the picture that a chat or a social site shows beside a link to the site, for people who cannot see it.
+
+A pool with koi seen from above, drawn three ways: as round LEDs, smooth, and as square pixels.
+
 ### welcome.description
 > Search results and link previews. Fits 200.
 

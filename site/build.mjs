@@ -26,7 +26,7 @@ import { boards } from './src/install/boards.mjs';
 import { check, forBundle, place, t, th } from './text.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const { values: o } = parseArgs({ options: { root: { type: 'string', default: join(here, '..') }, downloads: { type: 'string', default: 'https://github.com/PhantomOffKanagawa/tidepool/releases/latest/download/' }, out: { type: 'string', default: join(here, 'dist') } } });
+const { values: o } = parseArgs({ options: { root: { type: 'string', default: join(here, '..') }, downloads: { type: 'string', default: 'https://github.com/PhantomOffKanagawa/tidepool/releases/latest/download/' }, out: { type: 'string', default: join(here, 'dist') }, address: { type: 'string', default: 'https://phantomoffkanagawa.github.io/tidepool/' } } });
 const root = resolve(o.root), dist = resolve(o.out), src = join(here, 'src');
 
 /* ---- the words: site/text.md, checked against the code before anything is built ---- */
@@ -112,8 +112,15 @@ h2{font-size:18px;margin:0 0 4px}p{margin:0 0 12px;color:var(--soft);max-width:6
 }
 
 /* ---- write the site ---- */
+/** What a chat or a social site shows for a link to a page: its title, its description and the site's picture (src/social.png, 1200 x 630).
+ *  They want whole addresses, so the site's own address is an option (--address). */
+const shared = (html, path) => {
+  const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? esc(t('name')), about = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '', at = o.address.replace(/\/?$/, '/');
+  const tags = [['og:type', 'website'], ['og:site_name', esc(t('name'))], ['og:title', title], ['og:description', about], ['og:url', at + path], ['og:image', at + 'social.png'], ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:alt', esc(t('social.alt'))]].filter(([, v]) => v).map(([k, v]) => `<meta property="${k}" content="${v}">`).join('');
+  return html.replace('</head>', () => `${tags}<meta name="twitter:card" content="summary_large_image"></head>`);
+};
 rmSync(dist, { recursive: true, force: true });
-const files = { 'index.html': pool, 'welcome/index.html': page(join(src, 'index.html'), css, welcome.js, { up: '../', pwa: true, more: { mark: markSvg(BRAND) } }), 'install/index.html': installPage('../'), 'qa/index.html': qa,
+const files = { 'index.html': shared(pool, ''), 'welcome/index.html': shared(page(join(src, 'index.html'), css, welcome.js, { up: '../', pwa: true, more: { mark: markSvg(BRAND) } }), 'welcome/'), 'install/index.html': shared(installPage('../'), 'install/'), 'qa/index.html': shared(qa, 'qa/'), 'social.png': readFileSync(join(src, 'social.png')),
   'manifest.webmanifest': manifest(), 'NOTICES.txt': notices, ...icons(), ...brandSheet(),
   // GitHub Pages: no Jekyll, and a page for addresses that are not there, which finds the site's root by itself (it may be served at /<name>/).
   '.nojekyll': '', '404.html': `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${th('lost.title')}</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:8px;background:#040c0e;color:#e8eaed;font:16px/1.5 sans-serif;text-align:center}a{color:#7fe0ec}</style></head><body><p>${th('lost.text')}</p><p><a id="home" href="/">${th('lost.home')}</a> · <a id="welcome" href="/welcome/">${th('lost.about')}</a></p><script>const b=location.hostname.endsWith('github.io')?'/'+location.pathname.split('/')[1]+'/':'/';document.getElementById('home').href=b;document.getElementById('welcome').href=b+'welcome/'</script></body></html>` };
