@@ -3072,6 +3072,7 @@ kbd{justify-self:start;min-width:22px;padding:2px 6px;border-radius:4px;backgrou
   var LIFE = [["10m", "10 min", 1], ["1h", "1 hour", 6], ["6h", "6 hours", 36], ["7d", "a week", 7 * 86400 / 600], ["30d", "a month", 30 * 86400 / 600]];
   var SHARP = [[0, "Automatic"], [0.5, "Half a million"], [1, "1 million"], [2, "2 million"], [4, "4 million"], [Infinity, "Every pixel"]];
   var view = (units2, zoom) => units2 > 0 ? clamp(Math.round(units2), 100, 1600) : zoom > 0 && zoom !== 1 ? clamp(Math.round(usualView(Math.min(globalThis.innerWidth || 800, globalThis.innerHeight || 800)) / zoom / 10) * 10, 100, 1600) : 0;
+  var LED = 15;
   function readHash(text2 = location.hash) {
     const t = text2.replace(/^#/, "").toLowerCase().replace(/temp--/, "temp-m").split("-"), has = (k) => t.includes(k), after = (k) => {
       const i = t.indexOf(k);
@@ -3081,13 +3082,13 @@ kbd{justify-self:start;min-width:22px;padding:2px 6px;border-radius:4px;backgrou
       const v = after(k);
       return /^m?\d+(\.\d+)?$/.test(v || "") ? +v.replace("m", "-") : d;
     };
-    const size = t.map((x) => /^(\d+)x(\d+)$/.exec(x)).find(Boolean), fit = t.map((x) => /^w(\d+)$/.exec(x)).find(Boolean), on = (has("pixel") || !!size) && !has("smooth");
+    const size = t.map((x) => /^(\d+)x(\d+)$/.exec(x)).find(Boolean), fit = t.map((x) => /^w(\d+)$/.exec(x)).find(Boolean), on = !has("smooth");
     return {
       area: registries.areas.ids().find((id) => has(id.toLowerCase())) || "pond",
       pixels: {
         on,
         fit: !size,
-        led: has("led") ? clamp(n2("led", 0), 3, 60) : 0,
+        led: has("led") ? clamp(n2("led", 0), 3, 60) : size || fit ? 0 : LED,
         view: view(n2("view", 0), n2("zoom", 100) / 100),
         margin: clamp(n2("margin", 15) / 100, 0, 1.5),
         crowd: clamp(n2("crowd", 100) / 100, 0.2, 3),
@@ -3123,11 +3124,10 @@ kbd{justify-self:start;min-width:22px;padding:2px 6px;border-radius:4px;backgrou
       if (v !== d) t.push(k, v);
     };
     if (s.area !== "pond") t.push(s.area);
-    if (p.on || !p.fit || p.cols !== 96 || p.led) {
-      t.push(p.on ? "pixel" : "smooth", p.fit ? "w" + p.cols : p.cols + "x" + p.rows);
-    }
+    const usual2 = p.on && p.fit && p.led === LED;
+    if (!usual2) t.push(p.on ? "pixel" : "smooth", p.fit ? "w" + p.cols : p.cols + "x" + p.rows);
     if (p.shape !== "round") t.push(p.shape);
-    if (p.fit) opt("led", p.led, 0);
+    if (p.fit && !usual2) opt("led", p.led, 0);
     opt("gap", Math.round(p.gap * 100), 14);
     opt("fill", Math.round(p.fill * 100), 100);
     if (!p.vivid) t.push("flat");

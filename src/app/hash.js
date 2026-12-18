@@ -19,14 +19,16 @@ export const LIFE = [['10m', '10 min', 1], ['1h', '1 hour', 6], ['6h', '6 hours'
 export const SHARP = [[0, 'Automatic'], [.5, 'Half a million'], [1, '1 million'], [2, '2 million'], [4, '4 million'], [Infinity, 'Every pixel']];
 /** 0: as fits the window. Older addresses have a zoom instead. */
 const view = (units, zoom) => units > 0 ? clamp(Math.round(units), 100, 1600) : zoom > 0 && zoom !== 1 ? clamp(Math.round(usualView(Math.min(globalThis.innerWidth || 800, globalThis.innerHeight || 800)) / zoom / 10) * 10, 100, 1600) : 0;
+/** The page opens on LEDs of this many pixels, as many as fit the window; an address that names a size or a number of LEDs across says otherwise. */
+const LED = 15;
 export function readHash(text = location.hash) {
   const t = text.replace(/^#/, '').toLowerCase().replace(/temp--/, 'temp-m').split('-'), has = k => t.includes(k), after = k => { const i = t.indexOf(k); return i < 0 ? undefined : t[i + 1]; };
   const n = (k, d) => { const v = after(k); return /^m?\d+(\.\d+)?$/.test(v || '') ? +v.replace('m', '-') : d; };
-  const size = t.map(x => /^(\d+)x(\d+)$/.exec(x)).find(Boolean), fit = t.map(x => /^w(\d+)$/.exec(x)).find(Boolean), on = (has('pixel') || !!size) && !has('smooth');
+  const size = t.map(x => /^(\d+)x(\d+)$/.exec(x)).find(Boolean), fit = t.map(x => /^w(\d+)$/.exec(x)).find(Boolean), on = !has('smooth');
   return {
     area: registries.areas.ids().find(id => has(id.toLowerCase())) || 'pond',
     pixels: {
-      on, fit: !size, led: has('led') ? clamp(n('led', 0), 3, 60) : 0, view: view(n('view', 0), n('zoom', 100) / 100), margin: clamp(n('margin', 15) / 100, 0, 1.5), crowd: clamp(n('crowd', 100) / 100, .2, 3), floor: clamp(n('floor', 100) / 100, .1, 1),
+      on, fit: !size, led: has('led') ? clamp(n('led', 0), 3, 60) : size || fit ? 0 : LED, view: view(n('view', 0), n('zoom', 100) / 100), margin: clamp(n('margin', 15) / 100, 0, 1.5), crowd: clamp(n('crowd', 100) / 100, .2, 3), floor: clamp(n('floor', 100) / 100, .1, 1),
       cols: size ? clamp(+size[1], 8, 512) : fit ? clamp(+fit[1], 8, 512) : 96, rows: size ? clamp(+size[2], 8, 512) : 78, fill: clamp(n('fill', 100) / 100, .2, 1),
       wrap: has('wrap'), shape: has('square') ? 'square' : has('plain') ? 'plain' : 'round', gap: clamp(n('gap', 14) / 100, 0, .7), vivid: !has('flat'), glide: !has('still'), sharp: after('sharp') === 'max' ? Infinity : SHARP.some(([v]) => v === n('sharp', 0)) ? n('sharp', 0) : 0
     },
@@ -37,8 +39,8 @@ export function readHash(text = location.hash) {
 export function writeHash(app) {
   const s = app.settings, p = s.pixels, a = app.pool.airTarget, t = [], opt = (k, v, d) => { if (v !== d) t.push(k, v); };
   if (s.area !== 'pond') t.push(s.area);
-  if (p.on || !p.fit || p.cols !== 96 || p.led) { t.push(p.on ? 'pixel' : 'smooth', p.fit ? 'w' + p.cols : p.cols + 'x' + p.rows); }
-  if (p.shape !== 'round') t.push(p.shape); if (p.fit) opt('led', p.led, 0); opt('gap', Math.round(p.gap * 100), 14); opt('fill', Math.round(p.fill * 100), 100); if (!p.vivid) t.push('flat'); if (!p.glide) t.push('still'); if (p.sharp) t.push('sharp', p.sharp === Infinity ? 'max' : p.sharp);
+  const usual = p.on && p.fit && p.led === LED; if (!usual) t.push(p.on ? 'pixel' : 'smooth', p.fit ? 'w' + p.cols : p.cols + 'x' + p.rows);
+  if (p.shape !== 'round') t.push(p.shape); if (p.fit && !usual) opt('led', p.led, 0); opt('gap', Math.round(p.gap * 100), 14); opt('fill', Math.round(p.fill * 100), 100); if (!p.vivid) t.push('flat'); if (!p.glide) t.push('still'); if (p.sharp) t.push('sharp', p.sharp === Infinity ? 'max' : p.sharp);
   if (p.wrap) t.push('wrap'); opt('view', p.view, 0); for (const [k, d] of [['margin', 15], ['crowd', 100], ['floor', 100]]) opt(k, Math.round(p[k] * 100), d);
   for (const k of ['eggs', 'bones', 'readings', 'fps']) if (s[k]) t.push(k); if (s.life) t.push('life', LIFE[s.life][0]);
   if (app.pool.demo) t.push('demo'); else { opt('co2', Math.round(a.co2), 600); const temp = a.temp === COMFORT ? COMFORT : Math.round(a.temp * 2) / 2; opt('temp', temp < 0 ? 'm' + -temp : temp, COMFORT); opt('hum', Math.round(a.hum), 50); opt('pm', Math.round(a.pm), 5); }
