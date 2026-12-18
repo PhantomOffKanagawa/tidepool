@@ -1,0 +1,11 @@
+{
+  "id": "home",
+  "name": "Keep a home",
+  "help": "Picks a nearby plant and stays around it.",
+  "order": 30,
+  "fields": [
+    { "type": "num", "key": "radius", "label": "Wanders this far", "min": 10, "max": 400, "step": 5, "def": 60, "help": "How far from its home it goes, in pool units." },
+    { "type": "num", "key": "pull", "label": "How strongly it is drawn back", "min": 0.2, "max": 4, "step": 0.1, "def": 1, "help": "Low: it drifts off now and then. High: it hardly leaves." },
+    { "type": "ref", "key": "plant", "label": "Plant id, #tag or any", "to": ["plants"], "tags": "plants", "words": ["any", "*"], "def": "any", "help": "Which plants it means. Examples: seagrass, #shelter, any." }
+  ]
+}

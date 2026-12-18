@@ -1,0 +1,15 @@
+{
+  "id": "dunkleosteus",
+  "eye": [0.0208, 0.0725, 0.0129],
+  "drivers": {},
+  "beat": { "rate": 0.315, "speed": 0.385, "effort": 0.28 },
+  "water": { "along": 0.9, "side": 25, "carry": 0.35 },
+  "vary": { "wide": 0.038, "long": 0, "limbs": 0 },
+  "parts": [
+    { "kind": "tailfin", "name": "Tail", "role": "limb", "length": 0.19, "spread": 40.107, "notch": 0.42 },
+    { "kind": "blades", "name": "Side fins", "role": "limb", "at": 0.24, "length": 0.17, "width": 0.6, "sweep": 28.648 },
+    { "kind": "blades", "name": "Hip fins", "role": "limb", "detail": true, "at": 0.62, "length": 0.07, "width": 0.6, "sweep": 45.837 },
+    { "kind": "spine", "name": "Body", "role": "body", "main": true, "joints": 14, "points": [[0.13, 0], [0.107, 0.066], [0.052, 0.08], [0, 0.088], [-0.2, 0.13], [-0.48, 0.108], [-0.76, 0.055], [-1, 0.013]], "amp": 2.865, "wave": 20.626, "bend": 6.875, "stiff": 0.24, "yaw": 1.719, "flex": 1, "most": 2 },
+    { "kind": "ridge", "name": "Back fin", "role": "shade", "detail": true, "from": 0.4, "to": 0.6, "width": 0.3 }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "forage",
+  "name": "Look for food",
+  "help": "Eats the food in its diet, such as plankton and pellets.",
+  "order": 60,
+  "fields": [
+    { "type": "num", "key": "sense", "label": "Finds food within", "min": 20, "max": 600, "step": 5, "def": 200, "help": "How far it sees food, in pool units." },
+    { "type": "num", "key": "until", "label": "Full at this energy", "min": 0.3, "max": 1.1, "step": 0.01, "def": 0.93, "help": "It stops eating there. 0 is starved, 1 is full." }
+  ]
+}

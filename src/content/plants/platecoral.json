@@ -1,0 +1,9 @@
+{
+  "id": "platecoral",
+  "name": "Plate coral",
+  "type": "plate",
+  "tags": ["coral", "shelter"],
+  "clump": [2, 4],
+  "spread": 40,
+  "params": {}
+}

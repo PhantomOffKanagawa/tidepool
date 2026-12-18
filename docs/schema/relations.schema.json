@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A relation between neighbors",
+  "description": "A relation between neighbors",
+  "type": "object",
+  "properties": {
+    "id": { "description": "Id: The name everything else uses for it. The same as the name of the file.", "type": "string", "maxLength": 40, "pattern": "^[a-z][a-zA-Z0-9_-]*$" },
+    "name": { "description": "Name: What it is called in menus and on the panel.", "type": "string", "maxLength": 60 },
+    "note": { "description": "Note: For people: what this is and why it is the way it is. Nothing reads it.", "type": "string", "maxLength": 600 },
+    "help": { "description": "What it does: One or two sentences for whoever chooses it.", "type": "string", "maxLength": 400 },
+    "from": {
+      "description": "Who: The animal it starts from: an id, #tag, body:kind or *.",
+      "anyOf": [
+        { "enum": ["anglerfish", "anomalocaris", "clownfish", "cod", "crab", "dunkleosteus", "eel", "garibaldi", "giantsquid", "gulper", "hammerhead", "horseshoecrab", "isopod", "koi", "lanternfish", "lobster", "manatee", "manta", "minnow", "moonjelly", "nautilus", "octopus", "orthocone", "pike", "reefshark", "seascorpion", "shieldhead", "shrimp", "stingray", "tang", "trilobite", "trout", "turtle", "vampiresquid", "*"] },
+        { "enum": ["#fish", "#medium", "#hunter", "#glow", "#ancient", "#small", "#reef", "#crustacean", "#bottom", "#scavenger", "#large", "#eel", "#cephalopod", "#shark", "#armoured", "#manatee", "#grazer", "#ray", "#jelly", "#drifter", "#octopus", "#cleaner", "#turtle"] },
+        { "enum": ["body:crab", "body:eel", "body:fish", "body:jelly", "body:manatee", "body:octopus", "body:parts", "body:ray", "body:shark", "body:turtle"] }
+      ]
+    },
+    "to": {
+      "description": "And whom: The other animal. Give this or plant.",
+      "anyOf": [
+        { "enum": ["anglerfish", "anomalocaris", "clownfish", "cod", "crab", "dunkleosteus", "eel", "garibaldi", "giantsquid", "gulper", "hammerhead", "horseshoecrab", "isopod", "koi", "lanternfish", "lobster", "manatee", "manta", "minnow", "moonjelly", "nautilus", "octopus", "orthocone", "pike", "reefshark", "seascorpion", "shieldhead", "shrimp", "stingray", "tang", "trilobite", "trout", "turtle", "vampiresquid", "*"] },
+        { "enum": ["#fish", "#medium", "#hunter", "#glow", "#ancient", "#small", "#reef", "#crustacean", "#bottom", "#scavenger", "#large", "#eel", "#cephalopod", "#shark", "#armoured", "#manatee", "#grazer", "#ray", "#jelly", "#drifter", "#octopus", "#cleaner", "#turtle"] },
+        { "enum": ["body:crab", "body:eel", "body:fish", "body:jelly", "body:manatee", "body:octopus", "body:parts", "body:ray", "body:shark", "body:turtle"] }
+      ]
+    },
+    "plant": {
+      "description": "And which plant: A plant instead of a second animal: an id or #tag.",
+      "anyOf": [
+        { "enum": ["anemone", "bluesponge", "braincoral", "bullkelp", "duckweed", "emberkelp", "floe", "giantkelp", "glasssponge", "glowanemone", "glowfan", "glowgrass", "glowplate", "glowweed", "goldcoral", "icemoss", "kelpcanopy", "lilypad", "limegrass", "mangroveweed", "neongrass", "pinkbud", "platecoral", "pondweed", "reefgrass", "reefkelp", "reefweed", "ribbongrass", "sargassum", "seafan", "seagrass", "sealily", "seapen", "shadowgrass", "staghorn", "stromatolite", "sunanemone", "tubesponge", "tubeworms", "any", "*"] },
+        { "enum": ["#anemone", "#shelter", "#stinging", "#sponge", "#coral", "#food", "#floating", "#glow", "#ice", "#ancient", "#dark"] }
+      ]
+    },
+    "radius": { "description": "How near: In pool units, plus half the length of the first animal.", "type": "number", "minimum": 1, "maximum": 600 },
+    "every": { "description": "How often (seconds)", "type": "number", "minimum": 0.05, "maximum": 60 },
+    "fields": {
+      "type": "array",
+      "description": "One field for each setting, in the order of the members of its C++ struct.",
+      "items": {
+        "type": "object",
+        "required": ["type", "key", "label", "def"],
+        "additionalProperties": false,
+        "properties": {
+          "type": { "enum": ["num", "color", "select", "toggle", "text", "ref"], "description": "num: a number, or [least, most] so that each one rolls its own. color: [hue, saturation, lightness]. select: one of options. toggle: true or false. text. ref: the id of other content." },
+          "key": { "type": "string", "pattern": "^[a-zA-Z]\\w*$", "description": "Its name in content files and in the C++ struct." },
+          "label": { "type": "string", "description": "A few words that say what it is." },
+          "help": { "type": "string", "description": "What it does, where the label does not say enough." },
+          "def": { "description": "The usual value." },
+          "min": { "type": "number" },
+          "max": { "type": "number" },
+          "step": { "type": "number", "exclusiveMinimum": 0 },
+          "single": { "type": "boolean" },
+          "whole": { "type": "boolean" },
+          "options": { "type": "array", "items": { "type": "array", "minItems": 2, "maxItems": 2 }, "description": "[[value, label], ...]" },
+          "group": { "type": "string" },
+          "to": { "type": "array", "items": { "type": "string" } },
+          "tags": { "type": "string" },
+          "words": { "type": "array", "items": { "type": "string" } },
+          "bodies": { "type": "boolean" }
+        }
+      }
+    }
+  },
+  "required": ["id", "name", "help", "from"],
+  "additionalProperties": false
+}

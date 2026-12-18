@@ -1,0 +1,10 @@
+{
+  "id": "daylight",
+  "name": "Day and night",
+  "order": 5,
+  "help": "Algae and plankton grow by day and slow down at night.",
+  "fields": [
+    { "type": "num", "key": "length", "label": "Seconds in a day", "min": 30, "max": 3600, "step": 30, "def": 300 },
+    { "type": "num", "key": "dark", "label": "How dark the night is", "min": 0, "max": 1, "step": 0.05, "def": 0.5 }
+  ]
+}

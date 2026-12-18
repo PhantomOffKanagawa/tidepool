@@ -1,0 +1,17 @@
+{
+  "id": "orthocone",
+  "drivers": {
+    "jet": { "kind": "pulse", "quick": 0.3, "soft": 0.09 }
+  },
+  "beat": { "rate": 0.35, "speed": 0.4, "effort": 0.6 },
+  "water": { "along": 1, "side": 5, "carry": 0.4 },
+  "push": { "base": 0.35, "gain": 1, "driver": "jet" },
+  "vary": { "wide": 0.06, "long": 0.06, "limbs": 0.06 },
+  "parts": [
+    { "kind": "chains", "name": "Arms", "role": "limb", "count": 8, "joints": 4, "drive": ["jet"], "ahead": 0.3, "out": 0, "ringAlong": 0, "ringAcross": 0.06, "rootAt": 0, "rootSpread": 90, "leaveAt": 0, "leaveSpread": 38, "length": 0.28, "thick": 0.026, "tip": 0.008, "drag": 0.22, "hold": 0.2, "loose": 0.5, "bend": 36, "curl": 7, "sway": 9, "wave": 70, "swayRate": 0.4, "current": 1, "stretchAlong": 0, "stretchAcross": 0, "shift": 0, "steer": 0, "fan": 0, "open": -22 },
+    { "kind": "oval", "name": "Head", "role": "accent", "drive": [], "ahead": 0.29, "out": 0, "along": 0.08, "across": 0.075, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "shape", "name": "Shell", "role": "body", "main": true, "drive": [], "points": [[0.25, 0.085], [0.16, 0.095], [0, 0.078], [-0.18, 0.056], [-0.36, 0.032], [-0.5, 0.008], [-0.5, 0]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "line", "name": "Shine", "role": "light", "ahead": 0.14, "out": 0, "ahead2": -0.3, "out2": 0, "thick": 0.03 },
+    { "kind": "oval", "name": "Eyes", "role": "shade", "pair": true, "drive": [], "ahead": 0.3, "out": 0.062, "along": 0.022, "across": 0.018, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 }
+  ]
+}

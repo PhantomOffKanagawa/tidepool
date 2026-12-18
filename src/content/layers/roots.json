@@ -1,0 +1,12 @@
+{
+  "id": "roots",
+  "name": "Roots from the banks",
+  "fields": [
+    { "type": "color", "key": "color", "label": "Color", "def": [26, 34, 24] },
+    { "type": "color", "key": "light", "label": "Lit side", "def": [34, 38, 44] },
+    { "type": "num", "key": "width", "label": "Thickness", "min": 2, "max": 60, "step": 1, "def": [12, 24], "help": "In pool units. Very thin things vanish between the LEDs of a small panel." },
+    { "type": "num", "key": "reach", "label": "How far in", "min": 0.05, "max": 1, "step": 0.05, "def": 0.35, "help": "How far they reach from the bank into the water." },
+    { "type": "num", "key": "density", "label": "How many", "min": 0.1, "max": 4, "step": 0.1, "def": 1 },
+    { "type": "num", "key": "shadow", "label": "Shadow", "min": 0, "max": 0.7, "step": 0.05, "def": 0.35 }
+  ]
+}

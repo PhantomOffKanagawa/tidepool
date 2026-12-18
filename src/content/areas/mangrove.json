@@ -1,0 +1,20 @@
+{
+  "id": "mangrove",
+  "name": "Mangrove creek",
+  "note": "A warm tidal creek between mangrove roots: tea-colored water, fallen leaves and dappled sun.",
+  "look": "natural",
+  "water": { "tint": 0.1, "caustics": 0.5, "shadow": 0.36, "current": 1.4 },
+  "floor": [
+    { "type": "gradient", "inner": [54, 44, 37], "mid": [66, 42, 25], "outer": [88, 45, 10], "x": 0.5, "y": 0.45 },
+    { "type": "sand", "color": [38, 48, 46], "strength": 0.5, "size": [100, 200], "density": 1.2, "edge": 0.35, "flat": 0.4 },
+    { "type": "blotches", "dark": [110, 50, 6], "darkA": 0.28, "light": [60, 60, 60], "lightA": 0.08, "size": [40, 160] },
+    { "type": "litter", "density": 1 },
+    { "type": "lightpools", "color": [52, 85, 52], "strength": 0.4, "size": [40, 130], "density": 1.6, "slant": 0.3, "tilt": 40 },
+    { "type": "roots", "density": 1.3, "width": [12, 26], "reach": 0.34 },
+    { "type": "vignette", "color": [100, 50, 4], "strength": 0.55 }
+  ],
+  "flora": { "density": 1.7, "edge": 0.8, "plants": { "mangroveweed": 2.4, "seagrass": 1.6 } },
+  "fauna": { "minnow": 16, "shrimp": 5, "eel": 1, "manatee": 1 },
+  "eggs": { "minnow": 3, "shrimp": 2 },
+  "rare": { "turtle": 2, "horseshoecrab": 1, "reefshark": 1, "stingray": 1 }
+}

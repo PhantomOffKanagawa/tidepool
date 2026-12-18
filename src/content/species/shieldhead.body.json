@@ -1,0 +1,14 @@
+{
+  "id": "shieldhead",
+  "eye": [0.1545, 0.1855, 0.0479],
+  "drivers": {},
+  "beat": { "rate": 1.17, "speed": 1.43, "effort": 1.04 },
+  "water": { "along": 0.9, "side": 25, "carry": 0.35 },
+  "vary": { "wide": 0.053, "long": 0.103, "limbs": 0 },
+  "parts": [
+    { "kind": "tailfin", "name": "Tail", "role": "fin", "length": 0.29, "spread": 22.918, "notch": 0.5 },
+    { "kind": "fins", "name": "Side fins", "role": "fin", "at": 0.2, "length": 0.2, "width": 0.4, "spread": 42.972 },
+    { "kind": "spine", "name": "Body", "role": "body", "main": true, "joints": 9, "points": [[0.281, 0], [0.174, 0.219], [0, 0.281], [-0.1, 0.38], [-0.37, 0.324], [-0.64, 0.191], [-0.865, 0.082], [-1, 0.049]], "amp": 5.157, "wave": 31.513, "bend": 20.626, "stiff": 0.32, "yaw": 2.865, "flex": 1.5, "most": 5 },
+    { "kind": "ridge", "name": "Back fin", "role": "shade", "detail": true, "from": 0.4, "to": 0.7, "width": 0.3 }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "moonjelly",
+  "beat": { "rate": 0.289, "speed": 0, "effort": 0.42 }, "water": { "along": 1.1, "side": 2, "carry": 1 },
+  "push": { "driver": "bell", "base": 0, "gain": 2.2 }, "vary": { "wide": 0, "long": 0.12, "limbs": 0 },
+  "drivers": { "bell": { "kind": "pulse", "quick": 0.3, "soft": 0.14 } },
+  "parts": [
+    { "kind": "chains", "name": "Tentacles", "role": "thread", "count": 5, "joints": 4, "drive": "bell", "ringAlong": 0.43, "ringAcross": 0.5, "rootAt": 180, "rootSpread": 180, "length": 0.44, "thick": 0.009, "tip": 0, "drag": 0.16, "hold": 0, "sway": 0, "current": 5, "stretchAlong": -0.104, "stretchAcross": -0.26, "shift": -0.029 },
+    { "kind": "chains", "name": "Mouth arms", "role": "fin", "count": 3, "joints": 4, "ringAlong": 0.06, "ringAcross": 0.06, "rootAt": 180, "rootSpread": 137, "leaveSpread": 52, "length": 0.85, "thick": 0.07, "tip": 0.01, "drag": 0.2, "hold": 0.05, "loose": 0.8, "bend": 63, "sway": 16, "wave": 115, "current": 5 },
+    { "kind": "oval", "name": "Rim", "role": "fin", "along": 0.43, "across": 0.5, "drive": "bell", "stretchAlong": -0.104, "stretchAcross": -0.26, "shift": -0.029 },
+    { "kind": "oval", "name": "Bell", "main": true, "ahead": 0.045, "along": 0.275, "across": 0.32, "drive": "bell", "stretchAlong": 0.039, "stretchAcross": -0.117 },
+    { "kind": "arcs", "name": "Horseshoes", "role": "accent", "count": 4, "ahead": 0.045, "distance": 0.157, "squash": 0.86, "radius": 0.112, "gap": 40, "thick": 0.036, "drive": "bell", "stretch": -0.05 }
+  ]
+}

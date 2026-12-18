@@ -1,0 +1,27 @@
+{
+  "id": "clownfish",
+  "name": "Clownfish",
+  "note": "Stubby and round-finned: paddles in short bursts and stays close to its home plant.",
+  "body": "fish",
+  "tags": ["fish", "small", "reef"],
+  "awake": "day",
+  "depth": 0.6,
+  "shape": { "len": [24, 34], "wid": [0.25, 0.29] },
+  "move": { "speed": 30, "burst": 2.4, "accel": 6, "turnMax": 4.5, "turnGain": 4, "nerves": 1.3 },
+  "life": { "span": 480, "drain": 0.006, "clutch": 2, "cooldown": 45, "cap": 6, "floor": 2, "group": 2 },
+  "diet": { "plankton": 1, "pellet": 1.6 },
+  "behaviors": {
+    "wander": { "rate": 0.3 },
+    "banks": true,
+    "home": { "radius": 34, "pull": 1.5, "plant": "#anemone" },
+    "spacing": true,
+    "school": { "view": 60, "align": 0.3, "cohere": 0.8 },
+    "flee": { "radius": 150 },
+    "forage": { "sense": 70 }
+  },
+  "pattern": { "id": "bands", "amount": 3, "size": 0.6, "edge": true },
+  "palettes": {
+    "natural": [{ "base": [22, 96, 51], "accent": [0, 0, 97], "weight": 0.88 }, { "base": [8, 85, 38], "accent": [0, 0, 97], "weight": 0.12 }],
+    "neon": [{ "base": [24, 100, 58], "accent": [0, 0, 92], "glow": [310, 100, 58] }, { "base": [24, 100, 58], "accent": [0, 0, 92], "glow": [190, 100, 58] }]
+  }
+}

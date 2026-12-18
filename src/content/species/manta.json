@@ -1,0 +1,23 @@
+{
+  "id": "manta",
+  "name": "Manta ray",
+  "note": "Flies slowly through open water on long wings, filtering plankton. Harmless to everyone.",
+  "body": "ray",
+  "tags": ["ray", "large"],
+  "layer": "surface",
+  "depth": 1,
+  "shape": { "len": [104, 124] },
+  "move": { "speed": 34, "burst": 1.8, "accel": 2, "turnMax": 1, "turnGain": 1.2, "nerves": 0.8 },
+  "life": { "span": 1100, "drain": 0.003, "clutch": 1, "cooldown": 200, "cap": 2, "floor": 1, "group": 1 },
+  "diet": { "plankton": 1.2, "pellet": 1 },
+  "behaviors": { "wander": { "rate": 0.06 }, "banks": { "margin": 100 }, "spacing": { "room": 0.5 }, "flee": { "radius": 200 }, "forage": { "sense": 150 } },
+  "pattern": { "id": "countershade", "size": 0.24, "from": 0.05, "to": 0.5 },
+  "palettes": {
+    "natural": [{ "base": [212, 24, 24], "accent": [205, 18, 62], "fin": [212, 22, 34] }],
+    "neon": [
+      { "base": [220, 100, 60], "accent": [180, 100, 72], "glow": [185, 100, 60] },
+      { "base": [280, 100, 64], "accent": [325, 100, 70], "glow": [325, 100, 60] }
+    ],
+    "reef": [{ "base": [215, 40, 28], "accent": [200, 40, 74], "fin": [212, 34, 38] }]
+  }
+}

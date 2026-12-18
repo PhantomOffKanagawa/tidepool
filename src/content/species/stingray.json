@@ -1,0 +1,36 @@
+{
+  "id": "stingray",
+  "name": "Stingray",
+  "note": "Lies on the sand, ripples along it and digs up shrimps and crabs.",
+  "body": "ray",
+  "tags": ["ray", "medium", "bottom"],
+  "awake": "night",
+  "layer": "floor",
+  "depth": 0.2,
+  "shape": { "len": [54, 72] },
+  "move": { "speed": [26, 32], "burst": 2.8, "accel": 3.5, "turnMax": 2, "turnGain": 2, "nerves": 1.6 },
+  "life": { "span": 800, "drain": 0.0034, "clutch": 1, "cooldown": 110, "cap": 4, "floor": 1, "group": 1 },
+  "diet": { "#crustacean": 1, "carrion": 1.2, "pellet": 1 },
+  "preySize": 0.55,
+  "behaviors": {
+    "wander": { "rate": 0.1 },
+    "banks": true,
+    "spacing": { "room": 0.6 },
+    "flee": { "radius": 170 },
+    "forage": { "sense": 160 },
+    "hunt": { "sense": 170, "hungry": 0.5, "strike": 1 },
+    "rest": { "every": 22, "lasts": 14 }
+  },
+  "pattern": { "id": "spots", "amount": [26, 38], "size": 0.1 },
+  "palettes": {
+    "natural": [
+      { "base": [36, 36, 50], "accent": [207, 85, 62], "fin": [33, 34, 42], "weight": 2 },
+      { "base": [30, 22, 40], "accent": [40, 34, 66], "fin": [28, 22, 34] }
+    ],
+    "neon": [
+      { "base": [265, 100, 62], "accent": [180, 100, 70], "glow": [185, 100, 58] },
+      { "base": [35, 100, 58], "accent": [190, 100, 65], "glow": [320, 100, 60] }
+    ],
+    "reef": [{ "base": [42, 52, 58], "accent": [207, 95, 56], "fin": [38, 46, 48] }]
+  }
+}

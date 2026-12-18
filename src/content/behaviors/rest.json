@@ -1,0 +1,11 @@
+{
+  "id": "rest",
+  "name": "Rest now and then",
+  "help": "Settles and lies still for a while, unless it is scared, hungry or busy.",
+  "order": 70,
+  "fields": [
+    { "type": "num", "key": "every", "label": "Seconds between rests", "min": 2, "max": 180, "step": 1, "def": 25, "help": "How long it swims before it rests again." },
+    { "type": "num", "key": "lasts", "label": "Rests for (seconds)", "min": 1, "max": 120, "step": 1, "def": 12, "help": "How long one rest takes." },
+    { "type": "num", "key": "hungry", "label": "Too hungry below", "min": 0, "max": 1, "step": 0.01, "def": 0.35, "help": "Under this energy it looks for food instead of resting." }
+  ]
+}

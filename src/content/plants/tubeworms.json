@@ -1,0 +1,9 @@
+{
+  "id": "tubeworms",
+  "name": "Tube worms",
+  "type": "anemone",
+  "tags": ["food"],
+  "clump": [3, 6],
+  "spread": 24,
+  "params": { "size": [8, 14], "arms": [9, 13], "thick": 3, "wave": 0.6, "color": [2, 72, 44], "tip": [12, 100, 64], "disc": [40, 30, 80], "vary": 6, "glow": 0.45 }
+}

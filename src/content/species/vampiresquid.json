@@ -1,0 +1,29 @@
+{
+  "id": "vampiresquid",
+  "name": "Vampire squid",
+  "note": "Neither squid nor octopus: floats with its web open and collects the snow that sinks from above.",
+  "body": "parts",
+  "tags": ["cephalopod", "drifter", "glow"],
+  "depth": 0.6,
+  "shape": { "len": [42, 58] },
+  "move": { "speed": [12, 17], "burst": 3.4, "accel": 2.8, "turnMax": 1.3, "turnGain": 1.3, "nerves": 1.4 },
+  "life": { "span": 800, "drain": 0.0028, "clutch": 2, "cooldown": 110, "cap": 6, "floor": 1, "group": [1, 2] },
+  "diet": { "plankton": 1, "carrion": 1, "pellet": 1.1 },
+  "behaviors": {
+    "wander": { "rate": 0.14 },
+    "drift": true,
+    "banks": { "margin": 60 },
+    "spacing": { "room": 0.5 },
+    "flee": { "radius": 170 },
+    "forage": { "sense": 160 }
+  },
+  "pattern": { "id": "none" },
+  "palettes": {
+    "natural": [
+      { "base": [356, 62, 40], "accent": [195, 90, 74], "fin": [350, 58, 32], "glow": [190, 100, 68] },
+      { "base": [338, 50, 38], "accent": [200, 90, 76], "fin": [335, 48, 30], "glow": [195, 100, 68] }
+    ],
+    "neon": [{ "base": [350, 100, 58], "accent": [190, 100, 70], "fin": [320, 100, 56], "glow": [190, 100, 60] }]
+  },
+  "hueDrift": 5
+}

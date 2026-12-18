@@ -1,0 +1,9 @@
+{
+  "id": "kelpcanopy",
+  "name": "Kelp canopy",
+  "type": "raft",
+  "tags": ["floating", "shelter", "food"],
+  "clump": [1, 1],
+  "spread": 0,
+  "params": { "kind": "fronds", "size": [48, 80], "bits": [18, 26], "leaf": 26, "color": [46, 72, 33], "top": [50, 80, 58], "vary": 8 }
+}

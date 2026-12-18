@@ -1,0 +1,18 @@
+{
+  "id": "neon",
+  "name": "Neon",
+  "look": "neon",
+  "seed": "keml6j",
+  "water": { "tint": 0.35, "caustics": 0.35, "shadow": 0.4 },
+  "floor": [
+    { "type": "gradient", "inner": [184, 62, 43], "mid": [190, 72, 31], "outer": [201, 81, 13], "x": 0.45, "y": 0.35 },
+    { "type": "blotches", "dark": [201, 88, 6], "darkA": 0.18, "light": [175, 100, 74], "lightA": 0.05, "size": [40, 160], "density": 0.75 },
+    { "type": "grain", "light": [177, 100, 79], "dark": [207, 100, 4], "darkA": 0.1, "density": 0.75 },
+    { "type": "rocks", "color": [202, 73, 6], "vary": 0, "size": [10, 30], "density": 1.4, "shine": 0, "shadow": 0.35 },
+    { "type": "vignette", "color": [206, 78, 4], "strength": 0.6 }
+  ],
+  "flora": { "density": 1, "edge": 0.7, "plants": { "glowgrass": 3, "limegrass": 1, "shadowgrass": 1.5, "glowweed": 4.5 } },
+  "fauna": { "minnow": 12, "koi": 6, "pike": 1, "shrimp": 3 },
+  "eggs": { "koi": 2, "minnow": 3, "shrimp": 1 },
+  "rare": { "eel": 2, "trout": 1 }
+}

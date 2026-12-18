@@ -1,0 +1,32 @@
+{
+  "id": "dunkleosteus",
+  "name": "Dunkleosteus",
+  "note": "An armoured fish as big as a shark, with blades of bone for teeth. It bites through shells.",
+  "body": "shark",
+  "tags": ["ancient", "fish", "large", "hunter"],
+  "depth": 1,
+  "shape": { "len": [190, 225], "wid": [0.25, 0.27] },
+  "move": { "speed": [33, 40], "burst": 3, "accel": 2.8, "turnMax": 1.3, "turnGain": 1.4, "nerves": 0.4 },
+  "life": { "span": 1300, "drain": 0.0024, "clutch": 1, "cooldown": 260, "cap": 2, "floor": 1, "group": 1 },
+  "diet": { "#medium": 1, "nautilus": 0.8, "orthocone": 0.4, "shieldhead": 0.4, "carrion": 1.5 },
+  "preySize": 0.85,
+  "behaviors": {
+    "wander": { "rate": 0.05 },
+    "banks": { "margin": 90 },
+    "spacing": { "room": 0.3 },
+    "forage": { "sense": 220, "until": 0.7 },
+    "hunt": { "sense": 250, "hungry": 0.42, "strike": 1 }
+  },
+  "pattern": { "id": "saddles", "amount": 5 },
+  "palettes": {
+    "natural": [
+      { "base": [24, 26, 36], "accent": [20, 34, 22], "fin": [20, 28, 34], "glow": [20, 100, 60] },
+      { "base": [212, 18, 38], "accent": [214, 24, 24], "fin": [210, 20, 34], "glow": [200, 100, 60] }
+    ],
+    "neon": [
+      { "base": [15, 100, 56], "accent": [45, 100, 66], "fin": [350, 100, 60], "glow": [10, 100, 58] },
+      { "base": [225, 100, 66], "accent": [180, 100, 68], "fin": [260, 100, 66], "glow": [220, 100, 62] }
+    ]
+  },
+  "hueDrift": 3
+}

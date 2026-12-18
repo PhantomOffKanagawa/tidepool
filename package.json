@@ -1,0 +1,22 @@
+{
+  "name": "tidepool",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/gen-content.mjs && node --test \"test/**/*.test.mjs\"",
+    "new": "node scripts/new.mjs",
+    "shot": "node scripts/shot.mjs",
+    "qa": "node scripts/qa.mjs",
+    "native": "node scripts/native/main.mjs",
+    "esphome": "node scripts/native/esphome.mjs",
+    "release": "node scripts/native/release.mjs",
+    "engine": "node scripts/native/wasm.mjs",
+    "finish": "node scripts/finish.mjs"
+  },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

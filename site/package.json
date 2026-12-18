@@ -1,0 +1,17 @@
+{
+  "name": "tidepool-site",
+  "private": true,
+  "description": "The public site of Tidepool: built by node site/build.mjs into site/dist/",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@improv-wifi/serial-sdk": "^3.1.1"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "acorn-walk": "^8.3.5"
+  }
+}

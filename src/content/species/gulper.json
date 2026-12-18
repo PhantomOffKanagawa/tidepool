@@ -1,0 +1,31 @@
+{
+  "id": "gulper",
+  "name": "Gulper eel",
+  "note": "A mouth with a tail: drifts with its huge jaw ahead of a whip that ends in a red light.",
+  "body": "eel",
+  "tags": ["eel", "medium", "hunter"],
+  "depth": 0.5,
+  "shape": { "len": [120, 155], "wid": [0.1, 0.115] },
+  "move": { "speed": [20, 26], "burst": 3.2, "accel": 3, "turnMax": 1.4, "turnGain": 1.7, "nerves": 1 },
+  "life": { "span": 900, "drain": 0.003, "clutch": 1, "cooldown": 150, "cap": 3, "floor": 1, "group": 1 },
+  "diet": { "lanternfish": 1, "isopod": 0.6, "carrion": 1.2, "pellet": 0.8 },
+  "preySize": 0.35,
+  "behaviors": {
+    "wander": { "rate": 0.08 },
+    "banks": { "margin": 60 },
+    "spacing": { "room": 0.25 },
+    "flee": { "radius": 170 },
+    "forage": { "sense": 170, "until": 0.7 },
+    "hunt": { "sense": 200, "hungry": 0.5, "strike": 1 },
+    "rest": { "every": 22, "lasts": 9 }
+  },
+  "pattern": { "id": "none" },
+  "palettes": {
+    "natural": [
+      { "base": [268, 24, 34], "accent": [350, 100, 66], "fin": [345, 70, 48], "glow": [345, 100, 62] },
+      { "base": [220, 30, 32], "accent": [330, 100, 68], "fin": [335, 64, 48], "glow": [330, 100, 64] }
+    ],
+    "neon": [{ "base": [275, 100, 64], "accent": [345, 100, 68], "fin": [340, 100, 60], "glow": [345, 100, 60] }]
+  },
+  "hueDrift": 5
+}

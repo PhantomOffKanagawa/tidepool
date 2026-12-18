@@ -1,0 +1,9 @@
+{
+  "id": "giantkelp",
+  "name": "Giant kelp",
+  "type": "kelp",
+  "tags": ["shelter", "food"],
+  "clump": [2, 4],
+  "spread": 34,
+  "params": { "height": [15, 22], "seg": [13, 18], "stem": 5.5, "curl": [-0.08, 0.08], "color": [52, 66, 30], "vary": 14, "leaf": [28, 38] }
+}

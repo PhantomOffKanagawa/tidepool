@@ -1,0 +1,27 @@
+{
+  "id": "anomalocaris",
+  "drivers": {
+    "one": { "kind": "wave", "times": 1, "offset": 0, "split": 0, "grow": 0.35, "soft": 0.08 },
+    "two": { "kind": "wave", "times": 1, "offset": 0.8, "split": 0, "grow": 0.35, "soft": 0.08 },
+    "three": { "kind": "wave", "times": 1, "offset": 0.6, "split": 0, "grow": 0.35, "soft": 0.08 },
+    "four": { "kind": "wave", "times": 1, "offset": 0.4, "split": 0, "grow": 0.35, "soft": 0.08 },
+    "five": { "kind": "wave", "times": 1, "offset": 0.2, "split": 0, "grow": 0.35, "soft": 0.08 }
+  },
+  "beat": { "rate": 0.7, "speed": 0.7, "effort": 0.6 },
+  "water": { "along": 1, "side": 4, "carry": 0.35 },
+  "push": { "base": 0.7, "gain": 0.3, "driver": "one" },
+  "vary": { "wide": 0.06, "long": 0.06, "limbs": 0.06 },
+  "parts": [
+    { "kind": "chains", "name": "Grasping arms", "role": "accent", "count": 2, "joints": 5, "drive": [], "ahead": 0.42, "out": 0, "ringAlong": 0, "ringAcross": 0.07, "rootAt": 0, "rootSpread": 180, "leaveAt": 0, "leaveSpread": 66, "length": 0.36, "thick": 0.06, "tip": 0.02, "drag": 0.25, "hold": 0.4, "loose": 0.3, "bend": 34, "curl": -17, "sway": 6, "wave": 40, "swayRate": 0.5, "current": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0, "steer": 0, "fan": 0, "open": 0 },
+    { "kind": "oval", "name": "Flaps 5", "role": "fin", "pair": true, "drive": ["five"], "ahead": -0.31, "out": 0.1, "along": 0.055, "across": 0.11, "angle": -20, "stretchAlong": 0, "stretchAcross": 0.22, "shift": 0.035 },
+    { "kind": "oval", "name": "Flaps 4", "role": "fin", "pair": true, "drive": ["four"], "ahead": -0.19, "out": 0.13, "along": 0.06, "across": 0.15, "angle": -20, "stretchAlong": 0, "stretchAcross": 0.22, "shift": 0.035 },
+    { "kind": "oval", "name": "Flaps 3", "role": "fin", "pair": true, "drive": ["three"], "ahead": -0.05, "out": 0.15, "along": 0.065, "across": 0.18, "angle": -20, "stretchAlong": 0, "stretchAcross": 0.22, "shift": 0.035 },
+    { "kind": "oval", "name": "Flaps 2", "role": "fin", "pair": true, "drive": ["two"], "ahead": 0.09, "out": 0.15, "along": 0.065, "across": 0.18, "angle": -20, "stretchAlong": 0, "stretchAcross": 0.22, "shift": 0.035 },
+    { "kind": "oval", "name": "Flaps 1", "role": "fin", "pair": true, "drive": ["one"], "ahead": 0.22, "out": 0.13, "along": 0.06, "across": 0.14, "angle": -20, "stretchAlong": 0, "stretchAcross": 0.22, "shift": 0.035 },
+    { "kind": "oval", "name": "Tail fins", "role": "fin", "pair": true, "drive": [], "ahead": -0.46, "out": 0.09, "along": 0.14, "across": 0.045, "angle": -38, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "line", "name": "Eye stalks", "role": "limb", "pair": true, "ahead": 0.36, "out": 0.07, "ahead2": 0.39, "out2": 0.17, "thick": 0.035 },
+    { "kind": "shape", "name": "Body", "role": "body", "main": true, "drive": [], "points": [[0.46, 0.04], [0.42, 0.1], [0.3, 0.12], [0.12, 0.11], [-0.1, 0.09], [-0.3, 0.06], [-0.44, 0.03], [-0.47, 0]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "oval", "name": "Head plate", "role": "light", "drive": [], "ahead": 0.34, "out": 0, "along": 0.09, "across": 0.07, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "oval", "name": "Eyes", "role": "shade", "pair": true, "drive": [], "ahead": 0.395, "out": 0.18, "along": 0.035, "across": 0.035, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 }
+  ]
+}

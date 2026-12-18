@@ -1,0 +1,7 @@
+{
+  "id": "mangroveweed",
+  "name": "Creek weed",
+  "type": "weed",
+  "tags": ["shelter", "food"],
+  "params": { "height": [7, 12], "seg": [9, 14], "stem": [3, 4.5], "color": [78, 48, 24], "vary": 16, "leaf": [9, 14] }
+}

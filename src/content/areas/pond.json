@@ -1,0 +1,12 @@
+{
+  "id": "pond",
+  "name": "Pond",
+  "look": "natural",
+  "floor": [{ "type": "gradient" }, { "type": "blotches" }, { "type": "grain" }, { "type": "pebbles" }, { "type": "vignette" }],
+  "flora": { "density": 1, "edge": 0.7, "plants": { "pondweed": 1 } },
+  "surface": { "lilypad": 4, "duckweed": 2 },
+  "fauna": { "minnow": 40, "koi": 8, "pike": 2, "shrimp": 4 },
+  "eggs": { "koi": 2, "minnow": 3, "shrimp": 1 },
+  "water": {},
+  "rare": { "eel": 2, "trout": 1 }
+}

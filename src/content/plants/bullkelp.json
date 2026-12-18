@@ -1,0 +1,9 @@
+{
+  "id": "bullkelp",
+  "name": "Red kelp",
+  "type": "kelp",
+  "tags": ["shelter", "food"],
+  "clump": [2, 4],
+  "spread": 26,
+  "params": { "height": [9, 14], "seg": [10, 14], "stem": 4, "color": [14, 58, 30], "vary": 10, "leaf": [18, 26] }
+}

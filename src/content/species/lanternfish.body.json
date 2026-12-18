@@ -1,0 +1,14 @@
+{
+  "id": "lanternfish",
+  "eye": [0.0793, 0.0952, 0.0347],
+  "drivers": {},
+  "beat": { "rate": 1.35, "speed": 1.65, "effort": 1.2 },
+  "water": { "along": 0.9, "side": 25, "carry": 0.35 },
+  "vary": { "wide": 0.077, "long": 0.097, "limbs": 0 },
+  "parts": [
+    { "kind": "tailfin", "name": "Tail", "role": "fin", "length": 0.31, "spread": 28.648, "notch": 0.4 },
+    { "kind": "fins", "name": "Side fins", "role": "fin", "at": 0.2, "length": 0.2, "width": 0.4, "spread": 42.972 },
+    { "kind": "spine", "name": "Body", "role": "body", "main": true, "joints": 9, "points": [[0.144, 0], [0.089, 0.113], [0, 0.144], [-0.24, 0.195], [-0.468, 0.178], [-0.696, 0.131], [-0.886, 0.071], [-1, 0.025]], "amp": 4.87, "wave": 31.513, "bend": 21.772, "stiff": 0.35, "yaw": 3.438, "flex": 1.5, "most": 6 },
+    { "kind": "ridge", "name": "Back fin", "role": "accent", "detail": true, "from": 0, "to": 1, "width": 0.34 }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "lanternfish",
+  "name": "Lanternfish",
+  "note": "Schools of sparks: rows of lights along the belly keep them together in the dark.",
+  "body": "fish",
+  "tags": ["fish", "small", "glow"],
+  "depth": 0.6,
+  "shape": { "len": [21, 31], "wid": [0.18, 0.21] },
+  "move": { "speed": [50, 64], "burst": 2.8, "accel": 6.5, "turnMax": 5, "turnGain": 4.5, "nerves": 1.8 },
+  "life": { "span": 380, "drain": 0.006, "clutch": 3, "cooldown": 32, "cap": 60, "floor": 10, "group": [5, 10] },
+  "diet": { "plankton": 1, "pellet": 1.6 },
+  "behaviors": {
+    "wander": { "rate": 0.35 },
+    "banks": true,
+    "spacing": true,
+    "school": { "view": 85, "align": 1.4, "cohere": 1.5 },
+    "flee": { "radius": 160 },
+    "forage": { "sense": 200 }
+  },
+  "palettes": {
+    "natural": [
+      { "base": [200, 70, 62], "accent": [180, 100, 74], "fin": [200, 50, 56], "glow": [185, 100, 66] },
+      { "base": [218, 66, 66], "accent": [165, 100, 72], "fin": [215, 48, 58], "glow": [170, 100, 62] }
+    ],
+    "neon": [
+      { "base": [190, 100, 58], "accent": [165, 100, 74], "fin": [200, 100, 60], "glow": [180, 100, 60] },
+      { "base": [235, 100, 66], "accent": [180, 100, 74], "fin": [215, 100, 64], "glow": [195, 100, 62] }
+    ]
+  }
+}

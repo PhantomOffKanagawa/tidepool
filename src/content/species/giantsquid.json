@@ -1,0 +1,29 @@
+{
+  "id": "giantsquid",
+  "name": "Giant squid",
+  "note": "Comes out of the dark mantle first, with two arms longer than the rest of it trailing behind.",
+  "body": "parts",
+  "tags": ["cephalopod", "large", "hunter"],
+  "depth": 1,
+  "shape": { "len": [175, 215] },
+  "move": { "speed": [30, 37], "burst": 3.2, "accel": 2.8, "turnMax": 1.1, "turnGain": 1.3, "nerves": 0.6 },
+  "life": { "span": 1200, "drain": 0.0025, "clutch": 1, "cooldown": 240, "cap": 2, "floor": 1, "group": 1 },
+  "diet": { "#medium": 1, "vampiresquid": 0.7, "lanternfish": 0.4, "carrion": 1.4 },
+  "preySize": 0.5,
+  "behaviors": {
+    "wander": { "rate": 0.06 },
+    "banks": { "margin": 90 },
+    "spacing": { "room": 0.3 },
+    "forage": { "sense": 220, "until": 0.7 },
+    "hunt": { "sense": 260, "hungry": 0.45, "strike": 1 }
+  },
+  "pattern": { "id": "spots", "amount": [10, 16], "size": 0.12 },
+  "palettes": {
+    "natural": [
+      { "base": [8, 58, 46], "accent": [16, 70, 64], "fin": [6, 56, 52], "glow": [190, 100, 66] },
+      { "base": [350, 44, 44], "accent": [10, 60, 64], "fin": [350, 46, 52], "glow": [185, 100, 66] }
+    ],
+    "neon": [{ "base": [355, 100, 60], "accent": [30, 100, 68], "fin": [340, 100, 64], "glow": [190, 100, 62] }]
+  },
+  "hueDrift": 5
+}

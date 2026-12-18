@@ -1,0 +1,39 @@
+{
+  "id": "octopus",
+  "name": "Octopus",
+  "note": "Creeps over the bottom feeling under everything, waits for crabs and jets off mantle first.",
+  "body": "octopus",
+  "tags": ["octopus", "medium", "hunter", "bottom"],
+  "awake": "night",
+  "layer": "floor",
+  "depth": 0.3,
+  "shape": { "len": [80, 104] },
+  "move": { "speed": [20, 26], "burst": 4, "accel": 3.5, "turnMax": 2.2, "turnGain": 2, "nerves": 2.4 },
+  "life": { "span": 700, "drain": 0.0028, "clutch": 2, "cooldown": 140, "cap": 2, "floor": 1, "group": 1 },
+  "diet": { "crab": 1, "shrimp": 0.8, "carrion": 1, "pellet": 0.8 },
+  "preySize": 0.5,
+  "behaviors": {
+    "wander": { "rate": 0.18 },
+    "banks": true,
+    "home": { "radius": 180 },
+    "spacing": { "room": 0.5 },
+    "flee": { "radius": 190 },
+    "forage": { "sense": 140, "until": 0.7 },
+    "hunt": { "sense": 220, "hungry": 0.62, "strike": 1.2 },
+    "ambush": { "reach": 1.1, "patience": 10 },
+    "rest": { "every": 18, "lasts": 12 }
+  },
+  "pattern": { "id": "spots", "amount": 22, "size": 0.05 },
+  "hueDrift": 8,
+  "palettes": {
+    "natural": [{ "base": [14, 52, 46], "accent": [20, 55, 64], "fin": [14, 50, 50] }, { "base": [28, 38, 46], "accent": [34, 42, 66], "fin": [26, 38, 50] }],
+    "neon": [
+      { "base": [320, 100, 60], "accent": [50, 100, 68], "glow": [275, 100, 68] },
+      { "base": [25, 100, 58], "accent": [180, 100, 66], "glow": [340, 100, 62] }
+    ],
+    "reef": [
+      { "base": [355, 62, 52], "accent": [28, 80, 72], "fin": [352, 60, 56] },
+      { "base": [265, 38, 56], "accent": [190, 70, 74], "fin": [262, 40, 60] }
+    ]
+  }
+}

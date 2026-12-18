@@ -1,0 +1,9 @@
+{
+  "id": "neon",
+  "name": "Neon glow",
+  "note": "Glowing LED creatures: bright bodies, contrasting fins, a halo and a short wake.",
+  "finScale": 1.35,
+  "ripple": [168, 100, 93],
+  "foodColors": "neon",
+  "egg": { "fill": "rgba(255,230,160,.85)" }
+}

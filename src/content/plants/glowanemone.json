@@ -1,0 +1,9 @@
+{
+  "id": "glowanemone",
+  "name": "Glow anemone",
+  "type": "anemone",
+  "tags": ["anemone", "shelter", "stinging", "glow"],
+  "clump": [1, 2],
+  "spread": 36,
+  "params": { "size": [22, 34], "thick": 3.4, "color": [190, 70, 34], "tip": [168, 100, 70], "disc": [200, 70, 12], "vary": 22, "glow": 0.7 }
+}

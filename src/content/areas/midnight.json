@@ -1,0 +1,20 @@
+{
+  "id": "midnight",
+  "name": "Neon midnight",
+  "note": "The neon reef at night: violet water, magenta coral and turquoise grass.",
+  "look": "neon",
+  "water": { "tint": 0.08, "caustics": 0.3, "shadow": 0.4 },
+  "floor": [
+    { "type": "gradient", "inner": [270, 74, 21], "mid": [256, 78, 13], "outer": [244, 84, 5], "x": 0.6, "y": 0.35 },
+    { "type": "sand", "color": [318, 85, 27], "strength": 0.4, "size": [110, 230], "density": 0.9, "edge": 0.2 },
+    { "type": "sand", "color": [222, 95, 27], "strength": 0.42, "size": [100, 220], "density": 0.9, "edge": 0.2 },
+    { "type": "sandripples", "light": [300, 100, 72], "lightA": 0.1, "dark": [240, 90, 5], "darkA": 0.2, "gap": 30, "patchy": 0.5 },
+    { "type": "rocks", "color": [252, 60, 9], "vary": 2, "size": [12, 34], "density": 1.2, "shine": 0.04, "shadow": 0.4 },
+    { "type": "specks", "color": [322, 100, 70], "other": [178, 100, 66], "mix": 0.45, "density": 0.6, "strength": 0.7 },
+    { "type": "vignette", "color": [244, 90, 3], "strength": 0.6 }
+  ],
+  "flora": { "density": 1.9, "edge": 0.55, "plants": { "neongrass": 2.4, "glowplate": 2, "glowfan": 1.4, "glowanemone": 1.6, "glowweed": 0.8 } },
+  "fauna": { "minnow": 32, "tang": 7, "clownfish": 4, "moonjelly": 3, "octopus": 1, "stingray": 1, "shrimp": 3, "reefshark": 1, "manta": 1 },
+  "eggs": { "tang": 2, "minnow": 3, "clownfish": 2, "moonjelly": 1 },
+  "rare": { "hammerhead": 2, "nautilus": 1, "turtle": 1 }
+}

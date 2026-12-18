@@ -1,0 +1,12 @@
+{
+  "id": "breeding",
+  "name": "Breeding",
+  "order": 20,
+  "help": "Well-fed adults in good air lay eggs until their kind reaches its limit.",
+  "fields": [
+    { "type": "num", "key": "energy", "label": "Energy needed", "min": 0.3, "max": 1.05, "step": 0.01, "def": 0.9 },
+    { "type": "num", "key": "cost", "label": "Energy spent", "min": 0, "max": 0.8, "step": 0.05, "def": 0.35 },
+    { "type": "num", "key": "rate", "label": "Breeding speed", "min": 0.1, "max": 5, "step": 0.1, "def": 1 },
+    { "type": "num", "key": "most", "label": "Most animals together", "min": 10, "max": 300, "step": 5, "def": 62, "help": "For a 1400×800 pool. Above it only rare kinds breed." }
+  ]
+}

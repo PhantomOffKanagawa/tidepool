@@ -1,0 +1,9 @@
+{
+  "id": "neongrass",
+  "name": "Neon sea grass",
+  "type": "meadow",
+  "tags": ["food", "glow", "shelter"],
+  "clump": [1, 2],
+  "spread": 60,
+  "params": { "size": [40, 70], "blades": [50, 76], "color": [255, 55, 24], "tip": [174, 100, 66], "vary": 14, "glow": 1 }
+}

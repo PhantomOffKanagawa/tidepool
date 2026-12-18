@@ -1,0 +1,22 @@
+{
+  "id": "arctic",
+  "name": "Arctic ice",
+  "note": "Cold clear water under drifting ice.",
+  "look": "natural",
+  "water": { "tint": 0.06, "caustics": 0.6, "shadow": 0.36, "current": 0.8 },
+  "floor": [
+    { "type": "gradient", "inner": [200, 68, 48], "mid": [208, 74, 33], "outer": [218, 82, 17], "x": 0.45, "y": 0.4 },
+    { "type": "sand", "color": [192, 60, 70], "strength": 0.34, "size": [110, 220], "density": 1, "edge": 0.3 },
+    { "type": "blotches", "dark": [222, 80, 14], "darkA": 0.2, "light": [190, 90, 90], "lightA": 0.12, "size": [50, 170] },
+    { "type": "rocks", "color": [214, 22, 34], "vary": 6, "size": [12, 38], "density": 1.1, "shine": 0.12 },
+    { "type": "cracks", "color": [186, 80, 88], "strength": 0.28, "width": 2, "density": 0.7, "branch": 0.22 },
+    { "type": "grain", "light": [195, 90, 96], "lightA": 0.12, "dark": [222, 70, 14], "darkA": 0.07 },
+    { "type": "shells", "stars": 1.2, "shells": 0.2, "size": [9, 17] },
+    { "type": "vignette", "color": [220, 85, 9], "strength": 0.45 }
+  ],
+  "flora": { "density": 1.8, "edge": 0.6, "plants": { "icemoss": 2, "bluesponge": 1.8, "bullkelp": 1 } },
+  "surface": { "floe": 5 },
+  "fauna": { "minnow": 34, "cod": 6, "moonjelly": 4, "crab": 3, "shrimp": 5, "octopus": 1 },
+  "eggs": { "minnow": 3, "cod": 2, "shrimp": 2, "crab": 1, "moonjelly": 1 },
+  "rare": { "lanternfish": 1, "trout": 1 }
+}

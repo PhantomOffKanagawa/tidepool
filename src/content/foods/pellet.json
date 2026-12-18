@@ -1,0 +1,14 @@
+{
+  "id": "pellet",
+  "name": "Food pellet",
+  "note": "What you drop by clicking.",
+  "radius": [2.6, 3.4],
+  "life": [35, 45],
+  "value": 0.18,
+  "drift": 0.35,
+  "wobble": 0,
+  "color": [33, 52, 52],
+  "alpha": 0.95,
+  "shape": "round",
+  "colors": { "neon": [34, 100, 62] }
+}

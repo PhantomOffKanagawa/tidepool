@@ -1,0 +1,30 @@
+{
+  "id": "horseshoecrab",
+  "name": "Horseshoe crab",
+  "note": "Bulldozes along the bottom under its dome, steering with a long stiff tail. Nothing can bite through the shell.",
+  "body": "parts",
+  "tags": ["ancient", "crustacean", "armoured", "bottom", "scavenger"],
+  "layer": "floor",
+  "depth": 0.15,
+  "shape": { "len": [52, 68] },
+  "move": { "speed": [12, 16], "burst": 2, "accel": 4, "turnMax": 1.8, "turnGain": 1.8, "nerves": 0.8 },
+  "life": { "span": 1000, "drain": 0.003, "clutch": 2, "cooldown": 120, "cap": 4, "floor": 1, "group": [1, 2] },
+  "diet": { "carrion": 1.4, "pellet": 1.2, "algae": 0.8 },
+  "behaviors": {
+    "wander": { "rate": 0.22 },
+    "banks": { "margin": 40 },
+    "spacing": { "room": 0.6 },
+    "flee": { "radius": 110 },
+    "forage": { "sense": 170, "until": 0.8 },
+    "rest": { "every": 10, "lasts": 7 }
+  },
+  "pattern": { "id": "none" },
+  "palettes": {
+    "natural": [
+      { "base": [32, 36, 36], "accent": [20, 30, 16], "fin": [30, 32, 30], "glow": [40, 100, 60] },
+      { "base": [48, 28, 38], "accent": [30, 30, 18], "fin": [44, 26, 32], "glow": [50, 100, 60] }
+    ],
+    "neon": [{ "base": [45, 100, 52], "accent": [20, 100, 60], "fin": [35, 100, 56], "glow": [50, 100, 58] }]
+  },
+  "hueDrift": 4
+}

@@ -1,0 +1,9 @@
+{
+  "id": "goldcoral",
+  "name": "Golden coral",
+  "type": "coral",
+  "tags": ["coral", "shelter"],
+  "clump": [1, 2],
+  "spread": 42,
+  "params": { "size": [22, 38], "arms": [7, 11], "forks": 2, "thick": 8, "color": [32, 80, 52], "tip": [48, 95, 78] }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "sealily",
+  "name": "Sea lily",
+  "type": "coral",
+  "tags": ["food", "ancient"],
+  "clump": [1, 3],
+  "spread": 46,
+  "params": { "size": [24, 38], "spread": 6.3, "arms": [8, 10], "forks": 2, "thick": 2.4, "sway": 0.12, "color": [14, 62, 44], "tip": [40, 84, 68], "vary": 24 }
+}

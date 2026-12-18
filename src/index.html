@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidepool</title>
+<meta name="description" content="A pool seen from above. Every animal is a jointed skeleton that swims, hunts, lays eggs and grows old. Indoor air readings change the water and the animals. It is drawn as an LED pixel panel of any size or as smooth shapes.">
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<button id="bShow" aria-label="Show controls" title="Show controls (H)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M3 8h10M3 11.5h10"/></svg></button>
+
+<div id="hud" class="panel" role="region" aria-label="Controls">
+  <h1 class="away">Tidepool</h1>
+  <header>
+    <select id="sTheme" aria-label="Area" title="Area ([ and ])"></select>
+    <button id="bKeys" class="icon" title="Every key (?)" aria-label="Every key"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8" rx="1.5"/><path d="M4.5 6.7h.01M7 6.7h.01M9.5 6.7h.01M11.7 6.7h.01M5.5 9.5h5"/></svg></button>
+    <button id="bHide" class="icon" title="Only the pool (H)" aria-label="Hide controls"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+  </header>
+  <div class="strip">
+    <div class="tabs" role="group" aria-label="How it is drawn" title="As the LED panel shows it, or the same shapes drawn smooth (X)"><button id="bLeds">LEDs</button><button id="bSmooth">Smooth</button></div>
+    <button id="bFood" title="Drops food; a click in the water does too (F)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5c2.5 3 4 5 4 7a4 4 0 0 1-8 0c0-2 1.5-4 4-7z"/></svg>Feed</button>
+    <button id="bPause" class="icon" aria-pressed="false" title="Pause or play (Space)" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="go" d="M5 3v10l8-5z"/><path class="stop" d="M5.5 3.5v9M10.5 3.5v9"/></svg></button>
+  </div>
+  <details name="part"><summary><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8c2-3 4.5-4 7-4 2 0 3.5 1.5 5 4-1.5 2.5-3 4-5 4-2.5 0-5-1-7-4zM10.5 7.5h.01"/></svg><span>Animals</span><output id="oAnimals"></output><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 6.5 3 3 3-3"/></svg></summary><div class="body">
+    <div id="stats"></div>
+    <div class="row fill"><select id="sAdd" aria-label="Animal to add"></select><button id="bAdd">Add</button></div>
+    <div class="row even"><button id="bGuest" title="One of this area's rare animals swims in, stays 20 minutes and leaves (G)">Call a guest</button><button id="bName" title="Outlines one animal in view and shows what it is (I)">Name an animal</button></div>
+    <label class="set"><span>Rare guests</span><select id="sGuests"></select></label>
+    <label class="set" title="How often an animal is outlined and named"><span>Naming</span><select id="sNames"></select></label>
+    <label class="slide"><span>Name stays</span><input id="sNameFor" type="range" min="3" max="60" step="1"><output id="oNameFor"></output></label>
+  </div></details>
+  <details name="part"><summary><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.5h7a2 2 0 1 0-2-2M2 8.5h10a2 2 0 1 1-2 2M2 11.5h4"/></svg><span>Air and season</span><output id="oAir"></output><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 6.5 3 3 3-3"/></svg></summary><div class="body">
+    <label class="slide" title="Much CO₂ slows the animals and takes their color"><span>CO₂</span><input id="iCo2" type="range" min="400" max="2500" step="10"><output id="oCo2"></output></label>
+    <label class="slide"><span>Temperature</span><input id="iTemp" type="range" min="10" max="34" step="0.5"><output id="oTemp"></output></label>
+    <label class="slide"><span>Humidity</span><input id="iHum" type="range" min="10" max="90" step="1"><output id="oHum"></output></label>
+    <label class="slide" title="PM2.5. It drifts through the water as silt."><span>Fine dust</span><input id="iPm" type="range" min="0" max="100" step="1"><output id="oPm"></output></label>
+    <label class="set" title="At night some animals rest and others come out"><span>Day and night</span><select id="sSky"></select></label>
+    <label class="set" title="Changes the light and how tall plants get"><span>Season</span><select id="sSeason"></select></label>
+    <div class="row even"><button id="bDemo" aria-pressed="false" title="Plays a day in a room (D)">Play a day</button><button id="bRead" aria-pressed="false" title="Shows the readings in the picture (R)">Show readings</button></div>
+  </div></details>
+  <details name="part" id="pxBox"><summary><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 6h.01M8 6h.01M11 6h.01M5 10h.01M8 10h.01M11 10h.01"/></svg><span>Picture</span><output id="oPx"></output><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 6.5 3 3 3-3"/></svg></summary><div class="body">
+    <div class="row even"><button id="pDevice" title="The size, zoom, edge, fullness and brightness of the LED panel">Match panel</button><button id="pAuto" title="As much of the pool as suits this window">Fit the zoom</button></div>
+    <label class="set"><span>LEDs</span><select id="pPreset"><option value="fit">Fit the window</option><option value="32x32">32 × 32</option><option value="64x32">64 × 32</option><option value="64x64">64 × 64</option><option value="78x78">78 × 78</option><option value="96x48">96 × 48</option><option value="128x64">128 × 64</option><option value="128x128">128 × 128</option><option value="custom">Another size</option></select></label>
+    <div id="pSize" class="row"><input id="pW" type="number" min="8" max="512" step="1" inputmode="numeric" aria-label="LEDs across"><span>×</span><input id="pH" type="number" min="8" max="512" step="1" inputmode="numeric" aria-label="LEDs down"><button id="pApply">Use</button></div>
+    <label class="slide" id="pLedRow" hidden title="Larger LEDs are fewer LEDs: the window stays full."><span>LED size</span><input id="pLed" type="range" min="3" max="60" step="1"><output id="oLed"></output></label>
+    <label class="slide" title="How much pool it shows, across the shorter side. Less is zooming in: a koi is about 60 long."><span>Zoom</span><input id="pView" type="range" min="100" max="1600" step="10"><output id="oView"></output></label>
+    <label class="slide" title="100% is as designed. Starts the pool over."><span>Fullness</span><input id="pCrowd" type="range" min="20" max="300" step="10"><output id="oCrowd"></output></label>
+    <label class="set" id="pSharpRow" title="How many LEDs the pool's engine fills for the smooth picture, at most; the browser spreads them over the window. More is sharper and takes longer for every picture. Automatic is about a million, fewer on a slow machine. Never more than the window has pixels."><span>Sharpness</span><select id="pSharp"></select></label>
+    <details class="sub"><summary><span>LEDs and edges</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 6.5 3 3 3-3"/></svg></summary><div class="body">
+    <label class="slide" title="How far animals swim out of view, as a share of the shorter side: 100% leaves for a whole screen."><span>Past edge</span><input id="pMargin" type="range" min="0" max="150" step="5"><output id="oMargin"></output></label>
+    <label class="set" title="The pool becomes a loop: out on one side, in on the other. How far animals swim past the edge is how long they are out of sight; at 0% they come straight back in."><span>Wrap around the edges</span><input id="pWrap" type="checkbox" role="switch"></label>
+    <label class="slide"><span>Scale</span><input id="pFill" type="range" min="20" max="100" step="5"><output id="oFill"></output></label>
+    <label class="slide"><span>Gap</span><input id="pGap" type="range" min="0" max="70" step="2"><output id="oGap"></output></label>
+    <label class="slide" title="LEDs glow more than a screen does: the panel has them darker."><span>Floor light</span><input id="pFloor" type="range" min="10" max="100" step="5"><output id="oFloor"></output></label>
+    <label class="set"><span>Shape</span><select id="pShape"><option value="round">Round</option><option value="square">Square</option><option value="plain">Plain pixels</option></select></label>
+    <label class="set" title="The stronger colors of an LED panel"><span>Vivid colors</span><input id="pVivid" type="checkbox" role="switch"></label>
+    <label class="set" title="The picture glides from one to the next, and animals and plants are drawn between two steps of the pool. Easier on the eye on a monitor. Switched off, every picture is exactly one step of the pool, 30 a second."><span>Smooth motion</span><input id="pGlide" type="checkbox" role="switch"></label>
+    </div></details>
+  </div></details>
+  <details name="part"><summary><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h.01M8 8h.01M12.5 8h.01"/></svg><span>More</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 6.5 3 3 3-3"/></svg></summary><div class="body">
+    <div class="row even"><button id="bEggs" title="Bare sprouts and some eggs, which grow into a pool over several minutes">Start from eggs</button><button id="bFull">Fill again</button></div>
+    <label class="set"><span>Lifespan</span><select id="sLife"></select></label>
+    <label class="set" title="Start from eggs when the page opens"><span>Open with eggs</span><input id="gEggs" type="checkbox" role="switch"></label>
+    <div class="row even"><button id="bBones" aria-pressed="false" title="How the animals are built (B)">Skeletons</button><button id="bGpu" aria-pressed="false" title="For when the browser goes black: draws without the graphics card, at 30 pictures a second. Loads the page again.">Without GPU</button></div>
+    <label class="set" title="Pictures a second, the time one takes, and how many LEDs the engine fills"><span>Frame counter</span><input id="gFps" type="checkbox" role="switch"></label>
+  </div></details>
+</div>
+<output id="rate" hidden></output>
+<dialog id="keys" class="panel" aria-label="Keys"></dialog>
+
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>

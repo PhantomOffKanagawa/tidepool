@@ -1,0 +1,7 @@
+{
+  "id": "limegrass",
+  "name": "Lime glow grass",
+  "type": "grass",
+  "tags": ["glow"],
+  "params": { "height": [9, 16], "seg": [8, 13], "stem": [2.2, 3.6], "color": [195, 30, 4], "buds": 3, "bud": [75, 100, 58] }
+}

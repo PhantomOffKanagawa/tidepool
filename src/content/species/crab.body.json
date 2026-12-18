@@ -1,0 +1,17 @@
+{
+  "id": "crab",
+  "beat": { "rate": 0.159, "speed": 0.159, "effort": 0 }, "water": { "along": 3, "side": 7.5, "carry": 0 },
+  "walk": { "sideways": 90, "spin": 2.2 }, "vary": { "wide": 0.05, "long": 0, "limbs": 0.09 },
+  "drivers": {
+    "turning": { "kind": "turn", "soft": 0.2 }, "idle": { "kind": "sway", "rate": 0.143, "split": 0.32, "soft": 0.2 },
+    "eating": { "kind": "mood", "feed": 1, "soft": 0.2 }, "pinch": { "kind": "mood", "rest": 0.22, "hunt": 0.7, "feed": 0.45, "sway": 0.12, "soft": 0.12 }
+  },
+  "parts": [
+    { "kind": "legs", "name": "Legs", "role": "limb", "count": 4, "hipFront": 0.172, "hipBack": -0.224, "hipOut": 0.406, "hipTuck": 0.089, "fan": 48.7, "lean": 6.9, "length": 0.78, "stride": 0.24, "step": 0.12, "thick": 0.075 },
+    { "kind": "chains", "name": "Feelers", "role": "limb", "count": 2, "joints": 4, "ahead": 0.304, "ringAcross": 0.119, "rootAt": 0, "rootSpread": 180, "leaveAt": 0, "leaveSpread": 57, "length": 0.16, "thick": 0.014, "tip": 0, "drag": 0.18, "hold": 0.12, "loose": 0.5, "bend": 52, "curl": 9, "sway": 8, "wave": 69, "swayRate": 0.32, "current": 0 },
+    { "kind": "line", "name": "Eye stalks", "role": "limb", "pair": true, "ahead": 0.264, "out": 0.143, "ahead2": 0.367, "out2": 0.168, "thick": 0.045 },
+    { "kind": "limb", "name": "Claws", "role": "body", "drive": ["turning", "idle", "eating"], "open": "pinch", "ahead": 0.205, "out": 0.272, "angle": 63, "arm": 0.34, "armThick": 0.0975, "bend": -69, "end": "claw", "size": 0.53, "width": 0.56, "odd": 0.2, "turn1": -7, "wrist1": -4, "turn2": 6, "wrist2": 3, "turn3": -20, "wrist3": -12 },
+    { "kind": "shape", "name": "Shell", "main": true, "points": [[0.33, 0.2], [0.27, 0.42], [0.2, 0.47], [0.13, 0.54], [0.06, 0.5], [-0.07, 0.485], [-0.2, 0.42], [-0.33, 0.15]] },
+    { "kind": "oval", "name": "Shine", "role": "light", "detail": true, "ahead": 0.099, "along": 0.139, "across": 0.297 }
+  ]
+}

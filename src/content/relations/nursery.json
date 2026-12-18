@@ -1,0 +1,10 @@
+{
+  "id": "nursery",
+  "name": "Nursery among the plants",
+  "help": "Babies of small kinds are hidden from hunters between sheltering plants.",
+  "from": "#small",
+  "plant": "#shelter",
+  "radius": 30,
+  "every": 0.5,
+  "fields": [{ "type": "num", "key": "radius", "label": "Hidden this near", "min": 5, "max": 150, "step": 1, "def": 30 }]
+}

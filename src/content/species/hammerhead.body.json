@@ -1,0 +1,16 @@
+{
+  "id": "hammerhead",
+  "eye": [0.0403, 0.1331, 0.0083],
+  "drivers": {},
+  "beat": { "rate": 0.315, "speed": 0.385, "effort": 0.28 },
+  "water": { "along": 0.9, "side": 25, "carry": 0.35 },
+  "vary": { "wide": 0, "long": 0, "limbs": 0 },
+  "parts": [
+    { "kind": "tailfin", "name": "Tail", "role": "limb", "length": 0.21, "spread": 34.377, "notch": 0.42 },
+    { "kind": "blades", "name": "Side fins", "role": "limb", "at": 0.24, "length": 0.2, "width": 0.5, "sweep": 28.648 },
+    { "kind": "blades", "name": "Hip fins", "role": "limb", "detail": true, "at": 0.62, "length": 0.1, "width": 0.6, "sweep": 45.837 },
+    { "kind": "shape", "name": "Hammer", "role": "body", "drive": [], "points": [[0.115, 0.049], [0.091, 0.112], [0.07, 0.14], [0.004, 0.143], [0.005, 0.087], [-0.012, 0.053]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "spine", "name": "Body", "role": "body", "main": true, "joints": 16, "points": [[0.112, 0], [0.035, 0.053], [0, 0.056], [-0.28, 0.083], [-0.532, 0.071], [-0.784, 0.039], [-1, 0.008]], "amp": 3.438, "wave": 20.626, "bend": 6.875, "stiff": 0.22, "yaw": 3.438, "flex": 1, "most": 2 },
+    { "kind": "ridge", "name": "Back fin", "role": "shade", "detail": true, "from": 0.3, "to": 0.48, "width": 0.32 }
+  ]
+}

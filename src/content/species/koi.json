@@ -1,0 +1,50 @@
+{
+  "id": "koi",
+  "name": "Koi",
+  "body": "fish",
+  "tags": ["fish", "medium"],
+  "awake": "day",
+  "depth": 0.8,
+  "shape": { "len": [46, 74], "wid": [0.19, 0.23] },
+  "move": { "speed": [40, 48], "burst": 2.3, "accel": 5, "turnMax": 2.8, "turnGain": 2.6, "nerves": 1.3 },
+  "life": { "span": 600, "drain": 0.0055, "clutch": 2, "cooldown": 60, "cap": 16, "floor": 3, "group": 1 },
+  "diet": { "plankton": 0.7, "algae": 0.6, "pellet": 1.4 },
+  "behaviors": {
+    "wander": { "rate": 0.12 },
+    "banks": true,
+    "spacing": true,
+    "school": { "view": 170, "align": 0.5, "cohere": 0.55 },
+    "flee": { "radius": 180 },
+    "forage": { "sense": 260 }
+  },
+  "pattern": { "id": "patches", "amount": [2, 5], "size": 0.8 },
+  "palettes": {
+    "natural": [
+      { "base": [40, 45, 92], "accent": [8, 82, 52] },
+      { "base": [27, 90, 56], "accent": [40, 55, 90] },
+      { "base": [44, 88, 60] },
+      { "base": [8, 78, 50], "accent": [220, 12, 12] },
+      { "base": [40, 40, 92], "accent": [220, 12, 12] },
+      { "base": [200, 26, 62], "accent": [16, 82, 55] },
+      { "base": [16, 85, 52], "accent": [40, 45, 92] }
+    ],
+    "neon": [
+      { "base": [310, 100, 58], "accent": [28, 100, 68], "glow": [28, 100, 58] },
+      { "base": [290, 100, 58], "accent": [190, 100, 68], "glow": [190, 100, 58] },
+      { "base": [330, 100, 58], "accent": [45, 100, 68], "glow": [45, 100, 58] },
+      { "base": [185, 100, 58], "accent": [300, 100, 68], "glow": [300, 100, 58] },
+      { "base": [45, 100, 58], "accent": [330, 100, 68], "glow": [330, 100, 58] },
+      { "base": [140, 100, 58], "accent": [300, 100, 68], "glow": [300, 100, 58] },
+      { "base": [200, 100, 58], "accent": [320, 100, 68], "glow": [320, 100, 58] },
+      { "base": [20, 100, 58], "accent": [285, 100, 68], "glow": [285, 100, 58] }
+    ],
+    "reef": [
+      { "base": [52, 95, 55] },
+      { "base": [218, 85, 48], "accent": [230, 40, 12] },
+      { "base": [205, 80, 42], "accent": [50, 95, 62] },
+      { "base": [195, 90, 58] },
+      { "base": [285, 70, 52], "accent": [50, 95, 55] },
+      { "base": [170, 70, 45], "accent": [60, 90, 60] }
+    ]
+  }
+}

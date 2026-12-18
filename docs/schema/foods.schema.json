@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A food",
+  "description": "A food",
+  "type": "object",
+  "properties": {
+    "id": { "description": "Id: The name everything else uses for it. The same as the name of the file.", "type": "string", "maxLength": 40, "pattern": "^[a-z][a-zA-Z0-9_-]*$" },
+    "name": { "description": "Name: What it is called in menus and on the panel.", "type": "string", "maxLength": 60 },
+    "note": { "description": "Note: For people: what this is and why it is the way it is. Nothing reads it.", "type": "string", "maxLength": 600 },
+    "radius": { "description": "Size: In pool units.", "anyOf": [{ "type": "number", "minimum": 0.2, "maximum": 30 }, { "type": "array", "items": { "type": "number", "minimum": 0.2, "maximum": 30 }, "minItems": 2, "maxItems": 2 }] },
+    "life": { "description": "Seconds until it is gone", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 900 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 900 }, "minItems": 2, "maxItems": 2 }] },
+    "value": { "description": "Energy for the eater: 1 fills an animal completely.", "type": "number", "minimum": 0, "maximum": 1 },
+    "drift": { "description": "Carried by the current: 0: it stays where it is.", "type": "number", "minimum": 0, "maximum": 3 },
+    "wobble": { "description": "Jitter: How much it trembles by itself, like something alive.", "type": "number", "minimum": 0, "maximum": 60 },
+    "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+    "alpha": { "description": "How solid: 0 is invisible, 1 solid. Without it: 0.8.", "type": "number", "minimum": 0, "maximum": 1 },
+    "shape": { "description": "Shape", "enum": ["dot", "round"] },
+    "colors": {
+      "description": "Colors in other looks: Its color where a look asks for one by this name (foodColors in src/content/looks).",
+      "type": "object",
+      "propertyNames": { "type": "string", "maxLength": 24 },
+      "additionalProperties": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 }
+    }
+  },
+  "required": ["id", "name"],
+  "additionalProperties": false
+}

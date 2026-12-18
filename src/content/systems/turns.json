@@ -1,0 +1,8 @@
+{
+  "id": "turns",
+  "name": "Taking turns",
+  "note": "A small pool has no room for every kind at once. Those that would be less than one animal come by in turns: one swims in from outside, stays a while and leaves again, and then it is another one's turn.",
+  "order": 51,
+  "help": "In a small pool the kinds that don't fit in together visit one after the other.",
+  "fields": [{ "type": "num", "key": "stay", "label": "A visitor stays (seconds)", "min": 10, "max": 900, "step": 5, "def": 75 }]
+}

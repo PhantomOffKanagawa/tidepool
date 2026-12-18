@@ -1,0 +1,7 @@
+{
+  "id": "pinkbud",
+  "name": "Pink bud grass",
+  "type": "grass",
+  "tags": ["glow"],
+  "params": { "height": [8, 13], "seg": [9, 13], "stem": 2.5, "color": [97, 45, 38], "vary": 12, "buds": 2, "bud": [330, 80, 65] }
+}

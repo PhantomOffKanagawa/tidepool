@@ -1,0 +1,7 @@
+{
+  "id": "shadowgrass",
+  "name": "Shadow grass",
+  "type": "grass",
+  "tags": ["dark"],
+  "params": { "height": [9, 16], "seg": [8, 13], "stem": [2.2, 3.6], "color": [195, 30, 4] }
+}

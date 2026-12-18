@@ -1,0 +1,9 @@
+{
+  "id": "bluesponge",
+  "name": "Arctic sponge",
+  "type": "plate",
+  "tags": ["sponge", "shelter"],
+  "clump": [2, 4],
+  "spread": 34,
+  "params": { "size": [12, 24], "face": "holes", "color": [28, 62, 52], "rim": [40, 75, 72], "vary": 16 }
+}

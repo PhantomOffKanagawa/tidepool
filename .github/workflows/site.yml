@@ -1,0 +1,56 @@
+# Builds the site and publishes it on GitHub Pages: the pool at /, then /welcome/, /install/ and /qa/.
+# Uses only the repository's own scripts. Actions are pinned to exact commits, with the version beside each.
+# Needs once, in the repository's settings: Pages > Source: GitHub Actions.
+# The panel's firmware is released by release.yml, when the version in package.json rises.
+name: site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+      - run: npm ci
+      # the tests of the pool itself run in test.yml
+      - run: npm run build
+      - run: npm ci
+        working-directory: site
+      - run: node site/build.mjs --downloads https://github.com/${{ github.repository }}/releases/latest/download/
+      # after the build: the tests read the built pages (their words, and phones in the runner's Chrome)
+      - run: npm test
+        working-directory: site
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        with:
+          path: site/dist
+
+  pages:
+    needs: site
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

@@ -1,0 +1,7 @@
+{
+  "id": "natural",
+  "name": "Natural",
+  "finScale": 1,
+  "ripple": [168, 100, 93],
+  "egg": { "fill": "rgba(255,222,150,.6)" }
+}

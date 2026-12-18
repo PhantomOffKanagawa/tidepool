@@ -1,0 +1,14 @@
+{
+  "id": "minnow",
+  "eye": [0.061, 0.0732, 0.043],
+  "drivers": {},
+  "beat": { "rate": 1.62, "speed": 1.98, "effort": 1.44 },
+  "water": { "along": 0.9, "side": 25, "carry": 0.35 },
+  "vary": { "wide": 0.067, "long": 0.159, "limbs": 0 },
+  "parts": [
+    { "kind": "tailfin", "name": "Tail", "role": "fin", "length": 0.345, "spread": 28.648, "notch": 0.38 },
+    { "kind": "fins", "name": "Side fins", "role": "fin", "at": 0.2, "length": 0.22, "width": 0.4, "spread": 42.972 },
+    { "kind": "spine", "name": "Body", "role": "body", "main": true, "joints": 9, "points": [[0.111, 0], [0.069, 0.087], [0, 0.111], [-0.24, 0.15], [-0.468, 0.137], [-0.696, 0.1], [-0.886, 0.055], [-1, 0.02]], "amp": 4.87, "wave": 31.513, "bend": 21.772, "stiff": 0.35, "yaw": 3.438, "flex": 1.5, "most": 6.5 },
+    { "kind": "ridge", "name": "Back fin", "role": "accent", "detail": true, "from": 0, "to": 1, "width": 0.32 }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "metabolism",
+  "name": "Hunger and aging",
+  "order": 10,
+  "help": "Creatures grow up, get hungry and die of age or hunger. Those that sleep need half as much. Cold water makes them less hungry, warm water more.",
+  "fields": [
+    { "type": "num", "key": "hunger", "label": "Hunger speed", "min": 0, "max": 4, "step": 0.1, "def": 1 },
+    { "type": "num", "key": "aging", "label": "Aging speed", "min": 0, "max": 10, "step": 0.1, "def": 1 }
+  ]
+}

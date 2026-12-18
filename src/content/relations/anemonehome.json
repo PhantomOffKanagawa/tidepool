@@ -1,0 +1,14 @@
+{
+  "id": "anemonehome",
+  "name": "Anemone and clownfish",
+  "help": "Clownfish are safe among the stinging arms of an anemone and find scraps there; the anemone grows better with them.",
+  "from": "clownfish",
+  "plant": "#anemone",
+  "radius": 34,
+  "every": 0.5,
+  "fields": [
+    { "type": "num", "key": "radius", "label": "Safe this near", "min": 5, "max": 150, "step": 1, "def": 34 },
+    { "type": "num", "key": "food", "label": "Energy for the clownfish (per second)", "min": 0, "max": 0.03, "step": 0.0005, "def": 0.003 },
+    { "type": "num", "key": "grow", "label": "Growth for the anemone (per second)", "min": 0, "max": 0.1, "step": 0.001, "def": 0.004 }
+  ]
+}

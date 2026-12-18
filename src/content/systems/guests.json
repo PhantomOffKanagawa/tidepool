@@ -1,0 +1,11 @@
+{
+  "id": "guests",
+  "name": "Rare guests",
+  "note": "Now and then somebody unusual swims through: one of the area's `rare` animals. When that is once a day or less, only by day, when there may be someone to see it. Pure chance, so nothing has to be remembered over a power cut and it works without a clock.",
+  "order": 52,
+  "help": "Now and then a rare animal swims in, stays a while and leaves. Nobody hunts it and it lays no eggs.",
+  "fields": [
+    { "type": "num", "key": "every", "label": "Comes about every (minutes, 0: never)", "min": 0, "max": 43200, "step": 1, "def": 4320 },
+    { "type": "num", "key": "stay", "label": "Stays (seconds)", "min": 30, "max": 7200, "step": 30, "def": 1200 }
+  ]
+}

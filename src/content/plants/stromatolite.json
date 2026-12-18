@@ -1,0 +1,9 @@
+{
+  "id": "stromatolite",
+  "name": "Stromatolite",
+  "type": "plate",
+  "tags": ["food", "shelter", "ancient"],
+  "clump": [2, 5],
+  "spread": 46,
+  "params": { "size": [16, 34], "face": "rings", "color": [96, 24, 34], "rim": [84, 34, 50], "vary": 12 }
+}

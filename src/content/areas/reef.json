@@ -1,0 +1,19 @@
+{
+  "id": "reef",
+  "name": "Reef",
+  "look": "natural",
+  "palette": "reef",
+  "water": { "tint": 0.3, "caustics": 0.8, "shadow": 0.3 },
+  "floor": [
+    { "type": "gradient", "inner": [174, 55, 76], "mid": [183, 51, 57], "outer": [190, 64, 38], "x": 0.45, "y": 0.35 },
+    { "type": "blotches", "dark": [195, 75, 31], "darkA": 0.12, "light": [47, 100, 91], "lightA": 0.16, "size": [40, 160], "density": 0.75 },
+    { "type": "grain", "light": [60, 100, 97], "lightA": 0.12, "dark": [195, 57, 27], "darkA": 0.08, "density": 0.75 },
+    { "type": "rocks" },
+    { "type": "coral" },
+    { "type": "vignette", "color": [197, 78, 18], "strength": 0.35 }
+  ],
+  "flora": { "density": 2.6, "edge": 0.4, "plants": { "staghorn": 2.6, "platecoral": 1.6, "braincoral": 1.2, "seafan": 2, "goldcoral": 1.4, "anemone": 2.2 } },
+  "fauna": { "minnow": 32, "tang": 8, "clownfish": 4, "shrimp": 3, "crab": 2, "lobster": 1, "turtle": 1, "hammerhead": 1 },
+  "eggs": { "tang": 2, "minnow": 3, "clownfish": 1 },
+  "rare": { "manta": 2, "reefshark": 1, "stingray": 1 }
+}

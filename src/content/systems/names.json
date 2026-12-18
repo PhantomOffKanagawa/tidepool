@@ -1,0 +1,11 @@
+{
+  "id": "names",
+  "name": "Names",
+  "note": "Every so often one animal in view gets a white outline, with its name at the bottom: who is that? By the clock, however fast the pool runs.",
+  "order": 53,
+  "help": "Every so often outlines one animal and shows what it is.",
+  "fields": [
+    { "type": "num", "key": "every", "label": "Names one every (seconds, 0: never)", "min": 0, "max": 86400, "step": 10, "def": 300 },
+    { "type": "num", "key": "lasts", "label": "Shows it for (seconds)", "min": 3, "max": 60, "step": 1, "def": 15 }
+  ]
+}

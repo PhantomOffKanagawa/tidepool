@@ -1,0 +1,7 @@
+{
+  "id": "pondweed",
+  "name": "Pondweed",
+  "type": "weed",
+  "tags": ["shelter"],
+  "params": { "height": [8, 14], "seg": [11, 18], "stem": [3, 5.5], "color": [101, 45, 18], "vary": 24, "leaf": [8, 12] }
+}

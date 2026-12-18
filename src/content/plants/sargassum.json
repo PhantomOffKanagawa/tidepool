@@ -1,0 +1,9 @@
+{
+  "id": "sargassum",
+  "name": "Sargassum",
+  "type": "raft",
+  "tags": ["floating", "shelter", "food"],
+  "clump": [1, 1],
+  "spread": 0,
+  "params": { "color": [38, 68, 40] }
+}

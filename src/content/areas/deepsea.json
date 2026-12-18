@@ -1,0 +1,19 @@
+{
+  "id": "deepsea",
+  "name": "Deep sea",
+  "note": "A kilometer down on the open plain: soft mud, snow from above, and what little light the animals make themselves. The hot vents are in abyss.js.",
+  "look": "deep",
+  "palette": "natural",
+  "water": { "tint": 0.06, "caustics": 0, "shadow": 0, "current": 0.35 },
+  "floor": [
+    { "type": "gradient", "inner": [216, 62, 15], "mid": [220, 70, 9], "outer": [226, 80, 3], "x": 0.5, "y": 0.45 },
+    { "type": "sand", "color": [212, 34, 24], "strength": 0.4, "size": [130, 280], "density": 0.9, "edge": 0.2 },
+    { "type": "blotches", "dark": [228, 80, 2], "darkA": 0.3, "light": [200, 60, 40], "lightA": 0.06, "size": [70, 200] },
+    { "type": "specks", "density": 1.2, "size": [0.8, 2.4] },
+    { "type": "vignette", "color": [226, 80, 1], "strength": 0.65 }
+  ],
+  "flora": { "density": 1, "edge": 0.3, "plants": { "seapen": 2, "glasssponge": 1.4 } },
+  "fauna": { "lanternfish": 26, "isopod": 4, "vampiresquid": 3, "anglerfish": 2, "gulper": 1, "giantsquid": 1 },
+  "eggs": { "lanternfish": 5, "isopod": 2, "vampiresquid": 1 },
+  "rare": { "octopus": 2, "hammerhead": 1 }
+}

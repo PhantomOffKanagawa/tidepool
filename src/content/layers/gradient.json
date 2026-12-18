@@ -1,0 +1,11 @@
+{
+  "id": "gradient",
+  "name": "Water color",
+  "fields": [
+    { "type": "color", "key": "inner", "label": "Middle", "def": [182, 52, 24] },
+    { "type": "color", "key": "mid", "label": "Between", "def": [187, 59, 17] },
+    { "type": "color", "key": "outer", "label": "Edges", "def": [197, 75, 9] },
+    { "type": "num", "key": "x", "label": "Light from left", "min": 0, "max": 1, "step": 0.05, "def": 0.5, "help": "Where the bright middle is: 0 left, 1 right." },
+    { "type": "num", "key": "y", "label": "Light from top", "min": 0, "max": 1, "step": 0.05, "def": 0.45, "help": "Where the bright middle is: 0 top, 1 bottom." }
+  ]
+}

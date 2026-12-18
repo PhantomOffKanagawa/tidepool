@@ -1,0 +1,11 @@
+{
+  "id": "ambush",
+  "name": "Lie in wait",
+  "help": "Together with Hunt: keeps still and watches until prey comes close, then strikes. Creeps up when nothing comes.",
+  "order": 64,
+  "fields": [
+    { "type": "num", "key": "reach", "label": "Strikes from (× length)", "min": 0.3, "max": 5, "step": 0.1, "def": 1.5, "help": "How near it has to be for the final dash, in its own lengths." },
+    { "type": "num", "key": "patience", "label": "Waits for (seconds)", "min": 1, "max": 120, "step": 1, "def": 18, "help": "How long it stays in one place before it tries another." },
+    { "type": "num", "key": "creep", "label": "Creeping speed", "min": 0, "max": 1, "step": 0.05, "def": 0.45, "help": "While it waits, as a share of cruising. 0: quite still." }
+  ]
+}

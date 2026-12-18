@@ -1,0 +1,9 @@
+{
+  "id": "seagrass",
+  "name": "Sea grass",
+  "type": "meadow",
+  "tags": ["food", "shelter"],
+  "clump": [1, 3],
+  "spread": 70,
+  "params": { "color": [112, 45, 31], "tip": [80, 60, 56] }
+}

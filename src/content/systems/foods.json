@@ -1,0 +1,6 @@
+{
+  "id": "foods",
+  "name": "Food drifts",
+  "order": 70,
+  "help": "Food is carried along by the current and fades away after a while."
+}

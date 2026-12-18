@@ -1,0 +1,15 @@
+node_modules/
+*.log
+.DS_Store
+native/.tools/
+native/build/
+native/gen/
+native/ota.local.json
+native/panel.local.json
+private/
+docs/audit/
+# The landing page draft: its own folder, left out until it is wanted
+# Printable parts, a draft: left out until they are wanted
+site/node_modules/
+site/dist/
+hardware/

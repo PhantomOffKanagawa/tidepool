@@ -1,0 +1,400 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An animal",
+  "description": "An animal",
+  "type": "object",
+  "properties": {
+    "id": { "description": "Id: The name everything else uses for it. The same as the name of the file.", "type": "string", "maxLength": 40, "pattern": "^[a-z][a-zA-Z0-9_-]*$" },
+    "name": { "description": "Name: What it is called in menus and on the panel.", "type": "string", "maxLength": 60 },
+    "note": { "description": "Note: For people: what this is and why it is the way it is. Nothing reads it.", "type": "string", "maxLength": 600 },
+    "body": { "description": "Kind of body: What sort of animal it is, for others to name as body:<kind> in a diet or a relation. What it looks like is the parts in <id>.body.json beside this file.", "enum": ["crab", "eel", "fish", "jelly", "manatee", "octopus", "parts", "ray", "shark", "turtle"] },
+    "tags": { "description": "Tags: Words that others use to mean a group, as \"#small\" in a diet or \"#shelter\" for a home.", "type": "array", "items": { "description": "Tag", "type": "string", "maxLength": 24, "pattern": "^[a-z][a-z0-9]*$" }, "maxItems": 12 },
+    "layer": { "description": "Where it lives: Floor animals pass under the others, surface animals over them.", "enum": ["floor", "water", "surface"] },
+    "awake": { "description": "When it is lively: The rest of the day it is slow, does not hunt and needs less. Only matters when the pool has day and night.", "enum": ["always", "day", "night"] },
+    "depth": { "description": "Height above the floor: Sets how far away its shadow falls. 0: it lies on the floor.", "type": "number", "minimum": 0, "maximum": 1 },
+    "preySize": { "description": "Largest prey (× its own length): It only hunts animals up to this long, compared with itself.", "type": "number", "minimum": 0.05, "maximum": 2 },
+    "hueDrift": { "description": "Color drift: How many degrees of hue one animal may differ from the next.", "type": "number", "minimum": 0, "maximum": 60 },
+    "shape": {
+      "description": "Size: len is its length in pool units. Everything else about its looks is in <id>.body.json.",
+      "type": "object",
+      "properties": {
+        "len": { "description": "Length: In pool units. A koi is about 60; a 32 LED panel shows about 250 across.", "anyOf": [{ "type": "number", "minimum": 6, "maximum": 260 }, { "type": "array", "items": { "type": "number", "minimum": 6, "maximum": 260 }, "minItems": 2, "maxItems": 2 }] },
+        "wid": {
+          "description": "Width its marks are measured in: In body lengths, and only for a body on a spine: the marks of its pattern are sized for a body this wide. Without it: half the width of the outline in its body file.",
+          "anyOf": [{ "type": "number", "minimum": 0.02, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0.02, "maximum": 1 }, "minItems": 2, "maxItems": 2 }]
+        }
+      },
+      "additionalProperties": false
+    },
+    "move": {
+      "description": "Movement",
+      "type": "object",
+      "properties": {
+        "speed": { "description": "Cruising speed: Pool units a second when nothing is going on.", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 140 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 140 }, "minItems": 2, "maxItems": 2 }] },
+        "burst": { "description": "Burst (× speed): How much faster than cruising it gets when it hunts, strikes or flees.", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 6 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 6 }, "minItems": 2, "maxItems": 2 }] },
+        "accel": { "description": "Acceleration: Low: slow to get going, like something heavy. High: at full speed at once.", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 10 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 10 }, "minItems": 2, "maxItems": 2 }] },
+        "turnMax": { "description": "Fastest turn: The tightest curve it can swim. Low: wide, calm arcs.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 8 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 8 }, "minItems": 2, "maxItems": 2 }] },
+        "turnGain": { "description": "Turn eagerness: How hard it turns toward where it wants to go. High looks nervous, low looks lazy.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 8 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 8 }, "minItems": 2, "maxItems": 2 }] },
+        "nerves": { "description": "Dash when scared: How far it darts away at a fright. 0: it stays calm.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 3 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 3 }, "minItems": 2, "maxItems": 2 }] }
+      },
+      "additionalProperties": false
+    },
+    "life": {
+      "description": "Life",
+      "type": "object",
+      "properties": {
+        "span": { "description": "Lifespan (seconds at 10 min mode): How long it lives. The longer, the fewer come and go.", "anyOf": [{ "type": "number", "minimum": 60, "maximum": 3000 }, { "type": "array", "items": { "type": "number", "minimum": 60, "maximum": 3000 }, "minItems": 2, "maxItems": 2 }] },
+        "drain": { "description": "Hunger (energy per second): How fast it gets hungry. High: it looks for food nearly always.", "anyOf": [{ "type": "number", "minimum": 0.001, "maximum": 0.03 }, { "type": "array", "items": { "type": "number", "minimum": 0.001, "maximum": 0.03 }, "minItems": 2, "maxItems": 2 }] },
+        "clutch": { "description": "Eggs per clutch: 0: it lays none, and newcomers swim in from outside.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 12 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 12 }, "minItems": 2, "maxItems": 2 }] },
+        "cooldown": { "description": "Seconds between clutches: How long after laying eggs until it can again.", "anyOf": [{ "type": "number", "minimum": 10, "maximum": 400 }, { "type": "array", "items": { "type": "number", "minimum": 10, "maximum": 400 }, "minItems": 2, "maxItems": 2 }] },
+        "hatch": { "description": "Hatching time: Seconds until its eggs hatch.", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 120 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 120 }, "minItems": 2, "maxItems": 2 }] },
+        "cap": { "description": "Most at once: No more eggs are laid above this many.", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 120 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 120 }, "minItems": 2, "maxItems": 2 }] },
+        "floor": { "description": "Newcomers arrive below: When fewer than this are left, others swim in from the edge.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 30 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 30 }, "minItems": 2, "maxItems": 2 }] },
+        "group": { "description": "Group size: How many arrive together.", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 20 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 20 }, "minItems": 2, "maxItems": 2 }] }
+      },
+      "additionalProperties": false
+    },
+    "diet": {
+      "description": "Diet: What it eats and how much it likes each: a food, an animal, #tag, body:kind or *. Who flees from whom follows from this.",
+      "type": "object",
+      "propertyNames": {
+        "anyOf": [
+          { "enum": ["algae", "carrion", "pellet", "plankton", "anglerfish", "anomalocaris", "clownfish", "cod", "crab", "dunkleosteus", "eel", "garibaldi", "giantsquid", "gulper", "hammerhead", "horseshoecrab", "isopod", "koi", "lanternfish", "lobster", "manatee", "manta", "minnow", "moonjelly", "nautilus", "octopus", "orthocone", "pike", "reefshark", "seascorpion", "shieldhead", "shrimp", "stingray", "tang", "trilobite", "trout", "turtle", "vampiresquid", "*"] },
+          { "enum": ["#fish", "#medium", "#hunter", "#glow", "#ancient", "#small", "#reef", "#crustacean", "#bottom", "#scavenger", "#large", "#eel", "#cephalopod", "#shark", "#armoured", "#manatee", "#grazer", "#ray", "#jelly", "#drifter", "#octopus", "#cleaner", "#turtle"] },
+          { "enum": ["body:crab", "body:eel", "body:fish", "body:jelly", "body:manatee", "body:octopus", "body:parts", "body:ray", "body:shark", "body:turtle"] }
+        ]
+      },
+      "additionalProperties": { "description": "How much it likes it: About 1 for everyday food, more for what it prefers.", "type": "number", "minimum": 0.01, "maximum": 5 }
+    },
+    "behaviors": {
+      "description": "Behaviors: What it does: true for a behavior as it usually is, or { settings }. Without this: wander, banks and spacing.",
+      "type": "object",
+      "properties": {
+        "ambush": {
+          "description": "Lie in wait: Together with Hunt: keeps still and watches until prey comes close, then strikes. Creeps up when nothing comes.",
+          "anyOf": [
+            { "const": true },
+            {
+              "type": "object",
+              "properties": {
+                "reach": { "description": "Strikes from (× length): How near it has to be for the final dash, in its own lengths.", "anyOf": [{ "type": "number", "minimum": 0.3, "maximum": 5 }, { "type": "array", "items": { "type": "number", "minimum": 0.3, "maximum": 5 }, "minItems": 2, "maxItems": 2 }] },
+                "patience": { "description": "Waits for (seconds): How long it stays in one place before it tries another.", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 120 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 120 }, "minItems": 2, "maxItems": 2 }] },
+                "creep": { "description": "Creeping speed: While it waits, as a share of cruising. 0: quite still.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "banks": {
+          "description": "Stay in the water: Turns back near the edges. Without it the animal swims away for good. Where there is room past the edge of the view it also comes and goes, small ones together with others of their kind.",
+          "anyOf": [
+            { "const": true },
+            {
+              "type": "object",
+              "properties": {
+                "margin": { "description": "Keeps this far from the edge: Where it starts turning back, in pool units.", "anyOf": [{ "type": "number", "minimum": 10, "maximum": 200 }, { "type": "array", "items": { "type": "number", "minimum": 10, "maximum": 200 }, "minItems": 2, "maxItems": 2 }] },
+                "stays": { "description": "Moves on after about (seconds, 0: never): How long it stays in view before it swims off for a while.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 600 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 600 }, "minItems": 2, "maxItems": 2 }] },
+                "away": { "description": "Then is out of view for about (seconds): Longer where there is more room past the edge.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 120 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 120 }, "minItems": 2, "maxItems": 2 }] }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "drift": {
+          "description": "Go with the current: Points along the current and lets it carry it.",
+          "anyOf": [{ "const": true }, { "type": "object", "properties": { "pull": { "description": "Strength: How hard this pulls compared with its other behaviors.", "anyOf": [{ "type": "number", "minimum": 0.1, "maximum": 4 }, { "type": "array", "items": { "type": "number", "minimum": 0.1, "maximum": 4 }, "minItems": 2, "maxItems": 2 }] } }, "additionalProperties": false }]
+        },
+        "flee": {
+          "description": "Flee from hunters: Runs from anything whose diet includes it. A hunter creeping up is noticed late, a striking one from afar.",
+          "anyOf": [
+            { "const": true },
+            {
+              "type": "object",
+              "properties": {
+                "radius": { "description": "Notices danger within: How near a hunter has to be, in pool units.", "anyOf": [{ "type": "number", "minimum": 20, "maximum": 500 }, { "type": "array", "items": { "type": "number", "minimum": 20, "maximum": 500 }, "minItems": 2, "maxItems": 2 }] },
+                "push": { "description": "Strength: How hard this pulls compared with its other behaviors.", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 12 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 12 }, "minItems": 2, "maxItems": 2 }] }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "forage": {
+          "description": "Look for food: Eats the food in its diet, such as plankton and pellets.",
+          "anyOf": [
+            { "const": true },
+            {
+              "type": "object",
+              "properties": {
+                "sense": { "description": "Finds food within: How far it sees food, in pool units.", "anyOf": [{ "type": "number", "minimum": 20, "maximum": 600 }, { "type": "array", "items": { "type": "number", "minimum": 20, "maximum": 600 }, "minItems": 2, "maxItems": 2 }] },
+                "until": { "description": "Full at this energy: It stops eating there. 0 is starved, 1 is full.", "anyOf": [{ "type": "number", "minimum": 0.3, "maximum": 1.1 }, { "type": "array", "items": { "type": "number", "minimum": 0.3, "maximum": 1.1 }, "minItems": 2, "maxItems": 2 }] }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "graze": {
+          "description": "Graze on plants: Goes to a plant when hungry and nibbles it. The plant loses a little height and grows back.",
+          "anyOf": [
+            { "const": true },
+            {
+              "type": "object",
+              "properties": {
+                "until": { "description": "Full at this energy: It stops eating there. 0 is starved, 1 is full.", "anyOf": [{ "type": "number", "minimum": 0.3, "maximum": 1.1 }, { "type": "array", "items": { "type": "number", "minimum": 0.3, "maximum": 1.1 }, "minItems": 2, "maxItems": 2 }] },
+                "sense": { "description": "Finds plants within: How far it sees plants it eats, in pool units.", "anyOf": [{ "type": "number", "minimum": 50, "maximum": 1500 }, { "type": "array", "items": { "type": "number", "minimum": 50, "maximum": 1500 }, "minItems": 2, "maxItems": 2 }] },
+                "bite": { "description": "Energy per second: How fast grazing fills it.", "anyOf": [{ "type": "number", "minimum": 0.005, "maximum": 0.2 }, { "type": "array", "items": { "type": "number", "minimum": 0.005, "maximum": 0.2 }, "minItems": 2, "maxItems": 2 }] },
+                "eats": { "description": "Plant eaten per second: How fast the plant gets shorter. 0: it leaves no trace.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 0.1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 0.1 }, "minItems": 2, "maxItems": 2 }] },
+                "plant": {
+                  "description": "Plant id, #tag or any: Which plants it means. Examples: seagrass, #shelter, any.",
+                  "anyOf": [
+                    { "enum": ["anemone", "bluesponge", "braincoral", "bullkelp", "duckweed", "emberkelp", "floe", "giantkelp", "glasssponge", "glowanemone", "glowfan", "glowgrass", "glowplate", "glowweed", "goldcoral", "icemoss", "kelpcanopy", "lilypad", "limegrass", "mangroveweed", "neongrass", "pinkbud", "platecoral", "pondweed", "reefgrass", "reefkelp", "reefweed", "ribbongrass", "sargassum", "seafan", "seagrass", "sealily", "seapen", "shadowgrass", "staghorn", "stromatolite", "sunanemone", "tubesponge", "tubeworms", "any", "*"] },
+                    { "enum": ["#anemone", "#shelter", "#stinging", "#sponge", "#coral", "#food", "#floating", "#glow", "#ice", "#ancient", "#dark"] }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "home": {
+          "description": "Keep a home: Picks a nearby plant and stays around it.",
+          "anyOf": [
+            { "const": true },
+            {
+              "type": "object",
+              "properties": {
+                "radius": { "description": "Wanders this far: How far from its home it goes, in pool units.", "anyOf": [{ "type": "number", "minimum": 10, "maximum": 400 }, { "type": "array", "items": { "type": "number", "minimum": 10, "maximum": 400 }, "minItems": 2, "maxItems": 2 }] },
+                "pull": { "description": "How strongly it is drawn back: Low: it drifts off now and then. High: it hardly leaves.", "anyOf": [{ "type": "number", "minimum": 0.2, "maximum": 4 }, { "type": "array", "items": { "type": "number", "minimum": 0.2, "maximum": 4 }, "minItems": 2, "maxItems": 2 }] },
+                "plant": {
+                  "description": "Plant id, #tag or any: Which plants it means. Examples: seagrass, #shelter, any.",
+                  "anyOf": [
+                    { "enum": ["anemone", "bluesponge", "braincoral", "bullkelp", "duckweed", "emberkelp", "floe", "giantkelp", "glasssponge", "glowanemone", "glowfan", "glowgrass", "glowplate", "glowweed", "goldcoral", "icemoss", "kelpcanopy", "lilypad", "limegrass", "mangroveweed", "neongrass", "pinkbud", "platecoral", "pondweed", "reefgrass", "reefkelp", "reefweed", "ribbongrass", "sargassum", "seafan", "seagrass", "sealily", "seapen", "shadowgrass", "staghorn", "stromatolite", "sunanemone", "tubesponge", "tubeworms", "any", "*"] },
+                    { "enum": ["#anemone", "#shelter", "#stinging", "#sponge", "#coral", "#food", "#floating", "#glow", "#ice", "#ancient", "#dark"] }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "hunt": {
+          "description": "Hunt: Chases the animals in its diet, ahead of where they are going, in short bursts.",
+          "anyOf": [
+            { "const": true },
+            {
+              "type": "object",
+              "properties": {
+                "sense": { "description": "Sees prey within: How far it sees what it hunts, in pool units.", "anyOf": [{ "type": "number", "minimum": 40, "maximum": 800 }, { "type": "array", "items": { "type": "number", "minimum": 40, "maximum": 800 }, "minItems": 2, "maxItems": 2 }] },
+                "hungry": { "description": "Hunts below this energy: High: it hunts nearly always. Low: only when it is starving.", "anyOf": [{ "type": "number", "minimum": 0.1, "maximum": 1.1 }, { "type": "array", "items": { "type": "number", "minimum": 0.1, "maximum": 1.1 }, "minItems": 2, "maxItems": 2 }] },
+                "strike": { "description": "Strikes from (× length): How near it has to be for the final dash, in its own lengths.", "anyOf": [{ "type": "number", "minimum": 0.3, "maximum": 4 }, { "type": "array", "items": { "type": "number", "minimum": 0.3, "maximum": 4 }, "minItems": 2, "maxItems": 2 }] }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "rest": {
+          "description": "Rest now and then: Settles and lies still for a while, unless it is scared, hungry or busy.",
+          "anyOf": [
+            { "const": true },
+            {
+              "type": "object",
+              "properties": {
+                "every": { "description": "Seconds between rests: How long it swims before it rests again.", "anyOf": [{ "type": "number", "minimum": 2, "maximum": 180 }, { "type": "array", "items": { "type": "number", "minimum": 2, "maximum": 180 }, "minItems": 2, "maxItems": 2 }] },
+                "lasts": { "description": "Rests for (seconds): How long one rest takes.", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 120 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 120 }, "minItems": 2, "maxItems": 2 }] },
+                "hungry": { "description": "Too hungry below: Under this energy it looks for food instead of resting.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "school": {
+          "description": "Swim together: Follows others of its own kind.",
+          "anyOf": [
+            { "const": true },
+            {
+              "type": "object",
+              "properties": {
+                "view": { "description": "How far it sees friends: In pool units. Far: one large school. Near: several small ones.", "anyOf": [{ "type": "number", "minimum": 20, "maximum": 400 }, { "type": "array", "items": { "type": "number", "minimum": 20, "maximum": 400 }, "minItems": 2, "maxItems": 2 }] },
+                "align": { "description": "Match direction: High: all swim the same way, like one body.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 3 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 3 }, "minItems": 2, "maxItems": 2 }] },
+                "cohere": { "description": "Stay close: High: a tight ball. Low: a loose crowd.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 3 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 3 }, "minItems": 2, "maxItems": 2 }] }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "spacing": {
+          "description": "Keep distance: Avoids bumping into others.",
+          "anyOf": [
+            { "const": true },
+            {
+              "type": "object",
+              "properties": {
+                "room": { "description": "Personal space (× length): How near others may come before it makes room, in its own lengths.", "anyOf": [{ "type": "number", "minimum": 0.1, "maximum": 2 }, { "type": "array", "items": { "type": "number", "minimum": 0.1, "maximum": 2 }, "minItems": 2, "maxItems": 2 }] },
+                "push": { "description": "Strength: How hard this pulls compared with its other behaviors.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 6 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 6 }, "minItems": 2, "maxItems": 2 }] }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "wander": {
+          "description": "Wander: Swims about along smooth random curves.",
+          "anyOf": [
+            { "const": true },
+            {
+              "type": "object",
+              "properties": {
+                "rate": { "description": "How often it changes its mind: Low: long, calm lines. High: it turns here and there.", "anyOf": [{ "type": "number", "minimum": 0.02, "maximum": 1.5 }, { "type": "array", "items": { "type": "number", "minimum": 0.02, "maximum": 1.5 }, "minItems": 2, "maxItems": 2 }] },
+                "pull": { "description": "Strength: How hard this pulls compared with its other behaviors.", "anyOf": [{ "type": "number", "minimum": 0.2, "maximum": 3 }, { "type": "array", "items": { "type": "number", "minimum": 0.2, "maximum": 3 }, "minItems": 2, "maxItems": 2 }] }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "habits": {
+      "description": "Habits: Behavior as plain data: what it notices, what it does about that, and when.",
+      "type": "array",
+      "items": {
+        "description": "Habit",
+        "type": "object",
+        "properties": {
+          "see": { "description": "Notices: What this is about. Nothing: it does it by itself, from time to time.", "enum": ["nothing", "kin", "animal", "hunter", "prey", "food", "plant", "middle", "side", "current"] },
+          "who": { "description": "Which: an id, #tag or any: Only for certain animals, food and plants. Examples: koi, #shelter, pellet.", "type": "string", "maxLength": 60 },
+          "within": { "description": "Notices it within: How near it has to be, in pool units. A koi is about 60 long.", "anyOf": [{ "type": "number", "minimum": 5, "maximum": 600 }, { "type": "array", "items": { "type": "number", "minimum": 5, "maximum": 600 }, "minItems": 2, "maxItems": 2 }] },
+          "least": { "description": "Needs this many of them: It does nothing until this many are near.", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 20 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 20 }, "minItems": 2, "maxItems": 2 }] },
+          "act": { "description": "Does: What it does about that.", "enum": ["toward", "away", "circle", "along", "still"] },
+          "keep": { "description": "Keeps this distance: Swimming to it stops here; circling goes round at this distance.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 300 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 300 }, "minItems": 2, "maxItems": 2 }] },
+          "strength": { "description": "How strongly: Compared with its other behaviors: the strongest pull wins.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 6 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 6 }, "minItems": 2, "maxItems": 2 }] },
+          "speed": { "description": "Speed (× cruising): How fast it swims meanwhile.", "anyOf": [{ "type": "number", "minimum": 0.1, "maximum": 4 }, { "type": "array", "items": { "type": "number", "minimum": 0.1, "maximum": 4 }, "minItems": 2, "maxItems": 2 }] },
+          "from": { "description": "When its energy is above: 0 is starved, 1 is full.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1.1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1.1 }, "minItems": 2, "maxItems": 2 }] },
+          "to": { "description": "and below: 0 is starved, 1 is full.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1.1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1.1 }, "minItems": 2, "maxItems": 2 }] },
+          "time": { "description": "Time of day: Matters when the pool has day and night.", "enum": ["always", "day", "night"] },
+          "every": { "description": "Comes back every (seconds): 0: all the time.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 300 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 300 }, "minItems": 2, "maxItems": 2 }] },
+          "lasts": { "description": "and lasts: Seconds it goes on each time.", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 300 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 300 }, "minItems": 2, "maxItems": 2 }] },
+          "fright": { "description": "Is frightened by it: Adds fear: it darts and pales.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 2 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 2 }, "minItems": 2, "maxItems": 2 }] },
+          "calm": { "description": "Not while it is scared or being fed: Other things come first then.", "type": "boolean" }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 6
+    },
+    "pattern": {
+      "description": "Pattern",
+      "type": "object",
+      "properties": {
+        "amount": true,
+        "size": true,
+        "edge": true,
+        "from": true,
+        "to": true,
+        "dots": true,
+        "gap": true,
+        "thick": true,
+        "id": { "description": "Markings", "enum": ["bands", "countershade", "none", "patches", "rosettes", "saddles", "spots", "stripe"] },
+        "vary": { "description": "Each animal its own", "type": "boolean" },
+        "seed": { "description": "Arrangement: Another number places the marks differently.", "type": "integer", "minimum": 1, "maximum": 1000000000 }
+      },
+      "required": ["id"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "id": { "const": "bands" } }, "required": ["id"] },
+          "then": {
+            "properties": {
+              "amount": { "description": "Bands", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 12 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 12 }, "minItems": 2, "maxItems": 2 }] },
+              "size": { "description": "Width: Compared with the body.", "anyOf": [{ "type": "number", "minimum": 0.05, "maximum": 1.2 }, { "type": "array", "items": { "type": "number", "minimum": 0.05, "maximum": 1.2 }, "minItems": 2, "maxItems": 2 }] },
+              "edge": { "description": "Dark edges: Draws a dark line along each band.", "type": "boolean" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "id": { "const": "countershade" } }, "required": ["id"] },
+          "then": {
+            "properties": {
+              "size": { "description": "Width: Compared with the body.", "anyOf": [{ "type": "number", "minimum": 0.03, "maximum": 0.5 }, { "type": "array", "items": { "type": "number", "minimum": 0.03, "maximum": 0.5 }, "minItems": 2, "maxItems": 2 }] },
+              "from": { "description": "Starts: Along the body, from nose to tail.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 0.9 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 0.9 }, "minItems": 2, "maxItems": 2 }] },
+              "to": { "description": "Ends: Along the body, from nose to tail.", "anyOf": [{ "type": "number", "minimum": 0.1, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0.1, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] }
+            }
+          }
+        },
+        { "if": { "properties": { "id": { "const": "none" } }, "required": ["id"] }, "then": { "properties": {} } },
+        {
+          "if": { "properties": { "id": { "const": "patches" } }, "required": ["id"] },
+          "then": {
+            "properties": {
+              "amount": { "description": "Patches", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 12 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 12 }, "minItems": 2, "maxItems": 2 }] },
+              "size": { "description": "Size: Compared with the body.", "anyOf": [{ "type": "number", "minimum": 0.1, "maximum": 1.6 }, { "type": "array", "items": { "type": "number", "minimum": 0.1, "maximum": 1.6 }, "minItems": 2, "maxItems": 2 }] }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "id": { "const": "rosettes" } }, "required": ["id"] },
+          "then": {
+            "properties": {
+              "amount": { "description": "Rosettes", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 14 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 14 }, "minItems": 2, "maxItems": 2 }] },
+              "size": { "description": "Size: Compared with the body.", "anyOf": [{ "type": "number", "minimum": 0.05, "maximum": 0.4 }, { "type": "array", "items": { "type": "number", "minimum": 0.05, "maximum": 0.4 }, "minItems": 2, "maxItems": 2 }] },
+              "dots": { "description": "Dots in each: How many dots make one ring.", "anyOf": [{ "type": "number", "minimum": 3, "maximum": 8 }, { "type": "array", "items": { "type": "number", "minimum": 3, "maximum": 8 }, "minItems": 2, "maxItems": 2 }] },
+              "gap": { "description": "Openness: How far apart the dots of a ring stand.", "anyOf": [{ "type": "number", "minimum": 0.4, "maximum": 1.4 }, { "type": "array", "items": { "type": "number", "minimum": 0.4, "maximum": 1.4 }, "minItems": 2, "maxItems": 2 }] }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "id": { "const": "saddles" } }, "required": ["id"] },
+          "then": {
+            "properties": {
+              "amount": { "description": "Saddles", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 16 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 16 }, "minItems": 2, "maxItems": 2 }] },
+              "size": { "description": "Reach down the sides: How far they come down from the back.", "anyOf": [{ "type": "number", "minimum": 0.1, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0.1, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] },
+              "thick": { "description": "Thickness: How long each is along the body.", "anyOf": [{ "type": "number", "minimum": 0.1, "maximum": 1.2 }, { "type": "array", "items": { "type": "number", "minimum": 0.1, "maximum": 1.2 }, "minItems": 2, "maxItems": 2 }] }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "id": { "const": "spots" } }, "required": ["id"] },
+          "then": {
+            "properties": {
+              "amount": { "description": "Spots", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] },
+              "size": { "description": "Size: Compared with the body.", "anyOf": [{ "type": "number", "minimum": 0.03, "maximum": 0.5 }, { "type": "array", "items": { "type": "number", "minimum": 0.03, "maximum": 0.5 }, "minItems": 2, "maxItems": 2 }] }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "id": { "const": "stripe" } }, "required": ["id"] },
+          "then": {
+            "properties": {
+              "size": { "description": "Width: Compared with the body.", "anyOf": [{ "type": "number", "minimum": 0.03, "maximum": 0.6 }, { "type": "array", "items": { "type": "number", "minimum": 0.03, "maximum": 0.6 }, "minItems": 2, "maxItems": 2 }] },
+              "from": { "description": "Starts: Along the body, from nose to tail.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 0.9 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 0.9 }, "minItems": 2, "maxItems": 2 }] },
+              "to": { "description": "Ends: Along the body, from nose to tail.", "anyOf": [{ "type": "number", "minimum": 0.1, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0.1, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] }
+            }
+          }
+        }
+      ]
+    },
+    "palettes": {
+      "description": "Colorings: By name. An area picks one with \"palette\" (normally the id of its look); \"natural\" is used wherever that name is missing. Each animal wears one of the list.",
+      "type": "object",
+      "propertyNames": { "type": "string", "maxLength": 24 },
+      "additionalProperties": {
+        "description": "Colorings",
+        "type": "array",
+        "items": {
+          "description": "Coloring",
+          "type": "object",
+          "properties": {
+            "base": { "description": "Body", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+            "accent": { "description": "Pattern: Leave it out and no pattern is drawn.", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+            "fin": { "description": "Fins: Without it: the body color.", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+            "glow": { "description": "Glow: For looks that glow. Without it: the fin color.", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+            "weight": { "description": "How common: Compared with its other colorings: twice as much, twice as many animals wear it.", "type": "number", "minimum": 0, "maximum": 100 }
+          },
+          "required": ["base"],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      },
+      "required": ["natural"]
+    }
+  },
+  "required": ["id", "name", "body", "palettes"],
+  "additionalProperties": false
+}

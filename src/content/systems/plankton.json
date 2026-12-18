@@ -1,0 +1,10 @@
+{
+  "id": "plankton",
+  "name": "Plankton",
+  "order": 60,
+  "help": "Plants shed plankton, more the taller they are, the richer the water and the brighter the day.",
+  "fields": [
+    { "type": "num", "key": "rate", "label": "How much", "min": 0, "max": 5, "step": 0.1, "def": 1 },
+    { "type": "num", "key": "cap", "label": "Most at once", "min": 0.1, "max": 4, "step": 0.1, "def": 1 }
+  ]
+}

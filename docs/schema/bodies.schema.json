@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A kind of body",
+  "description": "A kind of body",
+  "type": "object",
+  "properties": {
+    "id": { "description": "Id: The name everything else uses for it. The same as the name of the file.", "type": "string", "maxLength": 40, "pattern": "^[a-z][a-zA-Z0-9_-]*$" },
+    "name": { "description": "Name: What it is called in menus and on the panel.", "type": "string", "maxLength": 60 },
+    "note": { "description": "Note: For people: what this is and why it is the way it is. Nothing reads it.", "type": "string", "maxLength": 600 }
+  },
+  "required": ["id", "name"],
+  "additionalProperties": false
+}

@@ -1,0 +1,9 @@
+{
+  "id": "glowfan",
+  "name": "Glowing sea pen",
+  "type": "coral",
+  "tags": ["coral", "glow"],
+  "clump": [1, 3],
+  "spread": 40,
+  "params": { "size": [34, 60], "spread": 1.5, "arms": [4, 6], "forks": 4, "thick": 2.6, "sway": 0.1, "color": [258, 60, 34], "tip": [188, 100, 70], "vary": 26, "glow": 0.8 }
+}

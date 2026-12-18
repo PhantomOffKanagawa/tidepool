@@ -1,0 +1,9 @@
+{
+  "id": "sunanemone",
+  "name": "Sun anemone",
+  "type": "anemone",
+  "tags": ["anemone", "shelter", "stinging"],
+  "clump": [1, 2],
+  "spread": 30,
+  "params": { "size": [16, 26], "arms": [22, 30], "thick": 3, "color": [100, 40, 50], "tip": [48, 95, 72], "disc": [80, 45, 26] }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "trout",
+  "name": "Brown trout",
+  "note": "Slim and quick: holds its place in the stream and darts after whatever drifts by.",
+  "body": "fish",
+  "tags": ["fish", "medium"],
+  "awake": "day",
+  "depth": 0.7,
+  "shape": { "len": [54, 76], "wid": [0.15, 0.17] },
+  "move": { "speed": [42, 52], "burst": 3, "accel": 6, "turnMax": 3, "turnGain": 2.7, "nerves": 1.5 },
+  "life": { "span": 600, "drain": 0.0055, "clutch": 2, "cooldown": 60, "cap": 12, "floor": 3, "group": [1, 2] },
+  "diet": { "shrimp": 0.4, "plankton": 1, "pellet": 1.5 },
+  "preySize": 0.42,
+  "behaviors": {
+    "wander": { "rate": 0.14 },
+    "banks": true,
+    "spacing": true,
+    "school": { "view": 150, "align": 0.5, "cohere": 0.35 },
+    "flee": { "radius": 180 },
+    "forage": { "sense": 260 }
+  },
+  "habits": [{ "see": "current", "act": "away", "strength": 0.6 }],
+  "pattern": { "id": "spots", "amount": 24, "size": 0.07 },
+  "palettes": {
+    "natural": [
+      { "base": [42, 46, 44], "accent": [14, 62, 30], "fin": [38, 52, 46], "weight": 2 },
+      { "base": [70, 26, 42], "accent": [20, 40, 20], "fin": [40, 45, 44] },
+      { "base": [34, 40, 54], "accent": [10, 66, 38], "fin": [34, 46, 48] }
+    ],
+    "neon": [
+      { "base": [40, 100, 58], "accent": [330, 100, 64], "glow": [30, 100, 58] },
+      { "base": [160, 100, 54], "accent": [50, 100, 66], "glow": [150, 100, 56] }
+    ]
+  }
+}

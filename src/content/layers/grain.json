@@ -1,0 +1,11 @@
+{
+  "id": "grain",
+  "name": "Fine grain",
+  "fields": [
+    { "type": "color", "key": "light", "label": "Light specks", "def": [140, 22, 73] },
+    { "type": "num", "key": "lightA", "label": "Light strength", "min": 0, "max": 0.4, "step": 0.01, "def": 0.05, "help": "How light the light ones get. 0: none." },
+    { "type": "color", "key": "dark", "label": "Dark specks", "def": [195, 100, 4] },
+    { "type": "num", "key": "darkA", "label": "Dark strength", "min": 0, "max": 0.4, "step": 0.01, "def": 0.08, "help": "How dark the dark ones get. 0: none." },
+    { "type": "num", "key": "density", "label": "How much", "min": 0.1, "max": 3, "step": 0.1, "def": 1 }
+  ]
+}

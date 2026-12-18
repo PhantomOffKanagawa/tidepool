@@ -1,0 +1,34 @@
+{
+  "id": "trilobite",
+  "name": "Trilobite",
+  "note": "Ploughs over the mud in loose groups and eats what it turns up; food for nearly everybody else.",
+  "body": "parts",
+  "tags": ["ancient", "crustacean", "small", "bottom", "scavenger"],
+  "layer": "floor",
+  "depth": 0.1,
+  "shape": { "len": [28, 40] },
+  "move": { "speed": [15, 21], "burst": 3, "accel": 5, "turnMax": 2.6, "turnGain": 2.4, "nerves": 1.8 },
+  "life": { "span": 600, "drain": 0.004, "clutch": 3, "cooldown": 50, "cap": 14, "floor": 4, "group": [2, 4] },
+  "diet": { "algae": 1, "carrion": 1.3, "pellet": 1.2, "plankton": 0.5 },
+  "behaviors": {
+    "wander": { "rate": 0.22 },
+    "banks": { "margin": 40 },
+    "spacing": { "room": 0.6 },
+    "flee": { "radius": 110 },
+    "forage": { "sense": 170, "until": 0.8 },
+    "rest": { "every": 10, "lasts": 7 }
+  },
+  "pattern": { "id": "bands", "amount": 8, "size": 0.12, "edge": false },
+  "palettes": {
+    "natural": [
+      { "base": [28, 42, 44], "accent": [30, 40, 26], "fin": [26, 38, 38], "glow": [40, 100, 60] },
+      { "base": [210, 16, 40], "accent": [214, 18, 22], "fin": [208, 16, 34], "glow": [190, 100, 60] },
+      { "base": [12, 44, 38], "accent": [16, 44, 22], "fin": [10, 40, 32], "glow": [20, 100, 60] }
+    ],
+    "neon": [
+      { "base": [30, 100, 56], "accent": [55, 100, 68], "fin": [20, 100, 56], "glow": [35, 100, 58] },
+      { "base": [170, 100, 48], "accent": [190, 100, 70], "fin": [180, 100, 52], "glow": [160, 100, 55] }
+    ]
+  },
+  "hueDrift": 6
+}

@@ -1,0 +1,18 @@
+{
+  "id": "manta",
+  "eye": [0.27, 0.126, 0.022],
+  "drivers": {
+    "flap": { "kind": "wave", "times": 1, "offset": 0, "split": 0, "grow": 0, "soft": 0.1 }
+  },
+  "beat": { "rate": 0.114, "speed": 0.19, "effort": 0.266 },
+  "water": { "along": 0.8, "side": 2.6, "carry": 0.35 },
+  "push": { "base": 1, "gain": 0.298, "driver": "flap" },
+  "vary": { "wide": 0.045, "long": 0, "limbs": 0 },
+  "parts": [
+    { "kind": "chains", "name": "Tail", "role": "limb", "count": 1, "joints": 6, "drive": [], "ahead": -0.46, "out": 0, "ringAlong": 0, "ringAcross": 0, "rootAt": 180, "rootSpread": 0, "leaveAt": 180, "leaveSpread": 0, "length": 0.7, "thick": 0.07, "tip": 0.006, "drag": 0.22, "hold": 0.2, "loose": 0.75, "bend": 57, "curl": 0, "sway": 2, "wave": 69, "swayRate": 0, "current": 2, "stretchAlong": 0, "stretchAcross": 0, "shift": 0, "steer": 3, "fan": 0, "open": 0 },
+    { "kind": "oval", "name": "Hip fins", "role": "fin", "pair": true, "detail": true, "drive": [], "ahead": -0.493, "out": 0.109, "along": 0.075, "across": 0.04, "angle": -29, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "shape", "name": "Head fins", "role": "body", "pair": true, "drive": [], "points": [[0.44, 0.065], [0.52, 0.12], [0.64, 0.1], [0.6, 0.19], [0.44, 0.176]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "wing", "name": "Wings", "role": "body", "main": true, "points": [[0.52, 0], [0.365, 0.352], [0.072, 0.844], [-0.22, 1.1], [-0.321, 0.952], [-0.342, 0.566], [-0.46, 0.075], [-0.5, 0.04]], "lift": 0.85, "waves": 0.22, "inner": 1.5, "lag": 0.2, "bank": 0.35 },
+    { "kind": "shape", "name": "Back", "role": "light", "detail": true, "drive": [], "points": [[0.4, 0], [0.36, 0.075], [0.22, 0.12], [-0.08, 0.093], [-0.48, 0.024]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "seascorpion",
+  "drivers": {
+    "stroke": { "kind": "row", "power": 0.4, "offset": 0, "split": 0, "grow": 0.5, "steer": 0.6, "soft": 0.1 },
+    "idle": { "kind": "sway", "rate": 0.2, "offset": 0, "split": 0.4, "soft": 0.2 },
+    "eating": { "kind": "mood", "rest": 0, "hunt": 0, "feed": 1, "sway": 0, "soft": 0.2 },
+    "pinch": { "kind": "mood", "rest": 0.25, "hunt": 0.8, "feed": 0.4, "sway": 0.15, "soft": 0.12 }
+  },
+  "beat": { "rate": 0.35, "speed": 0.35, "effort": 0.5 },
+  "water": { "along": 1.4, "side": 4, "carry": 0.1 },
+  "push": { "base": 0.35, "gain": 0.65, "driver": "stroke" },
+  "vary": { "wide": 0.08, "long": 0.1, "limbs": 0.12 },
+  "parts": [
+    { "kind": "legs", "name": "Walking legs", "role": "limb", "count": 3, "hipFront": 0.28, "hipBack": 0.06, "hipOut": 0.15, "hipTuck": 0.02, "fan": 40, "lean": 10, "length": 0.3, "stride": 0.14, "step": 0.14, "thick": 0.03 },
+    { "kind": "chains", "name": "Tail", "role": "body", "count": 1, "joints": 6, "drive": [], "ahead": -0.2, "out": 0, "ringAlong": 0, "ringAcross": 0, "rootAt": 180, "rootSpread": 0, "leaveAt": 180, "leaveSpread": 0, "length": 0.5, "thick": 0.17, "tip": 0.02, "drag": 0.25, "hold": 0.2, "loose": 0.4, "bend": 22, "curl": 0, "sway": 7, "wave": 55, "swayRate": 0, "current": 1, "stretchAlong": 0, "stretchAcross": 0, "shift": 0, "steer": 5, "fan": 0, "open": 0 },
+    { "kind": "limb", "name": "Paddles", "role": "fin", "end": "paddle", "drive": ["stroke"], "ahead": 0.08, "out": 0.15, "angle": 105, "arm": 0.12, "armThick": 0.06, "bend": 8, "size": 0.32, "width": 0.42, "odd": 0, "curve": 18, "turn1": 38, "wrist1": 12, "turn2": 0, "wrist2": 0, "turn3": 0, "wrist3": 0 },
+    { "kind": "limb", "name": "Pincers", "role": "limb", "end": "claw", "open": "pinch", "drive": ["idle", "eating"], "ahead": 0.36, "out": 0.07, "angle": 32, "arm": 0.16, "armThick": 0.035, "bend": -26, "size": 0.2, "width": 0.4, "odd": 0, "curve": 20, "turn1": 9, "wrist1": 5, "turn2": -18, "wrist2": -10, "turn3": 0, "wrist3": 0 },
+    { "kind": "shape", "name": "Body", "role": "body", "main": true, "drive": [], "points": [[0.42, 0.08], [0.38, 0.15], [0.26, 0.18], [0.16, 0.16], [0.08, 0.2], [-0.06, 0.18], [-0.18, 0.12], [-0.28, 0.07]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "oval", "name": "Shine", "role": "light", "detail": true, "drive": [], "ahead": 0.27, "out": 0, "along": 0.08, "across": 0.09, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 }
+  ]
+}

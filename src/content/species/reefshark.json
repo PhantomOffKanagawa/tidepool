@@ -1,0 +1,31 @@
+{
+  "id": "reefshark",
+  "name": "Reef shark",
+  "note": "Cruises all day and eats seldom: one fish keeps it going for minutes.",
+  "body": "shark",
+  "tags": ["shark", "large", "hunter"],
+  "awake": "night",
+  "depth": 1,
+  "shape": { "len": [165, 195], "wid": 0.2 },
+  "move": { "speed": [40, 46], "burst": 3, "accel": 3, "turnMax": 1.5, "turnGain": 1.6, "nerves": 0.6 },
+  "life": { "span": 1200, "drain": 0.0025, "clutch": 1, "cooldown": 240, "cap": 2, "floor": 1, "group": 1 },
+  "diet": { "#medium": 1, "#large": 0.3, "carrion": 1.5 },
+  "preySize": 0.42,
+  "behaviors": {
+    "wander": { "rate": 0.05 },
+    "banks": { "margin": 90 },
+    "spacing": { "room": 0.3 },
+    "forage": { "sense": 220, "until": 0.7 },
+    "hunt": { "sense": 260, "hungry": 0.45, "strike": 1 }
+  },
+  "pattern": { "id": "countershade", "size": 0.13 },
+  "hueDrift": 3,
+  "palettes": {
+    "natural": [{ "base": [205, 14, 44], "accent": [200, 16, 68], "fin": [207, 16, 40] }, { "base": [38, 12, 44], "accent": [42, 20, 68], "fin": [36, 14, 38] }],
+    "neon": [
+      { "base": [205, 100, 60], "accent": [180, 100, 75], "glow": [320, 100, 60] },
+      { "base": [255, 100, 66], "accent": [190, 100, 70], "glow": [160, 100, 55] }
+    ],
+    "reef": [{ "base": [208, 22, 52], "accent": [200, 30, 80], "fin": [210, 24, 46] }]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A look",
+  "description": "A look",
+  "type": "object",
+  "properties": {
+    "id": { "description": "Id: The name everything else uses for it. The same as the name of the file.", "type": "string", "maxLength": 40, "pattern": "^[a-z][a-zA-Z0-9_-]*$" },
+    "name": { "description": "Name: What it is called in menus and on the panel.", "type": "string", "maxLength": 60 },
+    "note": { "description": "Note: For people: what this is and why it is the way it is. Nothing reads it.", "type": "string", "maxLength": 600 },
+    "finScale": { "description": "Size of fins", "type": "number", "minimum": 0.2, "maximum": 3 },
+    "ripple": { "description": "Rings on the water", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+    "foodColors": { "description": "Food colors: The name of a color that foods list under \"colors\", such as neon. Without it, or for a food that has none of that name, food has its own color.", "type": "string", "maxLength": 24 },
+    "egg": { "description": "Eggs", "type": "object", "properties": { "fill": { "description": "Filled with", "type": "string", "maxLength": 40, "pattern": "^rgba?\\(\\s*[\\d.]+\\s*(,\\s*[\\d.]+\\s*){2,3}\\)$" }, "stroke": { "description": "Outlined with", "type": "string", "maxLength": 40, "pattern": "^rgba?\\(\\s*[\\d.]+\\s*(,\\s*[\\d.]+\\s*){2,3}\\)$" } }, "additionalProperties": false }
+  },
+  "required": ["id", "name", "finScale", "ripple", "egg"],
+  "additionalProperties": false
+}

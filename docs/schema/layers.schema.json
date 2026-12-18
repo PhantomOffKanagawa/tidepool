@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A kind of floor layer",
+  "description": "A kind of floor layer",
+  "type": "object",
+  "properties": {
+    "id": { "description": "Id: The name everything else uses for it. The same as the name of the file.", "type": "string", "maxLength": 40, "pattern": "^[a-z][a-zA-Z0-9_-]*$" },
+    "name": { "description": "Name: What it is called in menus and on the panel.", "type": "string", "maxLength": 60 },
+    "note": { "description": "Note: For people: what this is and why it is the way it is. Nothing reads it.", "type": "string", "maxLength": 600 },
+    "fields": {
+      "type": "array",
+      "description": "One field for each setting, in the order of the members of its C++ struct.",
+      "items": {
+        "type": "object",
+        "required": ["type", "key", "label", "def"],
+        "additionalProperties": false,
+        "properties": {
+          "type": { "enum": ["num", "color", "select", "toggle", "text", "ref"], "description": "num: a number, or [least, most] so that each one rolls its own. color: [hue, saturation, lightness]. select: one of options. toggle: true or false. text. ref: the id of other content." },
+          "key": { "type": "string", "pattern": "^[a-zA-Z]\\w*$", "description": "Its name in content files and in the C++ struct." },
+          "label": { "type": "string", "description": "A few words that say what it is." },
+          "help": { "type": "string", "description": "What it does, where the label does not say enough." },
+          "def": { "description": "The usual value." },
+          "min": { "type": "number" },
+          "max": { "type": "number" },
+          "step": { "type": "number", "exclusiveMinimum": 0 },
+          "single": { "type": "boolean" },
+          "whole": { "type": "boolean" },
+          "options": { "type": "array", "items": { "type": "array", "minItems": 2, "maxItems": 2 }, "description": "[[value, label], ...]" },
+          "group": { "type": "string" },
+          "to": { "type": "array", "items": { "type": "string" } },
+          "tags": { "type": "string" },
+          "words": { "type": "array", "items": { "type": "string" } },
+          "bodies": { "type": "boolean" }
+        }
+      }
+    }
+  },
+  "required": ["id", "name"],
+  "additionalProperties": false
+}

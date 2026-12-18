@@ -1,0 +1,26 @@
+{
+  "id": "lagoon",
+  "name": "Coral lagoon",
+  "note": "Shallow turquoise water over pale sand, with coral gardens and sea grass.",
+  "look": "natural",
+  "palette": "reef",
+  "water": { "tint": 0.12, "caustics": 0.7, "shadow": 0.3 },
+  "floor": [
+    { "type": "gradient", "inner": [175, 66, 58], "mid": [181, 68, 46], "outer": [192, 80, 31], "x": 0.4, "y": 0.35 },
+    { "type": "sand", "color": [44, 58, 76], "strength": 0.6, "size": [110, 210], "density": 1.5, "edge": 0.5, "flat": 0.25 },
+    { "type": "sand", "color": [192, 85, 34], "strength": 0.4, "size": [60, 130], "density": 0.7, "edge": 0.3 },
+    { "type": "sandripples", "light": [48, 80, 94], "lightA": 0.3, "dark": [186, 50, 36], "darkA": 0.14, "gap": 17 },
+    { "type": "grain", "light": [50, 90, 96], "lightA": 0.14, "dark": [195, 50, 30], "darkA": 0.06 },
+    { "type": "coral", "density": 0.7, "size": [16, 42] },
+    { "type": "shells", "stars": 1, "shells": 1, "size": [10, 18] },
+    { "type": "vignette", "color": [196, 80, 24], "strength": 0.35 }
+  ],
+  "flora": {
+    "density": 2.6,
+    "edge": 0.45,
+    "plants": { "staghorn": 2.4, "goldcoral": 1.4, "platecoral": 1.3, "braincoral": 0.9, "seafan": 1.3, "anemone": 1.8, "seagrass": 1.6 }
+  },
+  "fauna": { "minnow": 24, "tang": 6, "clownfish": 5, "stingray": 1, "turtle": 1, "shrimp": 4, "crab": 2, "lobster": 1, "octopus": 1, "reefshark": 1, "manta": 1 },
+  "eggs": { "minnow": 3, "tang": 2, "clownfish": 2, "shrimp": 2, "crab": 1 },
+  "rare": { "hammerhead": 2, "manatee": 1 }
+}

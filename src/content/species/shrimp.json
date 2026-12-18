@@ -1,0 +1,31 @@
+{
+  "id": "shrimp",
+  "name": "Shrimp",
+  "note": "The crab body stretched out: walks forwards, waves long feelers and shoots off backwards when scared.",
+  "body": "crab",
+  "tags": ["crustacean", "small", "bottom", "cleaner", "scavenger"],
+  "layer": "floor",
+  "depth": 0.05,
+  "shape": { "len": [17, 23] },
+  "move": { "speed": [20, 28], "burst": 4.5, "accel": 6, "turnMax": 4, "turnGain": 3, "nerves": 3 },
+  "life": { "span": 420, "drain": 0.005, "clutch": 3, "cooldown": 40, "cap": 14, "floor": 4, "group": [2, 4] },
+  "diet": { "carrion": 1.2, "algae": 1.2, "plankton": 0.8, "pellet": 1.2 },
+  "behaviors": {
+    "wander": { "rate": 0.35 },
+    "banks": { "margin": 40 },
+    "spacing": { "room": 0.6 },
+    "school": { "view": 90, "align": 0.2, "cohere": 0.5 },
+    "flee": { "radius": 100, "push": 8 },
+    "forage": { "sense": 120, "until": 0.85 },
+    "rest": { "every": 7, "lasts": 5 }
+  },
+  "pattern": { "id": "stripe", "size": 0.22 },
+  "palettes": {
+    "natural": [{ "base": [26, 42, 62], "accent": [16, 55, 42], "fin": [24, 48, 54] }, { "base": [80, 18, 58], "accent": [90, 22, 36], "fin": [70, 22, 50] }],
+    "neon": [
+      { "base": [350, 100, 62], "accent": [0, 0, 94], "glow": [40, 100, 60] },
+      { "base": [170, 100, 55], "accent": [60, 100, 70], "glow": [300, 100, 64] }
+    ],
+    "reef": [{ "base": [0, 88, 48], "accent": [0, 0, 97], "fin": [44, 85, 66] }]
+  }
+}

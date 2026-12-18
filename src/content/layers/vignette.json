@@ -1,0 +1,9 @@
+{
+  "id": "vignette",
+  "name": "Dark edges",
+  "fields": [
+    { "type": "color", "key": "color", "label": "Color", "def": [192, 71, 3] },
+    { "type": "num", "key": "strength", "label": "Strength", "min": 0, "max": 1, "step": 0.05, "def": 0.55 },
+    { "type": "num", "key": "size", "label": "Width", "min": 0.02, "max": 0.45, "step": 0.01, "def": 0.1 }
+  ]
+}

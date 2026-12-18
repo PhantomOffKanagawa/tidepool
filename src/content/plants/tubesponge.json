@@ -1,0 +1,9 @@
+{
+  "id": "tubesponge",
+  "name": "Cup sponge",
+  "type": "plate",
+  "tags": ["sponge", "shelter", "ancient"],
+  "clump": [2, 4],
+  "spread": 32,
+  "params": { "size": [10, 20], "face": "holes", "color": [282, 38, 48], "rim": [296, 50, 68], "vary": 26 }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "coral",
+  "name": "Coral heads",
+  "fields": [
+    { "type": "num", "key": "size", "label": "Size", "min": 6, "max": 120, "step": 1, "def": [12, 40], "help": "In pool units. A koi is about 60 long." },
+    { "type": "num", "key": "density", "label": "How many", "min": 0.1, "max": 6, "step": 0.1, "def": 1.2 },
+    { "type": "num", "key": "hue", "label": "Hue shift", "min": -180, "max": 180, "step": 5, "def": 0, "help": "Turns its colors around the color circle, in degrees." },
+    { "type": "num", "key": "light", "label": "Lightness shift", "min": -60, "max": 30, "step": 1, "def": 0, "help": "Above 0 lighter, below 0 darker." }
+  ]
+}

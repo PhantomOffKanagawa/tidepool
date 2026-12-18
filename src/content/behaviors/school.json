@@ -1,0 +1,11 @@
+{
+  "id": "school",
+  "name": "Swim together",
+  "help": "Follows others of its own kind.",
+  "order": 42,
+  "fields": [
+    { "type": "num", "key": "view", "label": "How far it sees friends", "min": 20, "max": 400, "step": 5, "def": 120, "help": "In pool units. Far: one large school. Near: several small ones." },
+    { "type": "num", "key": "align", "label": "Match direction", "min": 0, "max": 3, "step": 0.05, "def": 0.8, "help": "High: all swim the same way, like one body." },
+    { "type": "num", "key": "cohere", "label": "Stay close", "min": 0, "max": 3, "step": 0.05, "def": 0.8, "help": "High: a tight ball. Low: a loose crowd." }
+  ]
+}

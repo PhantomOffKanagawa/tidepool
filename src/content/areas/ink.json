@@ -1,0 +1,12 @@
+{
+  "id": "ink",
+  "name": "Ink pool",
+  "look": "ink",
+  "water": { "caustics": 0.5, "shadow": 0.25 },
+  "floor": [{ "type": "gradient" }, { "type": "blotches" }, { "type": "grain" }, { "type": "pebbles" }, { "type": "vignette" }],
+  "flora": { "density": 1, "plants": { "pondweed": 1 } },
+  "surface": { "lilypad": 4 },
+  "fauna": { "minnow": 40, "koi": 8, "pike": 1, "shrimp": 4 },
+  "eggs": { "koi": 2, "minnow": 3, "shrimp": 1 },
+  "rare": { "eel": 2, "trout": 1 }
+}

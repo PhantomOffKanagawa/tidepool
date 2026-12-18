@@ -1,0 +1,11 @@
+{
+  "id": "algae",
+  "name": "Algae",
+  "order": 61,
+  "help": "Tufts of algae grow on the floor, mostly around plants, faster in light, warm and rich water. Grazers eat them.",
+  "fields": [
+    { "type": "num", "key": "rate", "label": "How much", "min": 0, "max": 5, "step": 0.1, "def": 1 },
+    { "type": "num", "key": "cap", "label": "Most at once", "min": 5, "max": 300, "step": 5, "def": 30 },
+    { "type": "num", "key": "near", "label": "Grows beside plants", "min": 0, "max": 1, "step": 0.05, "def": 0.7 }
+  ]
+}

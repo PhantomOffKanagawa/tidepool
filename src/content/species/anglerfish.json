@@ -1,0 +1,31 @@
+{
+  "id": "anglerfish",
+  "name": "Anglerfish",
+  "note": "Hangs still in the dark and waves a glowing lure until something small comes to look.",
+  "body": "parts",
+  "tags": ["fish", "medium", "hunter", "glow"],
+  "depth": 0.7,
+  "shape": { "len": [58, 78] },
+  "move": { "speed": [13, 18], "burst": 5.5, "accel": 4, "turnMax": 1.6, "turnGain": 1.5, "nerves": 0.6 },
+  "life": { "span": 900, "drain": 0.0026, "clutch": 2, "cooldown": 130, "cap": 4, "floor": 1, "group": 1 },
+  "diet": { "lanternfish": 1, "isopod": 0.5, "carrion": 1.1, "pellet": 1 },
+  "preySize": 0.62,
+  "behaviors": {
+    "wander": { "rate": 0.12 },
+    "banks": { "margin": 60 },
+    "spacing": { "room": 0.4 },
+    "flee": { "radius": 150 },
+    "forage": { "sense": 150, "until": 0.7 },
+    "hunt": { "sense": 150, "hungry": 0.6, "strike": 1 },
+    "ambush": { "reach": 1.2, "patience": 14 }
+  },
+  "pattern": { "id": "spots", "amount": [5, 9], "size": 0.07 },
+  "palettes": {
+    "natural": [
+      { "base": [18, 42, 32], "accent": [62, 100, 70], "fin": [14, 44, 38], "glow": [60, 100, 66] },
+      { "base": [340, 28, 30], "accent": [180, 100, 72], "fin": [345, 30, 36], "glow": [178, 100, 64] }
+    ],
+    "neon": [{ "base": [18, 100, 52], "accent": [62, 100, 70], "fin": [10, 100, 56], "glow": [55, 100, 62] }]
+  },
+  "hueDrift": 5
+}

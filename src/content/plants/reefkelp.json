@@ -1,0 +1,7 @@
+{
+  "id": "reefkelp",
+  "name": "Reef kelp",
+  "type": "kelp",
+  "tags": ["shelter"],
+  "params": { "height": [12, 19], "seg": [11, 16], "stem": 3.5, "color": [72, 45, 30], "vary": 12, "leaf": [16, 24] }
+}

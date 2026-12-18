@@ -1,0 +1,114 @@
+# A release of the panel's firmware, made by a rise of "version" in package.json and by nothing else.
+#
+# Every push to main reads the version. If a release v<version> exists, nothing happens: ordinary merges serve no update.
+# If none exists, the version was raised: the tests run, the owner approves (the environment "release" holds the key
+# that signs updates and asks for a review before a job may read it), the firmware is built and signed, and the tag
+# v<version> and the release are made together on that commit. Panels ask GitHub for the latest release, so they are
+# offered exactly what was approved here. Nobody makes a v tag by hand: package.json is the one place a version is written.
+#
+# Needs once, in the repository's settings:
+# - Environments > New environment "release": Required reviewers: the owner; Deployment branches: main only;
+#   secret TIDEPOOL_UPDATE_KEY: the whole text of private/update-key.pem.
+# - Branches > main: require a pull request with a review from Code Owners (.github/CODEOWNERS names the owner for
+#   package.json and for this folder), so that a rise of the version by somebody else waits for the owner twice.
+#
+# The job that reads the key uses GitHub's own tools only (gh), and what it fetches is pinned by the build itself.
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+      wanted: ${{ steps.read.outputs.wanted }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - id: read
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::package.json says version $version, and a release needs three numbers such as 2.1.0."; exit 1
+          fi
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "wanted=false" >> "$GITHUB_OUTPUT"
+            echo "Version $version is released already: nothing to do." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+            echo "::error::The tag v$version exists without a release. Tags are made here, not by hand: delete it, or raise the version."; exit 1
+          fi
+          newest=$(git tag --list 'v[0-9]*' | sed 's/^v//' | sort -V | tail -n 1)
+          if [ -n "$newest" ] && [ "$(printf '%s\n%s\n' "$newest" "$version" | sort -V | tail -n 1)" != "$version" ]; then
+            echo "::error::Version $version is lower than $newest, which is out. A panel never goes back: raise the version."; exit 1
+          fi
+          echo "wanted=true" >> "$GITHUB_OUTPUT"
+          echo "Version $version is new (the last was ${newest:-none}): testing, then waiting for approval." >> "$GITHUB_STEP_SUMMARY"
+
+  test:
+    needs: version
+    if: needs.version.outputs.wanted == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run native
+      - run: npm test
+
+  release:
+    needs: [version, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: release
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: pipx install uv==0.9.12
+      - run: sudo apt-get install -y --no-install-recommends pigz
+      - run: npm ci
+      - name: The key that signs updates
+        env:
+          KEY: ${{ secrets.TIDEPOOL_UPDATE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::The environment release has no secret TIDEPOOL_UPDATE_KEY."; exit 1; fi
+          mkdir -p private && (umask 077 && printf '%s\n' "$KEY" > private/update-key.pem)
+      - run: npm run release
+      - name: Take the key away again
+        if: always()
+        run: rm -f private/update-key.pem
+      - name: Tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Tidepool $VERSION" --generate-notes --latest \
+            "native/build/release-$VERSION/tidepool-cosmic-unicorn.uf2" \
+            "native/build/release-$VERSION/tidepool-cosmic-unicorn.bin.gz" \
+            "native/build/release-$VERSION/tidepool-cosmic-unicorn.bin.gz.md5" \
+            "native/build/release-$VERSION/tidepool-cosmic-unicorn.json"
+          echo "Tidepool $VERSION is out: panels are offered it within six hours." >> "$GITHUB_STEP_SUMMARY"

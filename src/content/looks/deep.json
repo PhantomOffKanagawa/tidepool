@@ -1,0 +1,9 @@
+{
+  "id": "deep",
+  "name": "Deep sea lights",
+  "note": "Deep sea: nearly black bodies with a lit rim and rows of small lights that pulse.",
+  "finScale": 1.15,
+  "ripple": [190, 100, 80],
+  "foodColors": "neon",
+  "egg": { "fill": "rgba(150,240,255,.8)" }
+}

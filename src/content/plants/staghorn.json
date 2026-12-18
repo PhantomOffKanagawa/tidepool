@@ -1,0 +1,9 @@
+{
+  "id": "staghorn",
+  "name": "Staghorn coral",
+  "type": "coral",
+  "tags": ["coral", "shelter"],
+  "clump": [1, 3],
+  "spread": 46,
+  "params": { "color": [348, 66, 60], "tip": [18, 90, 86], "vary": 14 }
+}

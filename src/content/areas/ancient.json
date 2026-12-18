@@ -1,0 +1,20 @@
+{
+  "id": "ancient",
+  "name": "Ancient sea",
+  "note": "A sea of 500 to 360 million years ago, with the most famous animals of that whole time together: no fish with scales, no seaweed, no crabs.",
+  "look": "natural",
+  "seed": "7k5kgn",
+  "water": { "tint": 0.12, "caustics": 0.5, "shadow": 0.34, "current": 0.7 },
+  "floor": [
+    { "type": "gradient", "inner": [166, 34, 42], "mid": [172, 42, 29], "outer": [184, 56, 15], "y": 0.42 },
+    { "type": "sand", "color": [36, 42, 48], "strength": 0.4, "size": [110, 240], "density": 1.1, "edge": 0.3 },
+    { "type": "blotches", "dark": [190, 60, 10], "darkA": 0.2, "light": [60, 50, 70], "lightA": 0.1, "size": [50, 170] },
+    { "type": "rocks", "color": [34, 22, 28], "vary": 6, "size": [12, 34], "density": 0.8, "shine": 0.08 },
+    { "type": "grain", "light": [44, 60, 86], "lightA": 0.1, "dark": [190, 60, 10] },
+    { "type": "vignette", "color": [190, 70, 7], "strength": 0.5 }
+  ],
+  "flora": { "density": 2, "edge": 0.5, "plants": { "sealily": 2.6, "stromatolite": 1.6, "tubesponge": 1.8 } },
+  "fauna": { "trilobite": 9, "shieldhead": 16, "nautilus": 4, "horseshoecrab": 2, "anomalocaris": 2, "seascorpion": 1, "orthocone": 1, "dunkleosteus": 1 },
+  "eggs": { "trilobite": 3, "shieldhead": 3, "nautilus": 1, "anomalocaris": 1 },
+  "rare": { "moonjelly": 1 }
+}

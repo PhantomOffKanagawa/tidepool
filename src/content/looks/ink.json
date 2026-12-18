@@ -1,0 +1,7 @@
+{
+  "id": "ink",
+  "name": "Ink",
+  "finScale": 1,
+  "ripple": [168, 100, 93],
+  "egg": { "stroke": "rgba(255,225,160,.8)" }
+}

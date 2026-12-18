@@ -1,0 +1,438 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The body of an animal",
+  "description": "The body of an animal",
+  "type": "object",
+  "properties": {
+    "id": { "description": "Id: The name everything else uses for it. The same as the name of the file.", "type": "string", "maxLength": 40, "pattern": "^[a-z][a-zA-Z0-9_-]*$" },
+    "eye": { "description": "Eyes: [ahead of the head joint, out to the side, radius], in body lengths. Without it the animal shows no eyes.", "type": "array", "items": { "description": "Part of a body length", "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 3, "maxItems": 3 },
+    "drivers": {
+      "description": "Drivers: What makes parts move: each has a name that parts listen to. At most 7. wave: Swings evenly with the beat, -1 to 1. pulse: Quick to close, slow to open, 0 to 1. row: Fast back, slow forwards, -1 to 1. turn: How fast it turns, to the right positive. sway: Slow swinging that never stops, -1 to 1. mood: One value for each thing it is doing. pace: Follows how fast it swims, 0 to 1.",
+      "type": "object",
+      "propertyNames": { "type": "string", "maxLength": 24 },
+      "additionalProperties": {
+        "description": "Driver",
+        "type": "object",
+        "properties": { "times": true, "offset": true, "split": true, "grow": true, "soft": true, "quick": true, "power": true, "steer": true, "rate": true, "rest": true, "hunt": true, "feed": true, "sway": true, "speed": true, "effort": true, "kind": { "description": "Kind", "enum": ["wave", "pulse", "row", "turn", "sway", "mood", "pace"] } },
+        "required": ["kind"],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": { "properties": { "kind": { "const": "wave" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "times": { "description": "Swings per beat: 2: back and forth twice in each beat.", "type": "number", "minimum": 1, "maximum": 4 },
+                "offset": { "description": "Starts later: As a part of one beat, so that parts move one after the other.", "type": "number", "minimum": 0, "maximum": 1 },
+                "split": { "description": "Right side later: 0: both sides together. 0.5: in turns, like legs.", "type": "number", "minimum": 0, "maximum": 1 },
+                "grow": { "description": "Grows with speed: 0: always the full swing. 1: still when it stands still.", "type": "number", "minimum": 0, "maximum": 1 },
+                "soft": { "description": "Softness: Seconds it takes to follow. High: smooth and lazy.", "type": "number", "minimum": 0.01, "maximum": 0.6 }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "pulse" } }, "required": ["kind"] },
+            "then": { "properties": { "quick": { "description": "Quick part: Share of the beat that the fast half takes. Small: a sudden stroke.", "type": "number", "minimum": 0.1, "maximum": 0.8 }, "soft": { "description": "Softness: Seconds it takes to follow. High: smooth and lazy.", "type": "number", "minimum": 0.01, "maximum": 0.6 } } }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "row" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "power": { "description": "Quick part: Share of the beat that the fast half takes. Small: a sudden stroke.", "type": "number", "minimum": 0.2, "maximum": 0.8 },
+                "offset": { "description": "Starts later: As a part of one beat, so that parts move one after the other.", "type": "number", "minimum": 0, "maximum": 1 },
+                "split": { "description": "Right side later: 0: both sides together. 0.5: in turns, like legs.", "type": "number", "minimum": 0, "maximum": 1 },
+                "grow": { "description": "Grows with speed: 0: always the full swing. 1: still when it stands still.", "type": "number", "minimum": 0, "maximum": 1 },
+                "steer": { "description": "Outer side rows harder: In a curve, as with a rowing boat.", "type": "number", "minimum": 0, "maximum": 1 },
+                "soft": { "description": "Softness: Seconds it takes to follow. High: smooth and lazy.", "type": "number", "minimum": 0.01, "maximum": 0.6 }
+              }
+            }
+          },
+          { "if": { "properties": { "kind": { "const": "turn" } }, "required": ["kind"] }, "then": { "properties": { "soft": { "description": "Softness: Seconds it takes to follow. High: smooth and lazy.", "type": "number", "minimum": 0.01, "maximum": 0.6 } } } },
+          {
+            "if": { "properties": { "kind": { "const": "sway" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "rate": { "description": "Swings per second: Its own rhythm, whatever the beat does. Times a second.", "type": "number", "minimum": 0.02, "maximum": 4 },
+                "offset": { "description": "Starts later: As a part of one beat, so that parts move one after the other.", "type": "number", "minimum": 0, "maximum": 1 },
+                "split": { "description": "Right side later: 0: both sides together. 0.5: in turns, like legs.", "type": "number", "minimum": 0, "maximum": 1 },
+                "soft": { "description": "Softness: Seconds it takes to follow. High: smooth and lazy.", "type": "number", "minimum": 0.01, "maximum": 0.6 }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "mood" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "rest": { "description": "Normally", "type": "number", "minimum": -1, "maximum": 1 },
+                "hunt": { "description": "Hunting", "type": "number", "minimum": -1, "maximum": 1 },
+                "feed": { "description": "Eating", "type": "number", "minimum": -1, "maximum": 1 },
+                "sway": { "description": "Swaying: A slow movement on top, so that it never stands quite still.", "type": "number", "minimum": 0, "maximum": 1 },
+                "soft": { "description": "Softness: Seconds it takes to follow. High: smooth and lazy.", "type": "number", "minimum": 0.01, "maximum": 0.6 }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "pace" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "rest": { "description": "Standing still", "type": "number", "minimum": -2, "maximum": 2 },
+                "speed": { "description": "Added at full speed", "type": "number", "minimum": -2, "maximum": 2 },
+                "effort": { "description": "Added with effort: What comes on top of that when it speeds up.", "type": "number", "minimum": -2, "maximum": 2 },
+                "soft": { "description": "Softness: Seconds it takes to follow. High: smooth and lazy.", "type": "number", "minimum": 0.01, "maximum": 0.6 }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "beat": {
+      "description": "Beat",
+      "type": "object",
+      "properties": {
+        "rate": { "description": "Beats per second: How fast everything moves that goes with the beat: tail, legs, squeezes. Times a second.", "type": "number", "minimum": 0, "maximum": 4 },
+        "speed": { "description": "More when fast: Beats a second on top, at full speed.", "type": "number", "minimum": 0, "maximum": 3 },
+        "effort": { "description": "More with effort: Beats a second on top, when it speeds up.", "type": "number", "minimum": 0, "maximum": 3 }
+      },
+      "additionalProperties": false
+    },
+    "water": {
+      "description": "Water",
+      "type": "object",
+      "properties": {
+        "along": { "description": "Drag forwards: High: it stops as soon as it no longer pushes. Low: it glides on.", "type": "number", "minimum": 0.2, "maximum": 10 },
+        "side": { "description": "Drag sideways: Low: it slides through curves. High: it goes where it points.", "type": "number", "minimum": 0.2, "maximum": 25 },
+        "carry": { "description": "Carried by the current: 0: it holds its place. 1: it goes wherever the water goes.", "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "walk": {
+      "description": "Walking",
+      "type": "object",
+      "properties": { "sideways": { "description": "Goes sideways: Degrees between where it looks and where it walks. 90: like a crab.", "type": "number", "minimum": 0, "maximum": 90 }, "spin": { "description": "Turns its body: How fast it turns to face another way.", "type": "number", "minimum": 0.3, "maximum": 8 }, "backwards": { "description": "backwards", "type": "boolean" } },
+      "additionalProperties": false
+    },
+    "push": {
+      "description": "Push",
+      "type": "object",
+      "properties": { "base": { "description": "Always: Part of its push that is always there.", "type": "number", "minimum": 0, "maximum": 1 }, "gain": { "description": "From the driver: Part of its push that comes in strokes, with the driver.", "type": "number", "minimum": 0, "maximum": 6 }, "driver": { "description": "Its driver: The name of a wave, squeeze or stroke.", "type": "string", "maxLength": 24 } },
+      "required": ["driver"],
+      "additionalProperties": false
+    },
+    "vary": {
+      "description": "Differences between animals",
+      "type": "object",
+      "properties": {
+        "wide": { "description": "Width: How much their width differs from one animal to the next.", "type": "number", "minimum": 0, "maximum": 0.4 },
+        "long": { "description": "Legs and chains: How much their length differs from one animal to the next.", "type": "number", "minimum": 0, "maximum": 0.4 },
+        "limbs": { "description": "Limbs: How much their size differs from one animal to the next.", "type": "number", "minimum": 0, "maximum": 0.4 }
+      },
+      "additionalProperties": false
+    },
+    "parts": {
+      "description": "Parts: Drawn in this order. shape: A closed, rounded shape. The points run from front to back on one side. arcs: Open rings around a point, like the horseshoes of a moon jelly. chains: Tentacles, arms, feelers or a tail. They trail behind and bend. legs: Each foot stands still until the body has moved on, then steps. limb: An arm on each side, ending in a claw or a paddle. Each driver turns it by so many degrees. spine: A body that swims by bending. The points give its width from the nose to the end of the spine: 0 is the head joint, -1 the last one. Other parts bend along with it. wing: A flat body whose edge rises and falls in a wave, like a ray. The points run from front to back on one side. fins: A rounded fin on each side that flares when braking. blades: A pointed fin on each side that tilts in turns, like a shark's. ridge: Runs along the spine. Up to 1 it lies on the back; wider than the body and placed behind it, it is a fin like an eel's.",
+      "type": "array",
+      "items": {
+        "description": "Part",
+        "type": "object",
+        "properties": {
+          "pair": true,
+          "drive": true,
+          "points": true,
+          "stretchAlong": true,
+          "stretchAcross": true,
+          "shift": true,
+          "ahead": true,
+          "out": true,
+          "along": true,
+          "across": true,
+          "angle": true,
+          "ahead2": true,
+          "out2": true,
+          "thick": true,
+          "count": true,
+          "distance": true,
+          "squash": true,
+          "radius": true,
+          "gap": true,
+          "stretch": true,
+          "joints": true,
+          "ringAlong": true,
+          "ringAcross": true,
+          "rootAt": true,
+          "rootSpread": true,
+          "leaveAt": true,
+          "leaveSpread": true,
+          "length": true,
+          "tip": true,
+          "drag": true,
+          "hold": true,
+          "loose": true,
+          "bend": true,
+          "curl": true,
+          "sway": true,
+          "wave": true,
+          "swayRate": true,
+          "current": true,
+          "steer": true,
+          "fan": true,
+          "open": true,
+          "hipFront": true,
+          "hipBack": true,
+          "hipOut": true,
+          "hipTuck": true,
+          "lean": true,
+          "stride": true,
+          "step": true,
+          "end": true,
+          "arm": true,
+          "armThick": true,
+          "size": true,
+          "width": true,
+          "odd": true,
+          "curve": true,
+          "turn1": true,
+          "wrist1": true,
+          "turn2": true,
+          "wrist2": true,
+          "turn3": true,
+          "wrist3": true,
+          "amp": true,
+          "stiff": true,
+          "yaw": true,
+          "flex": true,
+          "most": true,
+          "lift": true,
+          "waves": true,
+          "inner": true,
+          "lag": true,
+          "bank": true,
+          "at": true,
+          "spread": true,
+          "sweep": true,
+          "notch": true,
+          "from": true,
+          "to": true,
+          "kind": { "description": "Kind", "enum": ["shape", "oval", "line", "arcs", "chains", "legs", "limb", "spine", "wing", "fins", "blades", "tailfin", "ridge"] },
+          "name": { "description": "Name", "type": "string", "maxLength": 30 },
+          "role": { "description": "Color: Which of the animal's colors it takes.", "enum": ["fin", "limb", "body", "light", "shade", "accent", "thread"] },
+          "main": { "description": "The main body: Exactly one part is: an outline, an oval, a body on a spine or a flapping body.", "type": "boolean" },
+          "detail": { "description": "A detail: Left out where the animal is only a few LEDs long.", "type": "boolean" }
+        },
+        "required": ["kind"],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": { "properties": { "kind": { "const": "shape" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "pair": { "description": "On both sides", "type": "boolean" },
+                "drive": { "description": "Drivers it listens to: a name, or a list of at most 1" },
+                "points": { "description": "Points: [forward, sideways] in body lengths, from front to back along one side; the other side is mirrored.", "type": "array", "items": { "description": "Point", "type": "array", "items": { "description": "Body lengths", "type": "number", "minimum": -2, "maximum": 2 }, "minItems": 2, "maxItems": 2 }, "minItems": 3, "maxItems": 8 },
+                "stretchAlong": { "description": "Driver stretches it lengthwise: How much longer it gets as its driver goes to 1.", "type": "number", "minimum": -1, "maximum": 1 },
+                "stretchAcross": { "description": "Driver stretches it sideways: How much wider it gets as its driver goes to 1.", "type": "number", "minimum": -1, "maximum": 1 },
+                "shift": { "description": "Driver pushes it ahead: How far it moves forwards as its driver goes to 1. In body lengths.", "type": "number", "minimum": -0.5, "maximum": 0.5 }
+              },
+              "required": ["points"]
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "oval" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "pair": { "description": "On both sides", "type": "boolean" },
+                "drive": { "description": "Drivers it listens to: a name, or a list of at most 1" },
+                "ahead": { "description": "Ahead: Place along the body, in body lengths: forwards above 0, backwards below.", "type": "number", "minimum": -1, "maximum": 1 },
+                "out": { "description": "Out to the side: Distance from the middle line, in body lengths.", "type": "number", "minimum": -1, "maximum": 1 },
+                "along": { "description": "Half length: In body lengths.", "type": "number", "minimum": 0.01, "maximum": 1 },
+                "across": { "description": "Half width: In body lengths.", "type": "number", "minimum": 0.01, "maximum": 1 },
+                "angle": { "description": "Turned: Degrees from straight ahead.", "type": "number", "minimum": -90, "maximum": 90 },
+                "stretchAlong": { "description": "Driver stretches it lengthwise: How much longer it gets as its driver goes to 1.", "type": "number", "minimum": -1, "maximum": 1 },
+                "stretchAcross": { "description": "Driver stretches it sideways: How much wider it gets as its driver goes to 1.", "type": "number", "minimum": -1, "maximum": 1 },
+                "shift": { "description": "Driver pushes it ahead: How far it moves forwards as its driver goes to 1. In body lengths.", "type": "number", "minimum": -0.5, "maximum": 0.5 }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "line" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "pair": { "description": "On both sides", "type": "boolean" },
+                "ahead": { "description": "From: ahead: Where the line starts, in body lengths: forwards above 0, backwards below.", "type": "number", "minimum": -1, "maximum": 1 },
+                "out": { "description": "From: out: Where the line starts, away from the middle line. In body lengths.", "type": "number", "minimum": -1, "maximum": 1 },
+                "ahead2": { "description": "To: ahead: Where the line ends, in body lengths: forwards above 0, backwards below.", "type": "number", "minimum": -1, "maximum": 1 },
+                "out2": { "description": "To: out: Where the line ends, away from the middle line. In body lengths.", "type": "number", "minimum": -1, "maximum": 1 },
+                "thick": { "description": "Thickness: In body lengths.", "type": "number", "minimum": 0.005, "maximum": 0.4 }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "arcs" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "count": { "description": "How many", "type": "integer", "minimum": 1, "maximum": 8 },
+                "drive": { "description": "Drivers it listens to: a name, or a list of at most 1" },
+                "ahead": { "description": "Ahead: Place along the body, in body lengths: forwards above 0, backwards below.", "type": "number", "minimum": -1, "maximum": 1 },
+                "distance": { "description": "Distance from the middle: In body lengths.", "type": "number", "minimum": 0, "maximum": 0.6 },
+                "squash": { "description": "Squashed lengthwise: Makes the ring of them shorter than wide.", "type": "number", "minimum": 0.2, "maximum": 1.5 },
+                "radius": { "description": "Size: In body lengths.", "type": "number", "minimum": 0.02, "maximum": 0.4 },
+                "gap": { "description": "Opening: How much of each ring is missing. In degrees.", "type": "number", "minimum": 0, "maximum": 180 },
+                "thick": { "description": "Thickness: In body lengths.", "type": "number", "minimum": 0.005, "maximum": 0.2 },
+                "stretch": { "description": "Driver stretches them: How much they grow as their driver goes to 1.", "type": "number", "minimum": -1, "maximum": 1 }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "chains" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "count": { "description": "How many", "type": "integer", "minimum": 1, "maximum": 8 },
+                "joints": { "description": "Joints", "type": "integer", "minimum": 3, "maximum": 8 },
+                "drive": { "description": "Drivers it listens to: a name, or a list of at most 1" },
+                "ahead": { "description": "Start: ahead: Where they grow from, in body lengths: forwards above 0, backwards below.", "type": "number", "minimum": -1, "maximum": 1 },
+                "out": { "description": "Start: out: Where they grow from, away from the middle line. In body lengths.", "type": "number", "minimum": -1, "maximum": 1 },
+                "ringAlong": { "description": "Ring of starts: length: They can grow from a ring around the start. 0: all from one point. In body lengths.", "type": "number", "minimum": 0, "maximum": 1 },
+                "ringAcross": { "description": "Ring of starts: width: They can grow from a ring around the start. 0: all from one point. In body lengths.", "type": "number", "minimum": 0, "maximum": 1 },
+                "rootAt": { "description": "Middle of the ring: Degrees: which side of the ring they sit on.", "type": "number", "minimum": -180, "maximum": 180 },
+                "rootSpread": { "description": "Spread around the ring: Degrees of the ring that they share.", "type": "number", "minimum": 0, "maximum": 180 },
+                "leaveAt": { "description": "Points to: Degrees from straight ahead. 180: backwards.", "type": "number", "minimum": -180, "maximum": 180 },
+                "leaveSpread": { "description": "Fans out: Degrees between the first and the last.", "type": "number", "minimum": 0, "maximum": 180 },
+                "length": { "description": "Length: In body lengths.", "type": "number", "minimum": 0.05, "maximum": 3 },
+                "thick": { "description": "Thickness: In body lengths.", "type": "number", "minimum": 0.005, "maximum": 0.4 },
+                "tip": { "description": "Thickness at the tip: Compared with the start. 0: it ends in a point. In body lengths.", "type": "number", "minimum": 0, "maximum": 0.4 },
+                "drag": { "description": "Water drag: High: it trails behind. Low: it swings on.", "type": "number", "minimum": 0.02, "maximum": 0.6 },
+                "hold": { "description": "Stiffness: High: it keeps its shape. Low: it hangs like a thread.", "type": "number", "minimum": 0, "maximum": 0.8 },
+                "loose": { "description": "Looser at the tip: High: the end moves much more than the start.", "type": "number", "minimum": 0, "maximum": 1 },
+                "bend": { "description": "Most bend per joint: The sharpest corner that one joint can make, in degrees.", "type": "number", "minimum": 5, "maximum": 120 },
+                "curl": { "description": "Curls outwards per joint: Degrees per joint: it curls even at rest.", "type": "number", "minimum": -60, "maximum": 60 },
+                "sway": { "description": "Wave: size: How far it swings. 0: it only follows the body. In degrees.", "type": "number", "minimum": 0, "maximum": 60 },
+                "wave": { "description": "Wave: turn per joint: How much later each joint swings than the one before. High: several waves at once. In degrees.", "type": "number", "minimum": 0, "maximum": 180 },
+                "swayRate": { "description": "Wave: own rhythm, 0 follows the beat: Swings per second. Times a second.", "type": "number", "minimum": 0, "maximum": 4 },
+                "current": { "description": "Moved by the current: How much the water carries it along.", "type": "number", "minimum": 0, "maximum": 6 },
+                "stretchAlong": { "description": "Driver stretches it lengthwise: How much longer it gets as its driver goes to 1.", "type": "number", "minimum": -1, "maximum": 1 },
+                "stretchAcross": { "description": "Driver stretches it sideways: How much wider it gets as its driver goes to 1.", "type": "number", "minimum": -1, "maximum": 1 },
+                "shift": { "description": "Driver pushes it ahead: How far it moves forwards as its driver goes to 1. In body lengths.", "type": "number", "minimum": -0.5, "maximum": 0.5 },
+                "steer": { "description": "Bends into turns per joint: In a curve it bends that way, like a rudder. In degrees.", "type": "number", "minimum": -30, "maximum": 30 },
+                "fan": { "description": "Fan at the end: Length of a fin at the tip, like a lobster has. 0: none. In body lengths.", "type": "number", "minimum": 0, "maximum": 0.6 },
+                "open": { "description": "Driver fans it out: How far it opens as its driver goes to 1. In degrees.", "type": "number", "minimum": -180, "maximum": 180 }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "legs" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "count": { "description": "How many", "type": "integer", "minimum": 2, "maximum": 6 },
+                "hipFront": { "description": "First hip: ahead: Where the front leg starts, in body lengths.", "type": "number", "minimum": -1, "maximum": 1 },
+                "hipBack": { "description": "Last hip: ahead: Where the last leg starts, in body lengths.", "type": "number", "minimum": -1, "maximum": 1 },
+                "hipOut": { "description": "Hips: out: How far from the middle line the legs start. In body lengths.", "type": "number", "minimum": 0, "maximum": 1 },
+                "hipTuck": { "description": "End hips tucked in: The first and last start nearer to the middle, as on a round body. In body lengths.", "type": "number", "minimum": 0, "maximum": 0.4 },
+                "fan": { "description": "Spread: In degrees.", "type": "number", "minimum": 0, "maximum": 90 },
+                "lean": { "description": "Leaning back: In degrees.", "type": "number", "minimum": -60, "maximum": 60 },
+                "length": { "description": "Length: In body lengths.", "type": "number", "minimum": 0.1, "maximum": 1.8 },
+                "stride": { "description": "Step length: How far the body goes before a foot is put down anew. In body lengths.", "type": "number", "minimum": 0.04, "maximum": 0.8 },
+                "step": { "description": "Time per step: Seconds a foot is in the air.", "type": "number", "minimum": 0.04, "maximum": 0.6 },
+                "thick": { "description": "Thickness: In body lengths.", "type": "number", "minimum": 0.01, "maximum": 0.2 }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "limb" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "end": { "description": "End piece", "enum": ["none", "paddle", "claw"] },
+                "open": { "description": "Driver that opens it", "type": "string", "maxLength": 24 },
+                "drive": { "description": "Drivers it listens to: a name, or a list of at most 3" },
+                "ahead": { "description": "Shoulder: ahead: Where it starts, in body lengths: forwards above 0, backwards below.", "type": "number", "minimum": -1, "maximum": 1 },
+                "out": { "description": "Shoulder: out: Where it starts, away from the middle line. In body lengths.", "type": "number", "minimum": 0, "maximum": 1 },
+                "angle": { "description": "Points to: Degrees from straight ahead. 180: backwards.", "type": "number", "minimum": -180, "maximum": 180 },
+                "arm": { "description": "Arm length: In body lengths. 0: the end piece sits on the body.", "type": "number", "minimum": 0, "maximum": 1.2 },
+                "armThick": { "description": "Arm thickness: In body lengths.", "type": "number", "minimum": 0.01, "maximum": 0.3 },
+                "bend": { "description": "Bend to the end piece: Degrees between the arm and what it carries.", "type": "number", "minimum": -180, "maximum": 180 },
+                "size": { "description": "End piece: length: In body lengths.", "type": "number", "minimum": 0, "maximum": 1.5 },
+                "width": { "description": "End piece: width: Compared with its length.", "type": "number", "minimum": 0.05, "maximum": 1.2 },
+                "odd": { "description": "Right one bigger: For a crab with one large claw. 0: both alike.", "type": "number", "minimum": 0, "maximum": 1.5 },
+                "curve": { "description": "Paddle curve: How far the paddle curves backwards. In degrees.", "type": "number", "minimum": -90, "maximum": 90 },
+                "turn1": { "description": "Driver 1 turns the arm: Degrees as the driver goes to 1.", "type": "number", "minimum": -90, "maximum": 90 },
+                "wrist1": { "description": "Driver 1 turns the end too: Degrees on top of the arm.", "type": "number", "minimum": -90, "maximum": 90 },
+                "turn2": { "description": "Driver 2 turns the arm: Degrees as the driver goes to 1.", "type": "number", "minimum": -90, "maximum": 90 },
+                "wrist2": { "description": "Driver 2 turns the end too: Degrees on top of the arm.", "type": "number", "minimum": -90, "maximum": 90 },
+                "turn3": { "description": "Driver 3 turns the arm: Degrees as the driver goes to 1.", "type": "number", "minimum": -90, "maximum": 90 },
+                "wrist3": { "description": "Driver 3 turns the end too: Degrees on top of the arm.", "type": "number", "minimum": -90, "maximum": 90 }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "spine" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "joints": { "description": "Joints", "type": "integer", "minimum": 5, "maximum": 16 },
+                "points": { "description": "Points: [forward, sideways] in body lengths, from front to back along one side; the other side is mirrored.", "type": "array", "items": { "description": "Point", "type": "array", "items": { "description": "Body lengths", "type": "number", "minimum": -2, "maximum": 2 }, "minItems": 2, "maxItems": 2 }, "minItems": 3, "maxItems": 8 },
+                "amp": { "description": "Wiggle: How far the tail swings while swimming. In degrees.", "type": "number", "minimum": 0.5, "maximum": 20 },
+                "wave": { "description": "Wave: turn per joint: How much later each joint swings than the one before. High: several waves at once. In degrees.", "type": "number", "minimum": 4, "maximum": 72 },
+                "bend": { "description": "Most bend per joint: The sharpest corner that one joint can make, in degrees.", "type": "number", "minimum": 2, "maximum": 46 },
+                "stiff": { "description": "Muscle stiffness: High: like a tuna, only the tail moves. Low: like an eel.", "type": "number", "minimum": 0.05, "maximum": 0.9 },
+                "yaw": { "description": "Head sway: How much the head swings against the tail. In degrees.", "type": "number", "minimum": 0, "maximum": 12 },
+                "flex": { "description": "Tail fin lags behind: Soft fins bend and follow later.", "type": "number", "minimum": 0, "maximum": 2.5 },
+                "most": { "description": "Fastest beat: Tail beats a second at most.", "type": "number", "minimum": 0.5, "maximum": 7.9 }
+              },
+              "required": ["points"]
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "wing" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "points": { "description": "Points: [forward, sideways] in body lengths, from front to back along one side; the other side is mirrored.", "type": "array", "items": { "description": "Point", "type": "array", "items": { "description": "Body lengths", "type": "number", "minimum": -2, "maximum": 2 }, "minItems": 2, "maxItems": 2 }, "minItems": 3, "maxItems": 8 },
+                "lift": { "description": "Height of the beat: How far the wings rise and fall.", "type": "number", "minimum": 0, "maximum": 1 },
+                "waves": { "description": "Waves along the edge: 0: the whole wing beats at once, like a manta. More: it ripples.", "type": "number", "minimum": 0, "maximum": 2.5 },
+                "inner": { "description": "Beat stays near the tips: High: the middle of the body stays still.", "type": "number", "minimum": 0.5, "maximum": 4 },
+                "lag": { "description": "Softness: Seconds the edge follows later.", "type": "number", "minimum": 0.02, "maximum": 0.6 },
+                "bank": { "description": "Leans into turns: One wing looks shorter in a curve.", "type": "number", "minimum": 0, "maximum": 1 }
+              },
+              "required": ["points"]
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "fins" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "at": { "description": "Place along the spine: 0 is the nose, 1 the tail.", "type": "number", "minimum": 0, "maximum": 1 },
+                "length": { "description": "Length: In body lengths.", "type": "number", "minimum": 0.02, "maximum": 0.8 },
+                "width": { "description": "Width: Compared with its length.", "type": "number", "minimum": 0.1, "maximum": 1 },
+                "spread": { "description": "Held out: 0: folded back. High: they stand off. In degrees.", "type": "number", "minimum": 0, "maximum": 90 }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "blades" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "at": { "description": "Place along the spine: 0 is the nose, 1 the tail.", "type": "number", "minimum": 0, "maximum": 1 },
+                "length": { "description": "Length: In body lengths.", "type": "number", "minimum": 0.02, "maximum": 0.8 },
+                "width": { "description": "Width: Compared with its length.", "type": "number", "minimum": 0.1, "maximum": 1 },
+                "sweep": { "description": "Swept back: How far the tip lies behind the root. In degrees.", "type": "number", "minimum": 0, "maximum": 80 }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "tailfin" } }, "required": ["kind"] },
+            "then": { "properties": { "length": { "description": "Length: In body lengths.", "type": "number", "minimum": 0.02, "maximum": 0.9 }, "spread": { "description": "Spread: In degrees.", "type": "number", "minimum": 5, "maximum": 70 }, "notch": { "description": "Fork: 0: a full fan. High: a deep cut, as fast swimmers have.", "type": "number", "minimum": 0, "maximum": 0.8 } } }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "ridge" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "from": { "description": "Starts at: Along the spine: 0 is the nose, 1 the tail.", "type": "number", "minimum": 0, "maximum": 1 },
+                "to": { "description": "Ends at: Along the spine: 0 is the nose, 1 the tail.", "type": "number", "minimum": 0, "maximum": 1 },
+                "width": { "description": "Width, in body widths: How wide the ridge on the back is.", "type": "number", "minimum": 0.02, "maximum": 3 }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 16
+    }
+  },
+  "required": ["id", "beat", "water", "vary", "parts"],
+  "additionalProperties": false
+}

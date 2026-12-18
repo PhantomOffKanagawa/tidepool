@@ -1,0 +1,9 @@
+{
+  "id": "seafan",
+  "name": "Sea fan",
+  "type": "coral",
+  "tags": ["coral"],
+  "clump": [1, 2],
+  "spread": 30,
+  "params": { "size": [34, 58], "spread": 1.9, "arms": [5, 7], "forks": 4, "thick": 4, "sway": 0.09, "color": [288, 48, 48], "tip": [312, 70, 78], "vary": 22 }
+}

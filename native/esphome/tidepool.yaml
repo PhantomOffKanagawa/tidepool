@@ -1,0 +1,201 @@
+# The pool with ESPHome: npm run esphome. Home Assistant finds it by itself, without MQTT.
+# Wi-Fi: over USB from https://web.esphome.io (Chrome or Edge), or with its own network "Tidepool" when it knows none; the LEDs show its password.
+substitutions:
+  name: tidepool
+  friendly_name: Tidepool
+  version: 0.0.0 # npm run esphome gives the one of package.json
+  updates: "https://github.com/PhantomOffKanagawa/tidepool/releases/latest/download/tidepool-cosmic-unicorn.json" # where newer versions are announced until somebody writes another address into Update address; empty: nowhere (npm run esphome -- --updates <address>, or --no-updates)
+  latitude: NAN # where the panel hangs, for night without Home Assistant, until Home Assistant says where its home is (npm run esphome -- --place <latitude>,<longitude>)
+  longitude: NAN
+  board: cosmic_unicorn # the folder in native/boards
+  hotspot: Tidepool # the network the panel opens while it has no Wi-Fi; the LEDs then say this name
+  hotspot_password: "" # empty: every panel makes its own password and shows it on its LEDs. Otherwise 8 to 63 letters that are the same for every panel with this program, for a card that goes with a gift (npm run esphome -- --hotspot-password <words>)
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: true
+  project: { name: tidepool.cosmic-unicorn, version: "${version}" } # Home Assistant shows it, and Update compares it with the newest one
+  on_boot: # last of all. The settings are kept by name in a file (panel.h, store.cpp) and are shown here; ESPHome itself keeps only Wi-Fi and the key of Home Assistant
+    priority: -200
+    then:
+      - lambda: |-
+          id(pool).usually("latitude", ${latitude}); id(pool).usually("longitude", ${longitude}); id(pool).usually("updates", std::string("${updates}")); id(pool).recall();
+          const auto n = [](number::Number *e, const char *name) { e->publish_state(id(pool).kept(name)); }; n(id(speed), "speed"); n(id(crowd), "crowd"); n(id(tour), "tour"); n(id(name_for), "name-for"); n(id(age), "age"); n(id(roam), "roam"); n(id(food), "food"); n(id(ground), "floor"); n(id(breed), "breeding");
+          const auto s = [](select::Select *e, const char *name) { const auto at = e->index_of(id(pool).kept_text(name)); if (at.has_value()) e->publish_state(*at); }; s(id(area), "area"); s(id(guests), "guests"); s(id(names), "names"); s(id(year), "year"); id(life).publish_state((size_t) id(pool).life_now());
+          id(days).publish_state(id(pool).kept("days") > 0); id(slow).publish_state(id(pool).kept("seasons") > 0); id(wraps).publish_state(id(pool).kept("wrap") > 0); id(glides).publish_state(id(pool).kept("smooth") > 0);
+          text::Text *const all[] = {id(temp_field), id(hum_field), id(co2_field), id(pm_field)}; for (int i = 0; i < 4; i++) all[i]->publish_state(id(pool).chosen(i)); id(update_from).publish_state(id(pool).kept_text("updates"));
+          auto light = id(panel).make_call(); light.set_state(id(pool).kept("lit") > 0); light.set_brightness(id(pool).kept("brightness") / 100); light.set_transition_length(0); light.perform();
+          id(version_now).publish_state(ESPHOME_PROJECT_VERSION);
+  platformio_options:
+    board_build.f_cpu: 200000000L
+    board_build.filesystem_size: ${update_room} # a new version waits here, compressed
+
+rp2:
+  board: rpipicow
+external_components:
+  - source: { type: local, path: components }
+tidepool: # the password goes to the Wi-Fi from here (tidepool.cpp), not from wifi: below
+  id: pool
+  hotspot: ${hotspot}
+  hotspot_password: "${hotspot_password}"
+  board: ${board}
+  settings_page: settings
+  update: newer
+  install: fetcher
+
+logger:
+  logs: { wifi: INFO, captive_portal: WARN, improv_serial: INFO } # or ESPHome would write passwords to the log: that of the panel's own network each time it opens (wifi), and that of the home's Wi-Fi when it is entered in the page (captive_portal) or over the cable (improv_serial)
+api:
+  encryption: # without a key here: Home Assistant makes one when it takes the panel in, and from then on nothing else can talk to it or send it a version. Only erasing everything removes it
+  reboot_timeout: 0s # the pool runs without Home Assistant too: ESPHome would restart the panel every 15 minutes otherwise
+  wizard: # shown when the device is added. Home Assistant 2026.12 shows the fields but not yet the pickers (inputs); both end up in the same place
+    pages:
+      - title: The air in your room
+        description: The pool can follow sensors of the room it hangs in. Leave empty what you don't have.
+        entities: [{ id: temp_field }, { id: hum_field }, { id: co2_field }, { id: pm_field }]
+        inputs:
+          - { entity: temp_source, description: Temperature sensor, target: { entity: [{ domain: sensor, device_class: temperature }] } }
+          - { entity: hum_source, description: Humidity sensor, target: { entity: [{ domain: sensor, device_class: humidity }] } }
+          - { entity: co2_source, description: CO2 sensor, target: { entity: [{ domain: sensor, device_class: carbon_dioxide }] } }
+          - { entity: pm_source, description: Fine dust sensor, target: { entity: [{ domain: sensor, device_class: pm25 }] } }
+ota: # while a version is written the pool is held still again and again, which is not a pool that is frozen. A version has to be signed (verify.cpp); only a build that is not for a gift takes an unsigned one, and only this way, over the local network
+  - { platform: esphome, on_begin: { lambda: 'id(pool).updating(true);' }, on_state_change: { lambda: 'tidepool::update_is_local(state == ota::OTA_STARTED || state == ota::OTA_IN_PROGRESS);' }, on_error: { lambda: 'id(pool).updating(false); tidepool::update_failed();' } }
+  - { platform: http_request, id: fetcher, on_begin: { lambda: 'id(pool).install_begins();' }, on_error: { lambda: 'id(pool).install_failed();' } }
+http_request: # ESPHome cannot check certificates on this chip: what protects an update is its signature (verify.cpp)
+  verify_ssl: false
+  timeout: 15s
+  follow_redirects: true # a release on GitHub answers with the address of another computer, twice
+  redirect_limit: 5
+update:
+  - { platform: http_request, id: newer, name: Update, source: http://update.invalid/manifest.json, update_interval: never } # the address is the text Update address; when to look: see interval
+wifi:
+  reboot_timeout: 0s # and without Wi-Fi
+  power_save_mode: none # asleep, the chip misses answers and drops out
+  ap:
+    ssid: ${hotspot}
+captive_portal: # the page for the Wi-Fi on the panel's own network; portal.cpp answers the names and puts a page with a choice in front
+web_server: # every setting in a browser: at /settings on the panel's own network, and at the panel's address on the home's Wi-Fi
+  id: settings
+  version: 2 # version 3 is 50 KB larger
+  local: true # the page's script comes from the panel: on its own network a phone reaches nothing else
+  ota: false # a new version has to be signed (verify.cpp), and this page would take any
+  log: false
+improv_serial:
+
+time: # from Home Assistant, and from the internet for a panel without one. The zone comes from Home Assistant; nothing here needs it (the sun and the days go by world time)
+  - { platform: homeassistant, id: today, timezone: UTC }
+  - { platform: sntp, id: net_time, timezone: UTC }
+
+light:
+  - platform: monochromatic
+    id: panel
+    name: Panel
+    icon: mdi:fishbowl
+    output: leds
+    gamma_correct: 1
+    default_transition_length: 0.3s
+    initial_state: { state: true, brightness: 50% }
+    restore_mode: ALWAYS_ON # what it was is kept with the other settings and set in on_boot
+    on_state: { lambda: 'id(pool).lit(id(panel).remote_values.is_on(), id(panel).remote_values.get_brightness());' }
+output:
+  - { platform: template, id: leds, type: float, write_action: { lambda: 'id(pool).light(state);' } }
+
+select:
+  - { platform: template, id: area, name: Area, icon: mdi:waves, options: !include areas.yaml, optimistic: true, on_value: { lambda: 'id(pool).area(i);' } }
+  - { platform: template, id: guests, name: Rare guests come, icon: mdi:star-cog, options: !include guests.yaml, optimistic: true, on_value: { lambda: 'id(pool).guests(i); id(pool).keep("guests", std::string(id(guests).option_at(i)));' } }
+  - { platform: template, id: names, name: An animal is named, icon: mdi:tag-text, options: !include names.yaml, optimistic: true, on_value: { lambda: 'id(pool).names(i); id(pool).keep("names", std::string(id(names).option_at(i)));' } }
+  - { platform: template, id: life, name: Lifespan, icon: mdi:timer-sand, options: !include life.yaml, optimistic: true, on_value: { lambda: 'id(pool).life(i);' } }
+  - { platform: template, id: year, name: Time of year, icon: mdi:calendar-sync, options: [by the date, winter, spring, summer, autumn], optimistic: true, on_value: { lambda: 'id(pool).keep("year", std::string(id(year).option_at(i)));' } }
+  - { platform: template, id: visitor, name: Call an animal, icon: mdi:fishbowl-outline, options: !include animals.yaml, set_action: { lambda: 'id(pool).visitor(*id(visitor).index_of(x) - 1);' }, lambda: 'return std::string("choose");', update_interval: 2s }
+
+text: # the entity ID of a sensor in Home Assistant, such as sensor.bedroom_co2; empty: the number below is set by hand
+  - { platform: template, id: temp_field, name: Temperature sensor, icon: mdi:home-thermometer, mode: text, min_length: 0, max_length: 120, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).source(0, x);' } }
+  - { platform: template, id: hum_field, name: Humidity sensor, icon: mdi:water-percent, mode: text, min_length: 0, max_length: 120, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).source(1, x);' } }
+  - { platform: template, id: co2_field, name: CO2 sensor, icon: mdi:molecule-co2, mode: text, min_length: 0, max_length: 120, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).source(2, x);' } }
+  - { platform: template, id: pm_field, name: Fine dust sensor, icon: mdi:air-filter, mode: text, min_length: 0, max_length: 120, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).source(3, x);' } }
+  - { platform: template, id: update_from, name: Update address, icon: mdi:cloud-download-outline, mode: text, min_length: 0, max_length: 120, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).keep("updates", x); id(pool).update_address(x);' } }
+
+number: # what they are after a start is what the panel kept (on_boot); what they are at first is in panel.h, and initial_value here only repeats it
+  - { platform: template, id: speed, name: Speed, icon: mdi:speedometer, unit_of_measurement: '%', min_value: 10, max_value: 200, step: 10, initial_value: 100, optimistic: true, on_value: { lambda: 'id(pool).speed(x);' } }
+  - { platform: template, id: crowd, name: Population, icon: mdi:fishbowl, unit_of_measurement: '%', min_value: 20, max_value: 300, step: 10, initial_value: 120, optimistic: true, on_value: { lambda: 'id(pool).crowd(x);' } }
+  - { platform: template, id: tour, name: Change area every, icon: mdi:image-multiple, unit_of_measurement: min, min_value: 0, max_value: 240, step: 1, initial_value: 0, mode: box, optimistic: true, on_value: { lambda: 'id(pool).keep("tour", x);' } }
+  - { platform: template, id: name_for, name: A name stays for, icon: mdi:timer-outline, unit_of_measurement: s, min_value: 3, max_value: 60, step: 1, initial_value: 15, optimistic: true, on_value: { lambda: 'id(pool).name_for(x);' } }
+  - { platform: template, id: age, name: Days growing, icon: mdi:calendar-clock, unit_of_measurement: d, min_value: 0, max_value: 255, step: 1, initial_value: 0, mode: box, optimistic: true, on_value: { lambda: 'id(pool).grown(x);' } }
+  # What these are at first comes from native/pool.config.mjs (usual() in tidepool.cpp)
+  - { platform: template, id: roam, name: Room beyond the edges, icon: mdi:arrow-expand-horizontal, unit_of_measurement: '%', min_value: 0, max_value: 150, step: 5, initial_value: 100, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).tune(0, x);' } }
+  - { platform: template, id: food, name: Amount of food, icon: mdi:food-apple-outline, unit_of_measurement: '%', min_value: 20, max_value: 250, step: 5, initial_value: 100, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).tune(1, x);' } }
+  - { platform: template, id: ground, name: Floor brightness, icon: mdi:brightness-6, unit_of_measurement: '%', min_value: 0, max_value: 100, step: 5, initial_value: 100, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).tune(2, x);' } }
+  - { platform: template, id: breed, name: Breeding speed, icon: mdi:egg-outline, unit_of_measurement: '%', min_value: 20, max_value: 250, step: 5, initial_value: 100, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).tune(3, x);' } }
+  # The air of the room: from the sensors above, or set by hand or by an automation. These are the values at which nothing changes
+  - { platform: template, id: temp, name: Temperature, device_class: temperature, unit_of_measurement: °C, min_value: -10, max_value: 50, step: 0.1, initial_value: 18.3, mode: box, optimistic: true, on_value: { script.execute: breathe } }
+  - { platform: template, id: hum, name: Humidity, device_class: humidity, unit_of_measurement: '%', min_value: 0, max_value: 100, step: 0.1, initial_value: 33, mode: box, optimistic: true, on_value: { script.execute: breathe } }
+  - { platform: template, id: co2, name: CO2, device_class: carbon_dioxide, unit_of_measurement: ppm, min_value: 300, max_value: 10000, step: 1, initial_value: 600, mode: box, optimistic: true, on_value: { script.execute: breathe } }
+  - { platform: template, id: pm, name: Fine dust, device_class: pm25, unit_of_measurement: µg/m³, min_value: 0, max_value: 500, step: 0.1, initial_value: 5, mode: box, optimistic: true, on_value: { script.execute: breathe } }
+script:
+  - { id: breathe, then: [{ lambda: 'const auto v = [](number::Number *n) { return n->has_state() && n->state >= n->traits.get_min_value() ? n->state : NAN; }; id(pool).air(v(id(temp)), v(id(hum)), v(id(co2)), v(id(pm)));' }] }
+
+switch:
+  - { platform: template, id: days, name: Day and night, icon: mdi:theme-light-dark, optimistic: true, restore_mode: DISABLED, turn_on_action: { lambda: 'id(pool).keep("days", 1);' }, turn_off_action: { lambda: 'id(pool).keep("days", 0);' } }
+  - { platform: template, id: slow, name: Seasons and growth, icon: mdi:sprout, optimistic: true, restore_mode: DISABLED, turn_on_action: { lambda: 'id(pool).keep("seasons", 1);' }, turn_off_action: { lambda: 'id(pool).keep("seasons", 0);' } }
+  - { platform: template, id: rest, name: Pause, icon: mdi:pause, optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: { lambda: 'id(pool).pause(true);' }, turn_off_action: { lambda: 'id(pool).pause(false);' } }
+  - { platform: template, id: wraps, name: Wrap around, icon: mdi:infinity, optimistic: true, restore_mode: DISABLED, entity_category: config, turn_on_action: { lambda: 'id(pool).tune(4, 1);' }, turn_off_action: { lambda: 'id(pool).tune(4, 0);' } }
+  - { platform: template, id: glides, name: Smooth motion, icon: mdi:blur, optimistic: true, restore_mode: DISABLED, entity_category: config, turn_on_action: { lambda: 'id(pool).tune(5, 1);' }, turn_off_action: { lambda: 'id(pool).tune(5, 0);' } }
+
+button:
+  - { platform: template, name: Feed, icon: mdi:food-apple, on_press: { lambda: 'id(pool).feed();' } }
+  - { platform: template, name: Next area, icon: mdi:skip-next, on_press: { lambda: 'id(pool).next();' } }
+  - { platform: template, name: Name an animal, icon: mdi:tag-search, on_press: { lambda: 'id(pool).name();' } }
+  - { platform: template, name: Call a rare guest, icon: mdi:star-plus, on_press: { lambda: 'id(pool).guest();' } }
+  - { platform: template, name: Scare, icon: mdi:alert, on_press: { lambda: 'id(pool).scare();' } }
+  - { platform: template, name: New pool, icon: mdi:refresh, on_press: { lambda: 'id(pool).fresh();' } }
+  - { platform: template, name: Start from eggs, icon: mdi:egg, on_press: { lambda: 'id(pool).hatch();' } }
+  - { platform: template, name: Bring back the last pool, icon: mdi:undo, on_press: { lambda: 'id(pool).back();' } }
+  - { platform: restart, name: Restart }
+  - { platform: template, name: Factory reset, icon: mdi:delete-forever, entity_category: config, on_press: { lambda: 'id(pool).erase();' } } # the LEDs count down from 10; pressed again, or any key on the panel, stops it
+
+event: # for a notification in Home Assistant; the type is the kind of animal. Only in lives of 6 hours and more
+  - { platform: template, id: hatching, name: Hatched, icon: mdi:egg-easter, event_types: !include kinds.yaml }
+
+sensor:
+  - { platform: homeassistant, id: temp_source, on_value: { lambda: 'if (!std::isnan(x)) id(temp).make_call().set_value(id(pool).celsius(x)).perform();' } } # without a reading the last one stays
+  - { platform: homeassistant, id: hum_source, on_value: { lambda: 'if (!std::isnan(x)) id(hum).make_call().set_value(x).perform();' } } # without a reading the last one stays
+  - { platform: homeassistant, id: co2_source, on_value: { lambda: 'if (!std::isnan(x)) id(co2).make_call().set_value(x).perform();' } } # without a reading the last one stays
+  - { platform: homeassistant, id: pm_source, on_value: { lambda: 'if (!std::isnan(x)) id(pm).make_call().set_value(x).perform();' } } # without a reading the last one stays
+  - { platform: homeassistant, id: sun_height, entity_id: sun.sun, attribute: elevation }
+  - { platform: homeassistant, id: home_latitude, entity_id: zone.home, attribute: latitude, on_value: { lambda: 'id(pool).place(x, id(home_longitude).state);' } } # kept, for the sun and the seasons while Home Assistant is away
+  - { platform: homeassistant, id: home_longitude, entity_id: zone.home, attribute: longitude, on_value: { lambda: 'id(pool).place(id(home_latitude).state, x);' } }
+  - { platform: template, name: Animals, icon: mdi:fish, state_class: measurement, accuracy_decimals: 0, update_interval: 10s, lambda: 'return id(pool).animals();' }
+  - { platform: template, name: Next egg hatches in, icon: mdi:egg, unit_of_measurement: h, device_class: duration, accuracy_decimals: 1, update_interval: 30s, lambda: 'return id(pool).next_egg();' }
+  - { platform: template, name: Pictures per second, unit_of_measurement: fps, state_class: measurement, accuracy_decimals: 0, entity_category: diagnostic, update_interval: 30s, lambda: 'return id(pool).fps();' }
+  - { platform: template, name: Room light, icon: mdi:brightness-5, unit_of_measurement: '%', state_class: measurement, accuracy_decimals: 1, update_interval: 5s, lambda: 'return id(pool).room_light();' }
+  - { platform: template, name: Work per picture, unit_of_measurement: ms, state_class: measurement, accuracy_decimals: 1, entity_category: diagnostic, disabled_by_default: true, update_interval: 30s, lambda: 'return id(pool).work();' }
+  - { platform: template, name: Most work for a picture, unit_of_measurement: ms, state_class: measurement, accuracy_decimals: 1, entity_category: diagnostic, disabled_by_default: true, update_interval: 30s, lambda: 'return id(pool).most_work();' }
+  - { platform: template, name: Restarts after standing still, icon: mdi:snowflake-alert, state_class: total_increasing, accuracy_decimals: 0, entity_category: diagnostic, disabled_by_default: true, update_interval: 60s, lambda: 'return id(pool).freezes();' }
+  - { platform: wifi_signal, name: Wi-Fi signal, entity_category: diagnostic, update_interval: 60s }
+text_sensor:
+  - { platform: template, id: version_now, name: Pool version, icon: mdi:tag-outline, entity_category: diagnostic } # said once, in on_boot
+  - { platform: template, name: Updates are, icon: mdi:shield-key-outline, entity_category: diagnostic, update_interval: 10s, lambda: 'return std::string(tidepool::update_guard());', filters: [{ lambda: 'static std::string was; if (x == was) return {}; was = x; return x;' }] } # signed and with which key, or why the last one was refused
+  - { platform: template, name: Hotspot, icon: mdi:access-point, entity_category: diagnostic, update_interval: 10s, lambda: 'return std::string(id(pool).hotspot_now());', filters: [{ lambda: 'static std::string was; if (x == was) return {}; was = x; return x;' }] } # the panel's own network: open, opens when Wi-Fi is lost, or off by the keys. Never its password
+  - { platform: template, name: Season, icon: mdi:leaf, update_interval: 10s, lambda: 'return std::string(id(pool).season_now());', filters: [{ lambda: 'static std::string was; if (x == was) return {}; was = x; return x;' }] }
+  - { platform: template, name: Rare guest, icon: mdi:star, update_interval: 5s, lambda: 'return std::string(id(pool).guest_now());', filters: [{ lambda: 'static std::string was; if (x == was) return {}; was = x; return x;' }] }
+
+interval:
+  - interval: 6h # while the pool lives: one question to GitHub, or ESPHome's own look at a plain address (newer.cpp)
+    startup_delay: 60s
+    then: [{ lambda: 'id(pool).look_for_newer();' }]
+  - interval: 200ms # the panel's own keys, and what they changed
+    then:
+      - lambda: |-
+          if (const char *kind = id(pool).hatched()) id(hatching).trigger(kind);
+          const int k = id(pool).keys(); if (k & 1) id(panel).toggle().perform();
+          if (k & 6) { auto c = id(panel).turn_on(); c.set_transition_length(0); c.set_brightness(std::min(1.f, std::max(.1f, roundf(id(panel).remote_values.get_brightness() * 10) / 10 + (k & 2 ? .1f : -.1f)))); c.perform(); }
+          static int shown = -1; const int now = id(pool).area_now(); if (now != shown) { if (shown >= 0 && id(area).active_index() != (size_t) now) id(area).publish_state((size_t) now); shown = now; }
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (id(pool).reread()) id(temp).make_call().set_value(id(pool).celsius(id(pool).reading())).perform(); // the unit came after the reading
+          const auto t = id(today).now(); id(pool).clock(t.is_valid() ? t.timestamp : 0); if (id(age).state != id(pool).age()) id(age).publish_state(id(pool).age());
+          id(pool).daylight(id(days).state, api::global_api_server->is_connected() && id(sun_height).has_state() ? id(sun_height).state : NAN); // the sun as Home Assistant says it, or by the panel's own clock
+          const int choice = id(year).active_index().value_or(0); id(pool).season(id(slow).state && t.is_valid() ? t.day_of_year : 0, id(pool).south(), id(slow).state ? choice : 0);
+          static uint32_t since = millis(); const float every = id(tour).state; if (!(every > 0) || !id(panel).remote_values.is_on()) since = millis(); else if (millis() - since > every * 60000) { since = millis(); id(pool).next(); }

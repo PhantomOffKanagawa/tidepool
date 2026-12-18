@@ -1,0 +1,38 @@
+{
+  "id": "lobster",
+  "name": "Lobster",
+  "note": "Plods over the bottom behind two heavy claws, sweeps its feelers about and shoots off backwards when scared.",
+  "body": "crab",
+  "tags": ["crustacean", "medium", "bottom", "scavenger"],
+  "awake": "night",
+  "layer": "floor",
+  "depth": 0.1,
+  "shape": { "len": [50, 64] },
+  "move": { "speed": [15, 20], "burst": 5, "accel": 5, "turnMax": 2.4, "turnGain": 2.2, "nerves": 2.6 },
+  "life": { "span": 800, "drain": 0.0034, "clutch": 2, "cooldown": 110, "cap": 4, "floor": 1, "group": 1 },
+  "diet": { "carrion": 1.6, "pellet": 1.2, "algae": 0.6 },
+  "behaviors": {
+    "wander": { "rate": 0.2 },
+    "banks": { "margin": 40 },
+    "home": { "radius": 150 },
+    "spacing": { "room": 0.7 },
+    "flee": { "radius": 120, "push": 7 },
+    "forage": { "sense": 170, "until": 0.8 },
+    "rest": { "every": 12, "lasts": 8 }
+  },
+  "pattern": { "id": "saddles" },
+  "palettes": {
+    "natural": [
+      { "base": [12, 62, 34], "accent": [8, 60, 20], "fin": [18, 62, 42], "weight": 3 },
+      { "base": [212, 48, 34], "accent": [214, 50, 20], "fin": [20, 60, 46] }
+    ],
+    "neon": [
+      { "base": [5, 100, 58], "accent": [45, 100, 66], "glow": [25, 100, 60] },
+      { "base": [215, 100, 62], "accent": [180, 100, 70], "glow": [285, 100, 66] }
+    ],
+    "reef": [
+      { "base": [6, 84, 44], "accent": [14, 80, 26], "fin": [16, 88, 54], "weight": 3 },
+      { "base": [214, 72, 46], "accent": [205, 70, 72], "fin": [26, 86, 56] }
+    ]
+  }
+}

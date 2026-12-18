@@ -1,0 +1,15 @@
+{
+  "id": "reefshark",
+  "eye": [0.0256, 0.0557, 0.01],
+  "drivers": {},
+  "beat": { "rate": 0.338, "speed": 0.413, "effort": 0.3 },
+  "water": { "along": 0.9, "side": 25, "carry": 0.35 },
+  "vary": { "wide": 0, "long": 0, "limbs": 0 },
+  "parts": [
+    { "kind": "tailfin", "name": "Tail", "role": "limb", "length": 0.19, "spread": 35.523, "notch": 0.42 },
+    { "kind": "blades", "name": "Side fins", "role": "limb", "at": 0.24, "length": 0.25, "width": 0.42, "sweep": 31.513 },
+    { "kind": "blades", "name": "Hip fins", "role": "limb", "detail": true, "at": 0.62, "length": 0.1, "width": 0.6, "sweep": 48.701 },
+    { "kind": "spine", "name": "Body", "role": "body", "main": true, "joints": 15, "points": [[0.16, 0], [0.131, 0.026], [0.064, 0.048], [0, 0.068], [-0.3, 0.1], [-0.545, 0.086], [-0.79, 0.048], [-1, 0.01]], "amp": 2.865, "wave": 20.626, "bend": 5.73, "stiff": 0.24, "yaw": 1.719, "flex": 1, "most": 2 },
+    { "kind": "ridge", "name": "Back fin", "role": "shade", "detail": true, "from": 0.36, "to": 0.54, "width": 0.26 }
+  ]
+}

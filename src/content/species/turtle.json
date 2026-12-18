@@ -1,0 +1,35 @@
+{
+  "id": "turtle",
+  "name": "Sea turtle",
+  "note": "Rows calmly from plant to plant, grazing, and takes a jelly when one drifts by.",
+  "body": "turtle",
+  "tags": ["turtle", "large", "grazer"],
+  "awake": "day",
+  "layer": "surface",
+  "depth": 1,
+  "shape": { "len": [88, 108] },
+  "move": { "speed": [24, 30], "burst": 2.2, "accel": 2.5, "turnMax": 1.2, "turnGain": 1.4, "nerves": 1 },
+  "life": { "span": 1500, "drain": 0.003, "clutch": 1, "cooldown": 240, "cap": 2, "floor": 1, "group": 1 },
+  "diet": { "moonjelly": 0.7, "algae": 1.4, "pellet": 1 },
+  "preySize": 0.65,
+  "behaviors": {
+    "wander": { "rate": 0.08 },
+    "banks": { "margin": 80 },
+    "spacing": { "room": 0.35 },
+    "flee": { "radius": 180 },
+    "graze": { "until": 0.9 },
+    "forage": { "sense": 200 },
+    "hunt": { "sense": 160, "hungry": 0.5, "strike": 0.8 },
+    "rest": { "every": 40, "lasts": 8 }
+  },
+  "pattern": { "id": "rosettes", "amount": [8, 11], "size": 0.08 },
+  "hueDrift": 4,
+  "palettes": {
+    "natural": [{ "base": [78, 30, 34], "accent": [48, 45, 46], "fin": [62, 26, 56] }, { "base": [32, 44, 34], "accent": [38, 58, 50], "fin": [52, 26, 58] }],
+    "neon": [
+      { "base": [140, 100, 54], "accent": [60, 100, 66], "glow": [185, 100, 60] },
+      { "base": [45, 100, 58], "accent": [15, 100, 62], "glow": [150, 100, 56] }
+    ],
+    "reef": [{ "base": [30, 60, 38], "accent": [42, 78, 56], "fin": [56, 34, 62] }]
+  }
+}

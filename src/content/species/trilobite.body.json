@@ -1,0 +1,18 @@
+{
+  "id": "trilobite",
+  "drivers": {},
+  "beat": { "rate": 0.2, "speed": 0.2, "effort": 0 },
+  "water": { "along": 3, "side": 7, "carry": 0 },
+  "walk": { "sideways": 0, "spin": 2.2, "backwards": false },
+  "vary": { "wide": 0.06, "long": 0.06, "limbs": 0.06 },
+  "parts": [
+    { "kind": "legs", "name": "Legs", "role": "limb", "count": 5, "hipFront": 0.2, "hipBack": -0.3, "hipOut": 0.24, "hipTuck": 0.04, "fan": 46, "lean": 7, "length": 0.24, "stride": 0.12, "step": 0.12, "thick": 0.03 },
+    { "kind": "chains", "name": "Feelers", "role": "limb", "count": 2, "joints": 4, "drive": [], "ahead": 0.46, "out": 0, "ringAlong": 0, "ringAcross": 0.08, "rootAt": 0, "rootSpread": 180, "leaveAt": 0, "leaveSpread": 70, "length": 0.42, "thick": 0.014, "tip": 0, "drag": 0.18, "hold": 0.12, "loose": 0.5, "bend": 40, "curl": 9, "sway": 8, "wave": 60, "swayRate": 0.3, "current": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0, "steer": 0, "fan": 0, "open": 0 },
+    { "kind": "shape", "name": "Cheek spines", "role": "body", "pair": true, "drive": [], "points": [[0.34, 0.26], [0.12, 0.37], [-0.24, 0.43], [-0.06, 0.33]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "shape", "name": "Shell", "role": "body", "main": true, "drive": [], "points": [[0.5, 0.1], [0.43, 0.27], [0.28, 0.35], [0.06, 0.32], [-0.16, 0.27], [-0.36, 0.18], [-0.48, 0.08], [-0.5, 0]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "shape", "name": "Head shield", "role": "shade", "detail": true, "drive": [], "points": [[0.2, 0], [0.2, 0.14], [0.13, 0.31], [0.17, 0.3], [0.25, 0.14], [0.25, 0]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "shape", "name": "Middle ridge", "role": "light", "drive": [], "points": [[0.2, 0.085], [0, 0.08], [-0.22, 0.06], [-0.42, 0.025]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "oval", "name": "Forehead", "role": "light", "drive": [], "ahead": 0.35, "out": 0, "along": 0.11, "across": 0.1, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "oval", "name": "Eyes", "role": "accent", "pair": true, "drive": [], "ahead": 0.31, "out": 0.2, "along": 0.055, "across": 0.035, "angle": 18, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 }
+  ]
+}

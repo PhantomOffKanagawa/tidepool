@@ -1,0 +1,7 @@
+{
+  "id": "glowweed",
+  "name": "Mint glow weed",
+  "type": "weed",
+  "tags": ["glow", "shelter"],
+  "params": { "height": [8, 13], "seg": [9, 13], "stem": [3, 4.5], "color": [170, 25, 5], "leaf": [8, 12], "buds": 6, "bud": [130, 100, 58] }
+}

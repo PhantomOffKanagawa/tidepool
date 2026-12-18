@@ -1,0 +1,11 @@
+{
+  "id": "air",
+  "name": "Air quality",
+  "note": "The air of the room: CO2, temperature, humidity and fine dust. The engine eases toward the readings and works out what they do (airStep in native/src/world.cpp); these are the settings it gets from here. The page says what the readings are (src/native/pool.js).",
+  "order": 0,
+  "help": "Stale air turns creatures pale and slow and stops breeding, and clouds the water. Humidity grows the plants and brings up new ones. Fine dust (PM2.5) drifts through the water as silt. Cold slows everything down and turns the water blue, heat speeds it up and turns it green to amber.",
+  "fields": [
+    { "type": "num", "key": "good", "label": "Fresh below (ppm)", "min": 400, "max": 1500, "step": 10, "def": 800 },
+    { "type": "num", "key": "bad", "label": "Stale above (ppm)", "min": 900, "max": 5000, "step": 10, "def": 2000 }
+  ]
+}

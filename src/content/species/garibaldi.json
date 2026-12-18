@@ -1,0 +1,26 @@
+{
+  "id": "garibaldi",
+  "name": "Garibaldi",
+  "note": "The bright orange fish of the kelp: keeps to its own patch of the forest.",
+  "body": "fish",
+  "tags": ["fish", "medium"],
+  "awake": "day",
+  "depth": 0.6,
+  "shape": { "len": [42, 56], "wid": [0.21, 0.24] },
+  "move": { "speed": [32, 40], "burst": 2.5, "accel": 5, "turnMax": 3.2, "turnGain": 3, "nerves": 1.2 },
+  "life": { "span": 620, "drain": 0.005, "clutch": 2, "cooldown": 60, "cap": 9, "floor": 2, "group": 1 },
+  "diet": { "plankton": 0.8, "algae": 0.8, "pellet": 1.4 },
+  "behaviors": {
+    "wander": { "rate": 0.25 },
+    "banks": true,
+    "home": { "radius": 150 },
+    "spacing": { "room": 0.6 },
+    "flee": { "radius": 170 },
+    "forage": { "sense": 220 }
+  },
+  "pattern": { "id": "none" },
+  "palettes": {
+    "natural": [{ "base": [20, 96, 52], "fin": [24, 96, 56], "weight": 3 }, { "base": [14, 92, 46], "fin": [18, 94, 52] }],
+    "neon": [{ "base": [20, 100, 58], "glow": [35, 100, 58] }, { "base": [330, 100, 60], "glow": [20, 100, 60] }]
+  }
+}

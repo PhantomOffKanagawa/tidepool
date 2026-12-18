@@ -1,0 +1,23 @@
+{
+  "id": "pike",
+  "name": "Pike",
+  "body": "fish",
+  "tags": ["fish", "large", "hunter"],
+  "awake": "day",
+  "depth": 1,
+  "shape": { "len": [118, 152], "wid": 0.12 },
+  "move": { "speed": 34, "burst": 5.5, "accel": 5, "turnMax": 2, "turnGain": 2.1, "nerves": 1 },
+  "life": { "span": 900, "drain": 0.004, "clutch": 1, "cooldown": 120, "cap": 3, "floor": 1, "group": 1 },
+  "diet": { "#small": 1, "#medium": 0.6 },
+  "preySize": 0.6,
+  "behaviors": { "wander": { "rate": 0.07 }, "banks": true, "spacing": true, "hunt": { "sense": 320 } },
+  "pattern": { "id": "spots", "amount": 26, "size": 0.13 },
+  "palettes": {
+    "natural": [{ "base": [85, 24, 29], "accent": [65, 35, 72] }],
+    "neon": [
+      { "base": [330, 100, 58], "accent": [45, 100, 68], "glow": [45, 100, 58] },
+      { "base": [265, 100, 62], "accent": [170, 100, 68], "glow": [170, 100, 58] }
+    ],
+    "reef": [{ "base": [205, 14, 74], "accent": [210, 30, 28] }]
+  }
+}

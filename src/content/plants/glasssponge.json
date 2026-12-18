@@ -1,0 +1,9 @@
+{
+  "id": "glasssponge",
+  "name": "Glass sponge",
+  "type": "plate",
+  "tags": ["sponge", "shelter", "glow"],
+  "clump": [1, 3],
+  "spread": 40,
+  "params": { "size": [12, 24], "face": "holes", "color": [205, 30, 46], "rim": [190, 70, 74], "vary": 14, "glow": 0.3 }
+}

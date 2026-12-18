@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pool checks</title>
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<header>
+  <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9.5c3-2 5.4-2 8.4 0s5.4 2 8.4 0M3.6 14.5c3-2 5.4-2 8.4 0s5.4 2 8.4 0"/></svg>
+  <h1>Pool checks</h1><span class="slash">/</span><b id="crumbArea"></b><span class="slash" id="crumbSlash">/</span><b id="crumbAnimal"></b>
+  <p id="progress" role="status"></p>
+  <div class="options">
+    <label>Screen <select id="screen"></select></label>
+    <label>Length <select id="minutes"></select></label>
+    <label title="The same number always gives the same pool">Pool no. <input id="seed" type="number" min="1" max="9999"></label>
+    <button id="bKeys" class="icon" title="Every key (?)" aria-label="Every key"><svg viewBox="0 0 16 16"><rect x="1.5" y="4" width="13" height="8" rx="1.5"/><path d="M4.5 6.7h.01M7 6.7h.01M9.5 6.7h.01M11.7 6.7h.01M5.5 9.5h5"/></svg></button>
+  </div>
+</header>
+
+<nav aria-label="What is checked">
+  <div class="tabs" role="tablist" id="sides"></div>
+  <label class="search" id="searchBox"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input id="search" type="search" placeholder="Find an area or animal" aria-label="Find an area or animal"><kbd>/</kbd></label>
+  <div id="tree"></div>
+  <div id="setup" hidden></div>
+  <div id="variants" class="rows" hidden></div>
+  <div id="clearBox" hidden><button id="clear" title="Screen, light, air and start as on the LED panel again (Z)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg><span></span></button></div>
+</nav>
+
+<main>
+  <div class="strip">
+    <div class="tabs" role="group" aria-label="Drawn as"><button id="leds">LEDs</button><button id="smooth">Smooth</button></div>
+    <div class="tools" role="group" aria-label="Show as well">
+      <button id="compare" title="Keeps this setup on the left as A; what you change from now on is B (C)"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M8 3v10"/></svg>Compare</button>
+      <button id="trails" title="Where every animal came from in the last 20 seconds (T)"><svg viewBox="0 0 16 16"><path d="M2 12c2.5-6 5 2 7-3s3-4 5-5"/></svg>Trails</button>
+      <button id="bones" title="Skeletons, and where each animal wants to go (B)"><svg viewBox="0 0 16 16"><path d="m4.5 11.5 7-7"/><circle cx="3.5" cy="12.5" r="1.5"/><circle cx="12.5" cy="3.5" r="1.5"/></svg>Skeletons</button>
+      <button id="names" title="Names (M)"><svg viewBox="0 0 16 16"><path d="M3 4V3h10v1M8 3v10M6 13h4"/></svg>Names</button>
+    </div>
+  </div>
+  <div id="place"><div class="cell" id="cellA" hidden><div class="head"></div><div class="room"><div class="frame"><canvas></canvas><canvas class="marks"></canvas></div></div></div><div class="cell" id="cellB"><div class="head"></div><div class="room"><div class="frame"><canvas></canvas><canvas class="marks"></canvas></div></div></div><div class="segments" id="zoom" role="group" aria-label="Zoom"><button id="zoomOut" title="Zoom out (wheel)" aria-label="Zoom out">−</button><button id="zoomFit" title="All of it (double-click)"></button><button id="zoomIn" title="Zoom in (wheel)" aria-label="Zoom in">+</button></div></div>
+  <footer>
+    <div id="grip" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Height of the timeline" title="Drag to make the timeline taller, double-click for as low as possible (+ and -)"></div>
+    <div id="lanes"></div>
+    <div id="line" role="slider" tabindex="0" aria-label="Time" aria-valuemin="0"><canvas id="ticks"></canvas><i id="now"></i><span id="hint" hidden></span></div>
+    <div class="transport">
+      <button id="back" class="icon" title="10 seconds back (left arrow)" aria-label="10 seconds back"><svg viewBox="0 0 16 16"><path d="M8 4 4 8l4 4M12.5 4l-4 4 4 4"/></svg></button>
+      <button id="play" class="icon play" title="Play or pause (Space)" aria-label="Play or pause"><svg viewBox="0 0 16 16"><path class="go" d="M5 3v10l8-5z"/><path class="stop" d="M5 3v10M11 3v10"/></svg></button>
+      <button id="on" class="icon" title="10 seconds on (right arrow)" aria-label="10 seconds on"><svg viewBox="0 0 16 16"><path d="m8 4 4 4-4 4M3.5 4l4 4-4 4"/></svg></button>
+      <output id="clock"></output>
+    </div>
+    <div class="segments" id="speeds" role="group" aria-label="Speed"></div>
+  </footer>
+</main>
+
+<aside aria-label="What was found">
+  <section id="one" hidden><div class="head"><h2 id="oneName"></h2><button id="oneAlone">Show alone</button><button id="oneClose" class="icon" aria-label="Stop following" title="Stop following"><svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div><dl id="oneFacts"></dl></section>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="list" role="tabpanel"></div>
+  <form id="note"><textarea id="words" rows="2" maxlength="1000" placeholder="What looks wrong at this moment?" aria-label="Note about this moment"></textarea><div><span id="about"></span><span class="segments" id="verdict" role="group" aria-label="Verdict"></span><button>Add note</button></div></form>
+</aside>
+<dialog id="keys" aria-label="Keys"></dialog>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

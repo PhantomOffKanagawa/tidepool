@@ -1,0 +1,14 @@
+{
+  "id": "carrion",
+  "name": "Carrion",
+  "note": "What is left of a dead body. It sinks and stays put until something cleans it up.",
+  "radius": [2, 3.6],
+  "life": [60, 110],
+  "value": 0.16,
+  "drift": 0.12,
+  "wobble": 1,
+  "color": [12, 32, 58],
+  "alpha": 0.75,
+  "shape": "round",
+  "colors": { "neon": [350, 80, 66] }
+}

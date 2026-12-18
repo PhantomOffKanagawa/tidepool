@@ -1,0 +1,29 @@
+{
+  "id": "minnow",
+  "name": "Minnow",
+  "body": "fish",
+  "tags": ["fish", "small"],
+  "depth": 0.55,
+  "shape": { "len": [17, 25], "wid": [0.14, 0.16] },
+  "move": { "speed": [60, 74], "burst": 2.6, "accel": 7, "turnMax": 5.5, "turnGain": 5, "nerves": 1.8 },
+  "life": { "span": 360, "drain": 0.0065, "clutch": 3, "cooldown": 30, "cap": 70, "floor": 12, "group": [5, 12] },
+  "diet": { "plankton": 1, "pellet": 1.6 },
+  "behaviors": {
+    "wander": { "rate": 0.4 },
+    "banks": true,
+    "spacing": true,
+    "school": { "view": 75, "align": 1.6, "cohere": 1.5 },
+    "flee": { "radius": 160 },
+    "forage": { "sense": 190 }
+  },
+  "palettes": {
+    "natural": [{ "base": [197, 19, 72], "accent": [205, 30, 24], "weight": 0.85 }, { "base": [43, 55, 66], "accent": [205, 30, 24], "weight": 0.15 }],
+    "neon": [
+      { "base": [185, 100, 58], "glow": [300, 100, 58] },
+      { "base": [150, 100, 58], "glow": [200, 100, 58] },
+      { "base": [320, 100, 58], "glow": [60, 100, 58] },
+      { "base": [190, 100, 58], "glow": [60, 100, 58] }
+    ],
+    "reef": [{ "base": [190, 70, 64], "accent": [215, 60, 30] }, { "base": [48, 90, 62], "accent": [215, 60, 30] }]
+  }
+}

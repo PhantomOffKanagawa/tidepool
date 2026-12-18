@@ -1,0 +1,31 @@
+{
+  "id": "hammerhead",
+  "name": "Hammerhead",
+  "note": "Sweeps its wide head over the bottom, looking for rays.",
+  "body": "shark",
+  "tags": ["shark", "large", "hunter"],
+  "awake": "night",
+  "depth": 1,
+  "shape": { "len": [215, 250], "wid": 0.165 },
+  "move": { "speed": [38, 44], "burst": 3, "accel": 2.8, "turnMax": 1.6, "turnGain": 1.6, "nerves": 0.5 },
+  "life": { "span": 1300, "drain": 0.0025, "clutch": 1, "cooldown": 260, "cap": 2, "floor": 1, "group": 1 },
+  "diet": { "body:ray": 1, "#medium": 0.6, "#crustacean": 0.3, "carrion": 1.5 },
+  "preySize": 0.42,
+  "behaviors": {
+    "wander": { "rate": 0.07 },
+    "banks": { "margin": 90 },
+    "spacing": { "room": 0.3 },
+    "forage": { "sense": 240, "until": 0.7 },
+    "hunt": { "sense": 280, "hungry": 0.42, "strike": 1 }
+  },
+  "pattern": { "id": "countershade", "size": 0.12 },
+  "hueDrift": 3,
+  "palettes": {
+    "natural": [{ "base": [48, 12, 42], "accent": [48, 20, 66], "fin": [46, 12, 37] }, { "base": [200, 10, 42], "accent": [195, 14, 66], "fin": [200, 12, 37] }],
+    "neon": [
+      { "base": [165, 100, 52], "accent": [60, 100, 70], "glow": [275, 100, 66] },
+      { "base": [20, 100, 60], "accent": [50, 100, 68], "glow": [330, 100, 60] }
+    ],
+    "reef": [{ "base": [200, 14, 50], "accent": [195, 22, 78], "fin": [202, 16, 44] }]
+  }
+}

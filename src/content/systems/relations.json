@@ -1,0 +1,7 @@
+{
+  "id": "relations",
+  "name": "Relations",
+  "note": "Runs every relation in src/content/relations: special effects between neighbors, such as cleaning or sheltering.",
+  "order": 45,
+  "help": "Special effects between neighbors, such as cleaning, sheltering or stinging."
+}

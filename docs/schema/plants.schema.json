@@ -1,0 +1,595 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A plant",
+  "description": "A plant",
+  "type": "object",
+  "properties": {
+    "params": true,
+    "parts": true,
+    "id": { "description": "Id: The name everything else uses for it. The same as the name of the file.", "type": "string", "maxLength": 40, "pattern": "^[a-z][a-zA-Z0-9_-]*$" },
+    "name": { "description": "Name: What it is called in menus and on the panel.", "type": "string", "maxLength": 60 },
+    "note": { "description": "Note: For people: what this is and why it is the way it is. Nothing reads it.", "type": "string", "maxLength": 600 },
+    "type": { "description": "Kind of plant: Which settings \"params\" has: src/content/plantTypes.", "enum": ["afloat", "anemone", "coral", "floe", "grass", "kelp", "made", "meadow", "pad", "plate", "raft", "weed"] },
+    "tags": { "description": "Tags: Words that others use to mean a group, as \"#small\" in a diet or \"#shelter\" for a home.", "type": "array", "items": { "description": "Tag", "type": "string", "maxLength": 24, "pattern": "^[a-z][a-z0-9]*$" }, "maxItems": 12 },
+    "clump": { "description": "How many stand together: [least, most] in one clump.", "type": "array", "items": { "description": "Plants", "type": "integer", "minimum": 1, "maximum": 60 }, "minItems": 2, "maxItems": 2 },
+    "spread": { "description": "How far apart: Size of a clump, in pool units.", "type": "number", "minimum": 0, "maximum": 500 }
+  },
+  "required": ["id", "name", "type"],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "afloat" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "params": {
+            "description": "Settings",
+            "type": "object",
+            "properties": {
+              "vary": { "description": "Color variety: How much the colors differ from one to the next. 0: all alike.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] },
+              "air": { "description": "What air does to it: Some dry out in dry air, some bleach in warm air, ice melts.", "enum": ["none", "dries", "bleaches", "melts"] }
+            },
+            "additionalProperties": false
+          },
+          "parts": {
+            "description": "Parts: Drawn in this order. Leaves and buds need a stem before them.",
+            "type": "array",
+            "items": {
+              "description": "Part",
+              "type": "object",
+              "properties": {
+                "joints": true,
+                "seg": true,
+                "width": true,
+                "curl": true,
+                "color": true,
+                "long": true,
+                "turn": true,
+                "pairs": true,
+                "count": true,
+                "size": true,
+                "wave": true,
+                "tip": true,
+                "glow": true,
+                "middle": true,
+                "spread": true,
+                "forks": true,
+                "sway": true,
+                "corners": true,
+                "rough": true,
+                "notch": true,
+                "rings": true,
+                "rim": true,
+                "chance": true,
+                "petals": true,
+                "together": true,
+                "kind": { "description": "Kind", "enum": ["stem", "leaves", "buds", "blades", "arms", "branches", "disc", "flower", "scatter"] }
+              },
+              "required": ["kind"],
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": { "properties": { "kind": { "const": "stem" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "joints": { "description": "Joints: More make it longer; each bends by itself.", "anyOf": [{ "type": "number", "minimum": 3, "maximum": 28 }, { "type": "array", "items": { "type": "number", "minimum": 3, "maximum": 28 }, "minItems": 2, "maxItems": 2 }] },
+                      "seg": { "description": "Joint length: In pool units. Times the joints, it is the whole length.", "anyOf": [{ "type": "number", "minimum": 2, "maximum": 40 }, { "type": "array", "items": { "type": "number", "minimum": 2, "maximum": 40 }, "minItems": 2, "maxItems": 2 }] },
+                      "width": { "description": "Width: In pool units. Very thin things vanish between the LEDs of a small panel.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 16 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 16 }, "minItems": 2, "maxItems": 2 }] },
+                      "curl": { "description": "Curl: 0: straight. High: it winds into a spiral.", "anyOf": [{ "type": "number", "minimum": -0.3, "maximum": 0.3 }, { "type": "array", "items": { "type": "number", "minimum": -0.3, "maximum": 0.3 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 }
+                    }
+                  }
+                },
+                {
+                  "if": { "properties": { "kind": { "const": "leaves" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "long": { "description": "Length", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] },
+                      "width": { "description": "Width: In pool units. Very thin things vanish between the LEDs of a small panel.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 20 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 20 }, "minItems": 2, "maxItems": 2 }] },
+                      "turn": { "description": "Angle from the stem: 0: along the stem. Larger: they stand off.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1.6 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1.6 }, "minItems": 2, "maxItems": 2 }] },
+                      "pairs": { "description": "In pairs: A leaf on both sides at each joint, or in turns.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 }
+                    }
+                  }
+                },
+                {
+                  "if": { "properties": { "kind": { "const": "buds" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "count": { "description": "How many", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 16 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 16 }, "minItems": 2, "maxItems": 2 }] },
+                      "size": { "description": "Size: In pool units. A koi is about 60 long.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 12 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 12 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 }
+                    }
+                  }
+                },
+                {
+                  "if": { "properties": { "kind": { "const": "blades" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "size": { "description": "Patch size: How wide the whole tuft is, in pool units.", "anyOf": [{ "type": "number", "minimum": 5, "maximum": 160 }, { "type": "array", "items": { "type": "number", "minimum": 5, "maximum": 160 }, "minItems": 2, "maxItems": 2 }] },
+                      "count": { "description": "Blades: More look denser, and take longer to draw.", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 160 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 160 }, "minItems": 2, "maxItems": 2 }] },
+                      "long": { "description": "Length", "anyOf": [{ "type": "number", "minimum": 2, "maximum": 80 }, { "type": "array", "items": { "type": "number", "minimum": 2, "maximum": 80 }, "minItems": 2, "maxItems": 2 }] },
+                      "width": { "description": "Width: In pool units. Very thin things vanish between the LEDs of a small panel.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 12 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 12 }, "minItems": 2, "maxItems": 2 }] },
+                      "wave": { "description": "Waving: How far it moves in the water. Keep it low: plants should look calm.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 2 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 2 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "tip": { "description": "Tips", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "glow": { "description": "Glow: A soft shine around it, best in dark areas. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] }
+                    }
+                  }
+                },
+                {
+                  "if": { "properties": { "kind": { "const": "arms" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "size": { "description": "Length", "anyOf": [{ "type": "number", "minimum": 3, "maximum": 100 }, { "type": "array", "items": { "type": "number", "minimum": 3, "maximum": 100 }, "minItems": 2, "maxItems": 2 }] },
+                      "count": { "description": "How many", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 48 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 48 }, "minItems": 2, "maxItems": 2 }] },
+                      "width": { "description": "Width: In pool units. Very thin things vanish between the LEDs of a small panel.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 14 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 14 }, "minItems": 2, "maxItems": 2 }] },
+                      "wave": { "description": "Waving: How far it moves in the water. Keep it low: plants should look calm.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 2 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 2 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Arms", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "tip": { "description": "Tips", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "middle": { "description": "Middle", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "glow": { "description": "Glow: A soft shine around it, best in dark areas. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] }
+                    }
+                  }
+                },
+                {
+                  "if": { "properties": { "kind": { "const": "branches" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "size": { "description": "Size: In pool units. A koi is about 60 long.", "anyOf": [{ "type": "number", "minimum": 5, "maximum": 160 }, { "type": "array", "items": { "type": "number", "minimum": 5, "maximum": 160 }, "minItems": 2, "maxItems": 2 }] },
+                      "spread": { "description": "Spread (6.3 = all round): Small: a fan to one side. 6.3: a full circle.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 6.3 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 6.3 }, "minItems": 2, "maxItems": 2 }] },
+                      "count": { "description": "Main branches", "anyOf": [{ "type": "number", "minimum": 2, "maximum": 14 }, { "type": "array", "items": { "type": "number", "minimum": 2, "maximum": 14 }, "minItems": 2, "maxItems": 2 }] },
+                      "forks": { "description": "Times they fork: Each time the branches double: 4 is a fine net.", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 4 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 4 }, "minItems": 2, "maxItems": 2 }] },
+                      "width": { "description": "Width: In pool units. Very thin things vanish between the LEDs of a small panel.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 20 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 20 }, "minItems": 2, "maxItems": 2 }] },
+                      "sway": { "description": "Sway: How far it moves in the water. Keep it low: plants should look calm.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 0.3 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 0.3 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "tip": { "description": "Tips", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "glow": { "description": "Glow: A soft shine around it, best in dark areas. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] }
+                    }
+                  }
+                },
+                {
+                  "if": { "properties": { "kind": { "const": "disc" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "size": { "description": "Size: In pool units. A koi is about 60 long.", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 180 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 180 }, "minItems": 2, "maxItems": 2 }] },
+                      "corners": { "description": "Corners (0 = round): Few look broken. 0: a smooth circle.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 14 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 14 }, "minItems": 2, "maxItems": 2 }] },
+                      "rough": { "description": "Roughness: How uneven the edge is.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 0.5 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 0.5 }, "minItems": 2, "maxItems": 2 }] },
+                      "notch": { "description": "Notch: The cut that a lily pad has. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] },
+                      "rings": { "description": "Rings: Lines like those in wood. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 3 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 3 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "rim": { "description": "Rim", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "glow": { "description": "Glow: A soft shine around it, best in dark areas. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] }
+                    }
+                  }
+                },
+                {
+                  "if": { "properties": { "kind": { "const": "flower" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "chance": { "description": "Chance: 0: never. 1: every one has a flower.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] },
+                      "size": { "description": "Size: In pool units. A koi is about 60 long.", "anyOf": [{ "type": "number", "minimum": 2, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 2, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] },
+                      "petals": { "description": "Petals", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 20 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 20 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 }
+                    }
+                  }
+                },
+                {
+                  "if": { "properties": { "kind": { "const": "scatter" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "size": { "description": "Raft size: How wide the whole raft is, in pool units.", "anyOf": [{ "type": "number", "minimum": 5, "maximum": 160 }, { "type": "array", "items": { "type": "number", "minimum": 5, "maximum": 160 }, "minItems": 2, "maxItems": 2 }] },
+                      "count": { "description": "Leaves: What floats together here: how many, or which kind.", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 120 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 120 }, "minItems": 2, "maxItems": 2 }] },
+                      "long": { "description": "Leaf length", "anyOf": [{ "type": "number", "minimum": 2, "maximum": 120 }, { "type": "array", "items": { "type": "number", "minimum": 2, "maximum": 120 }, "minItems": 2, "maxItems": 2 }] },
+                      "width": { "description": "Leaf width", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 40 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 40 }, "minItems": 2, "maxItems": 2 }] },
+                      "together": { "description": "All one way: Leaves lie side by side instead of at random.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 }
+                    }
+                  }
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "anemone" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "params": {
+            "description": "Settings",
+            "type": "object",
+            "properties": {
+              "size": { "description": "Length", "anyOf": [{ "type": "number", "minimum": 6, "maximum": 80 }, { "type": "array", "items": { "type": "number", "minimum": 6, "maximum": 80 }, "minItems": 2, "maxItems": 2 }] },
+              "arms": { "description": "How many", "anyOf": [{ "type": "number", "minimum": 6, "maximum": 48 }, { "type": "array", "items": { "type": "number", "minimum": 6, "maximum": 48 }, "minItems": 2, "maxItems": 2 }] },
+              "thick": { "description": "Thickness: In pool units. Very thin things vanish between the LEDs of a small panel.", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 12 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 12 }, "minItems": 2, "maxItems": 2 }] },
+              "wave": { "description": "Waving: How far it moves in the water. Keep it low: plants should look calm.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 2 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 2 }, "minItems": 2, "maxItems": 2 }] },
+              "color": { "description": "Tentacles", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "tip": { "description": "Tips", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "disc": { "description": "Middle", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "vary": { "description": "Color variety: How much the colors differ from one to the next. 0: all alike.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] },
+              "glow": { "description": "Glow: A soft shine around it, best in dark areas. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "coral" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "params": {
+            "description": "Settings",
+            "type": "object",
+            "properties": {
+              "size": { "description": "Size: In pool units. A koi is about 60 long.", "anyOf": [{ "type": "number", "minimum": 8, "maximum": 140 }, { "type": "array", "items": { "type": "number", "minimum": 8, "maximum": 140 }, "minItems": 2, "maxItems": 2 }] },
+              "spread": { "description": "Spread (6.3 = all round): Small: a fan to one side. 6.3: a full circle.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 6.3 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 6.3 }, "minItems": 2, "maxItems": 2 }] },
+              "arms": { "description": "Main branches", "anyOf": [{ "type": "number", "minimum": 2, "maximum": 14 }, { "type": "array", "items": { "type": "number", "minimum": 2, "maximum": 14 }, "minItems": 2, "maxItems": 2 }] },
+              "forks": { "description": "Times it forks: Each time the branches double: 4 is a fine net.", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 4 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 4 }, "minItems": 2, "maxItems": 2 }] },
+              "thick": { "description": "Thickness: In pool units. Very thin things vanish between the LEDs of a small panel.", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 16 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 16 }, "minItems": 2, "maxItems": 2 }] },
+              "sway": { "description": "Sway: How far it moves in the water. Keep it low: plants should look calm.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 0.3 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 0.3 }, "minItems": 2, "maxItems": 2 }] },
+              "color": { "description": "Branches", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "tip": { "description": "Tips", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "vary": { "description": "Color variety: How much the colors differ from one to the next. 0: all alike.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] },
+              "glow": { "description": "Glow: A soft shine around it, best in dark areas. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "floe" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "params": {
+            "description": "Settings",
+            "type": "object",
+            "properties": {
+              "size": { "description": "Size: In pool units. A koi is about 60 long.", "anyOf": [{ "type": "number", "minimum": 10, "maximum": 180 }, { "type": "array", "items": { "type": "number", "minimum": 10, "maximum": 180 }, "minItems": 2, "maxItems": 2 }] },
+              "corners": { "description": "Corners: Few look broken, many look round.", "anyOf": [{ "type": "number", "minimum": 5, "maximum": 14 }, { "type": "array", "items": { "type": "number", "minimum": 5, "maximum": 14 }, "minItems": 2, "maxItems": 2 }] },
+              "cracks": { "description": "Cracks", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 6 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 6 }, "minItems": 2, "maxItems": 2 }] },
+              "color": { "description": "Ice", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "rim": { "description": "Under water", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "snow": { "description": "Snow", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "grass" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "params": {
+            "description": "Settings",
+            "type": "object",
+            "properties": {
+              "height": { "description": "Height (joints): More joints make it longer; each bends by itself.", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 28 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 28 }, "minItems": 2, "maxItems": 2 }] },
+              "seg": { "description": "Joint length: In pool units. Times the joints, it is the whole length.", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 34 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 34 }, "minItems": 2, "maxItems": 2 }] },
+              "stem": { "description": "Stem width", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 12 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 12 }, "minItems": 2, "maxItems": 2 }] },
+              "curl": { "description": "Curl: 0: straight. High: it winds into a spiral.", "anyOf": [{ "type": "number", "minimum": -0.25, "maximum": 0.25 }, { "type": "array", "items": { "type": "number", "minimum": -0.25, "maximum": 0.25 }, "minItems": 2, "maxItems": 2 }] },
+              "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "vary": { "description": "Color variety: How much the colors differ from one to the next. 0: all alike.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] },
+              "buds": { "description": "Buds: Small round ones along the stem. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 16 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 16 }, "minItems": 2, "maxItems": 2 }] },
+              "bud": { "description": "Bud color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "kelp" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "params": {
+            "description": "Settings",
+            "type": "object",
+            "properties": {
+              "height": { "description": "Height (joints): More joints make it longer; each bends by itself.", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 28 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 28 }, "minItems": 2, "maxItems": 2 }] },
+              "seg": { "description": "Joint length: In pool units. Times the joints, it is the whole length.", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 34 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 34 }, "minItems": 2, "maxItems": 2 }] },
+              "stem": { "description": "Stem width", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 12 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 12 }, "minItems": 2, "maxItems": 2 }] },
+              "curl": { "description": "Curl: 0: straight. High: it winds into a spiral.", "anyOf": [{ "type": "number", "minimum": -0.25, "maximum": 0.25 }, { "type": "array", "items": { "type": "number", "minimum": -0.25, "maximum": 0.25 }, "minItems": 2, "maxItems": 2 }] },
+              "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "vary": { "description": "Color variety: How much the colors differ from one to the next. 0: all alike.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] },
+              "leaf": { "description": "Leaf length", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 40 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 40 }, "minItems": 2, "maxItems": 2 }] },
+              "buds": { "description": "Buds: Small round ones along the stem. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 16 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 16 }, "minItems": 2, "maxItems": 2 }] },
+              "bud": { "description": "Bud color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "made" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "params": {
+            "description": "Settings",
+            "type": "object",
+            "properties": {
+              "vary": { "description": "Color variety: How much the colors differ from one to the next. 0: all alike.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] },
+              "air": { "description": "What air does to it: Some dry out in dry air, some bleach in warm air, ice melts.", "enum": ["none", "dries", "bleaches", "melts"] }
+            },
+            "additionalProperties": false
+          },
+          "parts": {
+            "description": "Parts: Drawn in this order. Leaves and buds need a stem before them.",
+            "type": "array",
+            "items": {
+              "description": "Part",
+              "type": "object",
+              "properties": {
+                "joints": true,
+                "seg": true,
+                "width": true,
+                "curl": true,
+                "color": true,
+                "long": true,
+                "turn": true,
+                "pairs": true,
+                "count": true,
+                "size": true,
+                "wave": true,
+                "tip": true,
+                "glow": true,
+                "middle": true,
+                "spread": true,
+                "forks": true,
+                "sway": true,
+                "corners": true,
+                "rough": true,
+                "notch": true,
+                "rings": true,
+                "rim": true,
+                "chance": true,
+                "petals": true,
+                "together": true,
+                "kind": { "description": "Kind", "enum": ["stem", "leaves", "buds", "blades", "arms", "branches", "disc", "flower", "scatter"] }
+              },
+              "required": ["kind"],
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": { "properties": { "kind": { "const": "stem" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "joints": { "description": "Joints: More make it longer; each bends by itself.", "anyOf": [{ "type": "number", "minimum": 3, "maximum": 28 }, { "type": "array", "items": { "type": "number", "minimum": 3, "maximum": 28 }, "minItems": 2, "maxItems": 2 }] },
+                      "seg": { "description": "Joint length: In pool units. Times the joints, it is the whole length.", "anyOf": [{ "type": "number", "minimum": 2, "maximum": 40 }, { "type": "array", "items": { "type": "number", "minimum": 2, "maximum": 40 }, "minItems": 2, "maxItems": 2 }] },
+                      "width": { "description": "Width: In pool units. Very thin things vanish between the LEDs of a small panel.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 16 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 16 }, "minItems": 2, "maxItems": 2 }] },
+                      "curl": { "description": "Curl: 0: straight. High: it winds into a spiral.", "anyOf": [{ "type": "number", "minimum": -0.3, "maximum": 0.3 }, { "type": "array", "items": { "type": "number", "minimum": -0.3, "maximum": 0.3 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 }
+                    }
+                  }
+                },
+                {
+                  "if": { "properties": { "kind": { "const": "leaves" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "long": { "description": "Length", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] },
+                      "width": { "description": "Width: In pool units. Very thin things vanish between the LEDs of a small panel.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 20 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 20 }, "minItems": 2, "maxItems": 2 }] },
+                      "turn": { "description": "Angle from the stem: 0: along the stem. Larger: they stand off.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1.6 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1.6 }, "minItems": 2, "maxItems": 2 }] },
+                      "pairs": { "description": "In pairs: A leaf on both sides at each joint, or in turns.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 }
+                    }
+                  }
+                },
+                {
+                  "if": { "properties": { "kind": { "const": "buds" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "count": { "description": "How many", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 16 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 16 }, "minItems": 2, "maxItems": 2 }] },
+                      "size": { "description": "Size: In pool units. A koi is about 60 long.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 12 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 12 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 }
+                    }
+                  }
+                },
+                {
+                  "if": { "properties": { "kind": { "const": "blades" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "size": { "description": "Patch size: How wide the whole tuft is, in pool units.", "anyOf": [{ "type": "number", "minimum": 5, "maximum": 160 }, { "type": "array", "items": { "type": "number", "minimum": 5, "maximum": 160 }, "minItems": 2, "maxItems": 2 }] },
+                      "count": { "description": "Blades: More look denser, and take longer to draw.", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 160 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 160 }, "minItems": 2, "maxItems": 2 }] },
+                      "long": { "description": "Length", "anyOf": [{ "type": "number", "minimum": 2, "maximum": 80 }, { "type": "array", "items": { "type": "number", "minimum": 2, "maximum": 80 }, "minItems": 2, "maxItems": 2 }] },
+                      "width": { "description": "Width: In pool units. Very thin things vanish between the LEDs of a small panel.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 12 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 12 }, "minItems": 2, "maxItems": 2 }] },
+                      "wave": { "description": "Waving: How far it moves in the water. Keep it low: plants should look calm.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 2 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 2 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "tip": { "description": "Tips", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "glow": { "description": "Glow: A soft shine around it, best in dark areas. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] }
+                    }
+                  }
+                },
+                {
+                  "if": { "properties": { "kind": { "const": "arms" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "size": { "description": "Length", "anyOf": [{ "type": "number", "minimum": 3, "maximum": 100 }, { "type": "array", "items": { "type": "number", "minimum": 3, "maximum": 100 }, "minItems": 2, "maxItems": 2 }] },
+                      "count": { "description": "How many", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 48 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 48 }, "minItems": 2, "maxItems": 2 }] },
+                      "width": { "description": "Width: In pool units. Very thin things vanish between the LEDs of a small panel.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 14 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 14 }, "minItems": 2, "maxItems": 2 }] },
+                      "wave": { "description": "Waving: How far it moves in the water. Keep it low: plants should look calm.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 2 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 2 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Arms", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "tip": { "description": "Tips", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "middle": { "description": "Middle", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "glow": { "description": "Glow: A soft shine around it, best in dark areas. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] }
+                    }
+                  }
+                },
+                {
+                  "if": { "properties": { "kind": { "const": "branches" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "size": { "description": "Size: In pool units. A koi is about 60 long.", "anyOf": [{ "type": "number", "minimum": 5, "maximum": 160 }, { "type": "array", "items": { "type": "number", "minimum": 5, "maximum": 160 }, "minItems": 2, "maxItems": 2 }] },
+                      "spread": { "description": "Spread (6.3 = all round): Small: a fan to one side. 6.3: a full circle.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 6.3 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 6.3 }, "minItems": 2, "maxItems": 2 }] },
+                      "count": { "description": "Main branches", "anyOf": [{ "type": "number", "minimum": 2, "maximum": 14 }, { "type": "array", "items": { "type": "number", "minimum": 2, "maximum": 14 }, "minItems": 2, "maxItems": 2 }] },
+                      "forks": { "description": "Times they fork: Each time the branches double: 4 is a fine net.", "anyOf": [{ "type": "number", "minimum": 1, "maximum": 4 }, { "type": "array", "items": { "type": "number", "minimum": 1, "maximum": 4 }, "minItems": 2, "maxItems": 2 }] },
+                      "width": { "description": "Width: In pool units. Very thin things vanish between the LEDs of a small panel.", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 20 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 20 }, "minItems": 2, "maxItems": 2 }] },
+                      "sway": { "description": "Sway: How far it moves in the water. Keep it low: plants should look calm.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 0.3 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 0.3 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "tip": { "description": "Tips", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "glow": { "description": "Glow: A soft shine around it, best in dark areas. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] }
+                    }
+                  }
+                },
+                {
+                  "if": { "properties": { "kind": { "const": "disc" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "size": { "description": "Size: In pool units. A koi is about 60 long.", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 180 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 180 }, "minItems": 2, "maxItems": 2 }] },
+                      "corners": { "description": "Corners (0 = round): Few look broken. 0: a smooth circle.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 14 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 14 }, "minItems": 2, "maxItems": 2 }] },
+                      "rough": { "description": "Roughness: How uneven the edge is.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 0.5 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 0.5 }, "minItems": 2, "maxItems": 2 }] },
+                      "notch": { "description": "Notch: The cut that a lily pad has. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] },
+                      "rings": { "description": "Rings: Lines like those in wood. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 3 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 3 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "rim": { "description": "Rim", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+                      "glow": { "description": "Glow: A soft shine around it, best in dark areas. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] }
+                    }
+                  }
+                },
+                {
+                  "if": { "properties": { "kind": { "const": "flower" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "chance": { "description": "Chance: 0: never. 1: every one has a flower.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] },
+                      "size": { "description": "Size: In pool units. A koi is about 60 long.", "anyOf": [{ "type": "number", "minimum": 2, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 2, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] },
+                      "petals": { "description": "Petals", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 20 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 20 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 }
+                    }
+                  }
+                },
+                {
+                  "if": { "properties": { "kind": { "const": "scatter" } }, "required": ["kind"] },
+                  "then": {
+                    "properties": {
+                      "size": { "description": "Raft size: How wide the whole raft is, in pool units.", "anyOf": [{ "type": "number", "minimum": 5, "maximum": 160 }, { "type": "array", "items": { "type": "number", "minimum": 5, "maximum": 160 }, "minItems": 2, "maxItems": 2 }] },
+                      "count": { "description": "Leaves: What floats together here: how many, or which kind.", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 120 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 120 }, "minItems": 2, "maxItems": 2 }] },
+                      "long": { "description": "Leaf length", "anyOf": [{ "type": "number", "minimum": 2, "maximum": 120 }, { "type": "array", "items": { "type": "number", "minimum": 2, "maximum": 120 }, "minItems": 2, "maxItems": 2 }] },
+                      "width": { "description": "Leaf width", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 40 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 40 }, "minItems": 2, "maxItems": 2 }] },
+                      "together": { "description": "All one way: Leaves lie side by side instead of at random.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] },
+                      "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 }
+                    }
+                  }
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "meadow" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "params": {
+            "description": "Settings",
+            "type": "object",
+            "properties": {
+              "size": { "description": "Patch size: How wide the whole tuft is, in pool units.", "anyOf": [{ "type": "number", "minimum": 15, "maximum": 160 }, { "type": "array", "items": { "type": "number", "minimum": 15, "maximum": 160 }, "minItems": 2, "maxItems": 2 }] },
+              "blades": { "description": "Blades: More look denser, and take longer to draw.", "anyOf": [{ "type": "number", "minimum": 10, "maximum": 160 }, { "type": "array", "items": { "type": "number", "minimum": 10, "maximum": 160 }, "minItems": 2, "maxItems": 2 }] },
+              "long": { "description": "Length", "anyOf": [{ "type": "number", "minimum": 6, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 6, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] },
+              "thick": { "description": "Width: In pool units. Very thin things vanish between the LEDs of a small panel.", "anyOf": [{ "type": "number", "minimum": 0.8, "maximum": 8 }, { "type": "array", "items": { "type": "number", "minimum": 0.8, "maximum": 8 }, "minItems": 2, "maxItems": 2 }] },
+              "wave": { "description": "Waving: How far it moves in the water. Keep it low: plants should look calm.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 2 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 2 }, "minItems": 2, "maxItems": 2 }] },
+              "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "vary": { "description": "Color variety: How much the colors differ from one to the next. 0: all alike.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] },
+              "tip": { "description": "Tip color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "glow": { "description": "Glowing tips: Light at the ends, best in dark areas. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "pad" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "params": {
+            "description": "Settings",
+            "type": "object",
+            "properties": {
+              "size": { "description": "Size: In pool units. A koi is about 60 long.", "anyOf": [{ "type": "number", "minimum": 8, "maximum": 100 }, { "type": "array", "items": { "type": "number", "minimum": 8, "maximum": 100 }, "minItems": 2, "maxItems": 2 }] },
+              "notch": { "description": "Notch: The cut that a lily pad has. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] },
+              "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "vary": { "description": "Color variety: How much the colors differ from one to the next. 0: all alike.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] },
+              "flower": { "description": "Chance of a flower: 0: never. 1: every one has a flower.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] },
+              "bloom": { "description": "Flower color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "petals": { "description": "Petals", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 20 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 20 }, "minItems": 2, "maxItems": 2 }] }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "plate" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "params": {
+            "description": "Settings",
+            "type": "object",
+            "properties": {
+              "size": { "description": "Size: In pool units. A koi is about 60 long.", "anyOf": [{ "type": "number", "minimum": 6, "maximum": 120 }, { "type": "array", "items": { "type": "number", "minimum": 6, "maximum": 120 }, "minItems": 2, "maxItems": 2 }] },
+              "face": { "description": "Surface", "enum": ["rings", "maze", "holes"] },
+              "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "rim": { "description": "Rim", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "vary": { "description": "Color variety: How much the colors differ from one to the next. 0: all alike.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] },
+              "glow": { "description": "Glow: A soft shine around it, best in dark areas. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 }] }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "raft" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "params": {
+            "description": "Settings",
+            "type": "object",
+            "properties": {
+              "size": { "description": "Size: In pool units. A koi is about 60 long.", "anyOf": [{ "type": "number", "minimum": 8, "maximum": 140 }, { "type": "array", "items": { "type": "number", "minimum": 8, "maximum": 140 }, "minItems": 2, "maxItems": 2 }] },
+              "bits": { "description": "Leaves: What floats together here: how many, or which kind.", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 120 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 120 }, "minItems": 2, "maxItems": 2 }] },
+              "leaf": { "description": "Leaf size", "anyOf": [{ "type": "number", "minimum": 2, "maximum": 50 }, { "type": "array", "items": { "type": "number", "minimum": 2, "maximum": 50 }, "minItems": 2, "maxItems": 2 }] },
+              "kind": { "description": "Leaves: What floats together here: how many, or which kind.", "enum": ["leaves", "dots", "fronds"] },
+              "color": { "description": "Leaves: What floats together here: how many, or which kind.", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "top": { "description": "Bubbles", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "vary": { "description": "Color variety: How much the colors differ from one to the next. 0: all alike.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "weed" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "params": {
+            "description": "Settings",
+            "type": "object",
+            "properties": {
+              "height": { "description": "Height (joints): More joints make it longer; each bends by itself.", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 28 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 28 }, "minItems": 2, "maxItems": 2 }] },
+              "seg": { "description": "Joint length: In pool units. Times the joints, it is the whole length.", "anyOf": [{ "type": "number", "minimum": 4, "maximum": 34 }, { "type": "array", "items": { "type": "number", "minimum": 4, "maximum": 34 }, "minItems": 2, "maxItems": 2 }] },
+              "stem": { "description": "Stem width", "anyOf": [{ "type": "number", "minimum": 0.5, "maximum": 12 }, { "type": "array", "items": { "type": "number", "minimum": 0.5, "maximum": 12 }, "minItems": 2, "maxItems": 2 }] },
+              "curl": { "description": "Curl: 0: straight. High: it winds into a spiral.", "anyOf": [{ "type": "number", "minimum": -0.25, "maximum": 0.25 }, { "type": "array", "items": { "type": "number", "minimum": -0.25, "maximum": 0.25 }, "minItems": 2, "maxItems": 2 }] },
+              "color": { "description": "Color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 },
+              "vary": { "description": "Color variety: How much the colors differ from one to the next. 0: all alike.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 60 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 60 }, "minItems": 2, "maxItems": 2 }] },
+              "leaf": { "description": "Leaf length", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 40 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 40 }, "minItems": 2, "maxItems": 2 }] },
+              "buds": { "description": "Buds: Small round ones along the stem. 0: none.", "anyOf": [{ "type": "number", "minimum": 0, "maximum": 16 }, { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 16 }, "minItems": 2, "maxItems": 2 }] },
+              "bud": { "description": "Bud color", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 }, { "type": "number", "minimum": 0, "maximum": 100 }], "minItems": 3, "maxItems": 3 }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  ]
+}

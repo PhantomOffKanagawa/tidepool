@@ -1,0 +1,11 @@
+{
+  "id": "banks",
+  "name": "Stay in the water",
+  "help": "Turns back near the edges. Without it the animal swims away for good. Where there is room past the edge of the view it also comes and goes, small ones together with others of their kind.",
+  "order": 20,
+  "fields": [
+    { "type": "num", "key": "margin", "label": "Keeps this far from the edge", "min": 10, "max": 200, "step": 5, "def": 70, "help": "Where it starts turning back, in pool units." },
+    { "type": "num", "key": "stays", "label": "Moves on after about (seconds, 0: never)", "min": 0, "max": 600, "step": 5, "def": 30, "help": "How long it stays in view before it swims off for a while." },
+    { "type": "num", "key": "away", "label": "Then is out of view for about (seconds)", "min": 0, "max": 120, "step": 1, "def": 10, "help": "Longer where there is more room past the edge." }
+  ]
+}

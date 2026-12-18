@@ -1,0 +1,7 @@
+{
+  "id": "emberkelp",
+  "name": "Ember kelp",
+  "type": "kelp",
+  "tags": ["glow", "shelter"],
+  "params": { "height": [10, 15], "seg": [10, 14], "stem": 3, "color": [190, 30, 4], "leaf": [14, 20], "buds": 4, "bud": [28, 100, 55] }
+}

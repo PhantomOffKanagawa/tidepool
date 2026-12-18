@@ -1,0 +1,9 @@
+{
+  "id": "anemone",
+  "name": "Rose anemone",
+  "type": "anemone",
+  "tags": ["anemone", "shelter", "stinging"],
+  "clump": [1, 2],
+  "spread": 34,
+  "params": {}
+}

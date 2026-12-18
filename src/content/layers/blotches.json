@@ -1,0 +1,12 @@
+{
+  "id": "blotches",
+  "name": "Soft patches",
+  "fields": [
+    { "type": "color", "key": "dark", "label": "Dark patches", "def": [191, 78, 5] },
+    { "type": "num", "key": "darkA", "label": "Dark strength", "min": 0, "max": 0.6, "step": 0.01, "def": 0.16, "help": "How dark the dark ones get. 0: none." },
+    { "type": "color", "key": "light", "label": "Light patches", "def": [120, 14, 53] },
+    { "type": "num", "key": "lightA", "label": "Light strength", "min": 0, "max": 0.6, "step": 0.01, "def": 0.07, "help": "How light the light ones get. 0: none." },
+    { "type": "num", "key": "size", "label": "Size", "min": 20, "max": 300, "step": 5, "def": [30, 140], "help": "In pool units. A koi is about 60 long." },
+    { "type": "num", "key": "density", "label": "How many", "min": 0.1, "max": 4, "step": 0.1, "def": 1 }
+  ]
+}

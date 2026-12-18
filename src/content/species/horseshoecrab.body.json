@@ -1,0 +1,18 @@
+{
+  "id": "horseshoecrab",
+  "drivers": {},
+  "beat": { "rate": 0.2, "speed": 0.2, "effort": 0 },
+  "water": { "along": 3, "side": 7, "carry": 0 },
+  "walk": { "sideways": 0, "spin": 1.8, "backwards": false },
+  "vary": { "wide": 0.06, "long": 0.06, "limbs": 0.06 },
+  "parts": [
+    { "kind": "legs", "name": "Legs", "role": "limb", "count": 4, "hipFront": 0.28, "hipBack": -0.02, "hipOut": 0.26, "hipTuck": 0.04, "fan": 46, "lean": 7, "length": 0.2, "stride": 0.12, "step": 0.12, "thick": 0.03 },
+    { "kind": "chains", "name": "Tail spike", "role": "limb", "count": 1, "joints": 3, "drive": [], "ahead": -0.3, "out": 0, "ringAlong": 0, "ringAcross": 0, "rootAt": 180, "rootSpread": 0, "leaveAt": 180, "leaveSpread": 0, "length": 0.56, "thick": 0.055, "tip": 0.01, "drag": 0.3, "hold": 0.6, "loose": 0.1, "bend": 14, "curl": 0, "sway": 2, "wave": 30, "swayRate": 0, "current": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0, "steer": -5, "fan": 0, "open": 0 },
+    { "kind": "shape", "name": "Hind shield", "role": "body", "drive": [], "points": [[0, 0.3], [-0.14, 0.31], [-0.26, 0.2], [-0.35, 0.07], [-0.36, 0]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "line", "name": "Side spikes", "role": "limb", "pair": true, "detail": true, "ahead": -0.16, "out": 0.27, "ahead2": -0.3, "out2": 0.33, "thick": 0.02 },
+    { "kind": "shape", "name": "Shell", "role": "body", "main": true, "drive": [], "points": [[0.5, 0.1], [0.45, 0.27], [0.3, 0.39], [0.1, 0.41], [-0.08, 0.37], [-0.17, 0.27], [-0.17, 0]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "line", "name": "Ridges", "role": "shade", "pair": true, "detail": true, "ahead": 0.3, "out": 0.15, "ahead2": -0.04, "out2": 0.2, "thick": 0.025 },
+    { "kind": "oval", "name": "Shine", "role": "light", "drive": [], "ahead": 0.24, "out": 0, "along": 0.14, "across": 0.1, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "oval", "name": "Eyes", "role": "accent", "pair": true, "drive": [], "ahead": 0.2, "out": 0.27, "along": 0.05, "across": 0.03, "angle": -12, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 }
+  ]
+}

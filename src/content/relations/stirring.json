@@ -1,0 +1,13 @@
+{
+  "id": "stirring",
+  "name": "Stingrays stir the sand",
+  "help": "A stingray digging along the floor throws up morsels for the small fish that follow it.",
+  "from": "stingray",
+  "to": "#small",
+  "radius": 70,
+  "every": 1,
+  "fields": [
+    { "type": "num", "key": "radius", "label": "Fish within", "min": 10, "max": 250, "step": 5, "def": 70 },
+    { "type": "num", "key": "chance", "label": "Chance per fish each second", "min": 0, "max": 1, "step": 0.01, "def": 0.12 }
+  ]
+}

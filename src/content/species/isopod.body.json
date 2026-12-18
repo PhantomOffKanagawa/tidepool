@@ -1,0 +1,20 @@
+{
+  "id": "isopod",
+  "drivers": {},
+  "beat": { "rate": 0.2, "speed": 0.2, "effort": 0 },
+  "water": { "along": 3, "side": 7, "carry": 0 },
+  "walk": { "sideways": 0, "spin": 2, "backwards": false },
+  "vary": { "wide": 0.06, "long": 0.06, "limbs": 0.06 },
+  "parts": [
+    { "kind": "legs", "name": "Legs", "role": "limb", "count": 6, "hipFront": 0.28, "hipBack": -0.24, "hipOut": 0.2, "hipTuck": 0.04, "fan": 46, "lean": 7, "length": 0.24, "stride": 0.12, "step": 0.12, "thick": 0.032 },
+    { "kind": "chains", "name": "Feelers", "role": "limb", "count": 2, "joints": 4, "drive": [], "ahead": 0.46, "out": 0, "ringAlong": 0, "ringAcross": 0.1, "rootAt": 0, "rootSpread": 180, "leaveAt": 0, "leaveSpread": 84, "length": 0.5, "thick": 0.014, "tip": 0, "drag": 0.18, "hold": 0.12, "loose": 0.5, "bend": 40, "curl": 9, "sway": 8, "wave": 60, "swayRate": 0.3, "current": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0, "steer": 0, "fan": 0, "open": 0 },
+    { "kind": "oval", "name": "Tail fan", "role": "fin", "pair": true, "drive": [], "ahead": -0.47, "out": 0.1, "along": 0.11, "across": 0.05, "angle": -30, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "shape", "name": "Shell", "role": "body", "main": true, "drive": [], "points": [[0.5, 0.1], [0.45, 0.17], [0.28, 0.23], [0.02, 0.25], [-0.2, 0.22], [-0.38, 0.16], [-0.5, 0.1], [-0.54, 0]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "line", "name": "Plates 1", "role": "shade", "detail": true, "ahead": 0.3, "out": -0.19, "ahead2": 0.3, "out2": 0.19, "thick": 0.02 },
+    { "kind": "line", "name": "Plates 2", "role": "shade", "detail": true, "ahead": 0.14, "out": -0.2, "ahead2": 0.14, "out2": 0.2, "thick": 0.02 },
+    { "kind": "line", "name": "Plates 3", "role": "shade", "detail": true, "ahead": -0.02, "out": -0.2, "ahead2": -0.02, "out2": 0.2, "thick": 0.02 },
+    { "kind": "line", "name": "Plates 4", "role": "shade", "detail": true, "ahead": -0.18, "out": -0.18, "ahead2": -0.18, "out2": 0.18, "thick": 0.02 },
+    { "kind": "oval", "name": "Shine", "role": "light", "drive": [], "ahead": 0.06, "out": 0, "along": 0.3, "across": 0.06, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "oval", "name": "Eyes", "role": "accent", "pair": true, "drive": [], "ahead": 0.4, "out": 0.13, "along": 0.045, "across": 0.03, "angle": -30, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 }
+  ]
+}

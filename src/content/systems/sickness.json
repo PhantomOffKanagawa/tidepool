@@ -1,0 +1,13 @@
+{
+  "id": "sickness",
+  "name": "Sickness when crowded",
+  "order": 12,
+  "help": "In an overcrowded pool animals can fall ill: pale and tired, and their own kind can catch it. They recover, or a cleaner shrimp cures them.",
+  "fields": [
+    { "type": "num", "key": "crowd", "label": "Starts above this many animals", "min": 10, "max": 300, "step": 5, "def": 62, "help": "For a 1400×800 pool; scales with its size." },
+    { "type": "num", "key": "chance", "label": "Chance per second", "min": 0, "max": 0.5, "step": 0.01, "def": 0.03 },
+    { "type": "num", "key": "spread", "label": "Chance to pass it on", "min": 0, "max": 0.5, "step": 0.01, "def": 0.01 },
+    { "type": "num", "key": "lasts", "label": "Seconds ill", "min": 5, "max": 120, "step": 5, "def": 25 },
+    { "type": "num", "key": "cost", "label": "Energy lost per second", "min": 0, "max": 0.05, "step": 0.001, "def": 0.008 }
+  ]
+}

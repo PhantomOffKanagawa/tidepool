@@ -1,0 +1,9 @@
+{
+  "id": "seapen",
+  "name": "Sea pen",
+  "type": "coral",
+  "tags": ["coral", "glow", "food"],
+  "clump": [1, 3],
+  "spread": 44,
+  "params": { "size": [30, 52], "spread": 0.9, "arms": [3, 5], "forks": 3, "thick": 3, "sway": 0.09, "color": [286, 42, 36], "tip": [172, 90, 66], "vary": 18, "glow": 0.6 }
+}

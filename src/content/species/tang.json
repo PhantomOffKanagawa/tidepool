@@ -1,0 +1,34 @@
+{
+  "id": "tang",
+  "name": "Tang",
+  "note": "Deep-bodied reef fish that grazes the coral in loose groups.",
+  "body": "fish",
+  "tags": ["fish", "medium", "reef", "grazer"],
+  "awake": "day",
+  "depth": 0.7,
+  "shape": { "len": [38, 52], "wid": [0.16, 0.19] },
+  "move": { "speed": [40, 50], "burst": 2.5, "accel": 5.5, "turnMax": 3.4, "turnGain": 3, "nerves": 1.4 },
+  "life": { "span": 560, "drain": 0.0055, "clutch": 2, "cooldown": 55, "cap": 12, "floor": 3, "group": [2, 3] },
+  "diet": { "algae": 1.2, "plankton": 0.6, "pellet": 1.4 },
+  "behaviors": {
+    "wander": { "rate": 0.2 },
+    "banks": true,
+    "spacing": true,
+    "school": { "view": 140, "align": 0.7, "cohere": 0.7 },
+    "flee": { "radius": 170 },
+    "forage": { "sense": 230 }
+  },
+  "pattern": { "id": "stripe", "size": 0.34 },
+  "palettes": {
+    "natural": [
+      { "base": [218, 85, 46], "accent": [230, 45, 14], "fin": [50, 95, 56], "weight": 2 },
+      { "base": [52, 96, 55], "accent": [50, 96, 66] },
+      { "base": [285, 55, 38], "accent": [50, 95, 56], "fin": [50, 95, 56] }
+    ],
+    "neon": [
+      { "base": [215, 100, 62], "accent": [55, 100, 66], "glow": [190, 100, 60] },
+      { "base": [52, 100, 58], "accent": [320, 100, 66], "glow": [40, 100, 58] },
+      { "base": [285, 100, 64], "accent": [170, 100, 66], "glow": [300, 100, 60] }
+    ]
+  }
+}

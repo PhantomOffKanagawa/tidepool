@@ -1,0 +1,9 @@
+{
+  "id": "glowplate",
+  "name": "Glowing plate coral",
+  "type": "plate",
+  "tags": ["coral", "shelter", "glow"],
+  "clump": [2, 3],
+  "spread": 40,
+  "params": { "size": [16, 32], "color": [305, 75, 30], "rim": [318, 100, 66], "vary": 28, "glow": 0.6 }
+}

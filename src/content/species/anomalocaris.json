@@ -1,0 +1,33 @@
+{
+  "id": "anomalocaris",
+  "name": "Anomalocaris",
+  "note": "The first great hunter: a ripple runs down its flaps, and two spiny arms curl round the prey.",
+  "body": "parts",
+  "tags": ["ancient", "medium", "hunter"],
+  "depth": 0.7,
+  "shape": { "len": [84, 108] },
+  "move": { "speed": [34, 42], "burst": 2.8, "accel": 4, "turnMax": 1.9, "turnGain": 2, "nerves": 1 },
+  "life": { "span": 800, "drain": 0.0036, "clutch": 2, "cooldown": 130, "cap": 4, "floor": 1, "group": 1 },
+  "diet": { "trilobite": 1, "shieldhead": 0.7, "carrion": 1.1, "pellet": 1 },
+  "preySize": 0.5,
+  "behaviors": {
+    "wander": { "rate": 0.14 },
+    "banks": { "margin": 60 },
+    "spacing": { "room": 0.4 },
+    "flee": { "radius": 180 },
+    "forage": { "sense": 190, "until": 0.75 },
+    "hunt": { "sense": 220, "hungry": 0.5, "strike": 1 }
+  },
+  "pattern": { "id": "bands", "amount": 7, "size": 0.3, "edge": false },
+  "palettes": {
+    "natural": [
+      { "base": [10, 58, 50], "accent": [36, 78, 62], "fin": [18, 62, 60], "glow": [30, 100, 62] },
+      { "base": [205, 46, 46], "accent": [30, 80, 62], "fin": [195, 50, 60], "glow": [190, 100, 62] }
+    ],
+    "neon": [
+      { "base": [345, 100, 62], "accent": [45, 100, 64], "fin": [320, 100, 66], "glow": [340, 100, 62] },
+      { "base": [190, 100, 56], "accent": [60, 100, 66], "fin": [210, 100, 64], "glow": [180, 100, 58] }
+    ]
+  },
+  "hueDrift": 8
+}

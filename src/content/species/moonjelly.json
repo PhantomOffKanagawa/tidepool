@@ -1,0 +1,27 @@
+{
+  "id": "moonjelly",
+  "name": "Moon jelly",
+  "note": "Pulses slowly and drifts where the current takes it.",
+  "body": "jelly",
+  "tags": ["jelly", "drifter"],
+  "depth": 0.8,
+  "shape": { "len": [38, 58] },
+  "move": { "speed": [9, 13], "burst": 1.6, "accel": 2, "turnMax": 0.7, "turnGain": 0.8, "nerves": 0.5 },
+  "life": { "span": 500, "drain": 0.003, "clutch": 2, "cooldown": 80, "cap": 8, "floor": 2, "group": [1, 3] },
+  "diet": { "plankton": 1 },
+  "behaviors": { "wander": { "rate": 0.12 }, "drift": true, "banks": { "margin": 60 }, "spacing": { "room": 0.55, "push": 1.5 }, "forage": { "sense": 60 } },
+  "pattern": { "id": "none" },
+  "hueDrift": 8,
+  "palettes": {
+    "natural": [
+      { "base": [205, 34, 76], "accent": [285, 38, 64], "fin": [200, 40, 84] },
+      { "base": [225, 34, 78], "accent": [330, 45, 68], "fin": [215, 44, 86] }
+    ],
+    "neon": [
+      { "base": [205, 100, 62], "accent": [310, 100, 68], "glow": [190, 100, 62] },
+      { "base": [300, 100, 66], "accent": [180, 100, 70], "glow": [275, 100, 68] },
+      { "base": [160, 100, 56], "accent": [55, 100, 68], "glow": [175, 100, 58] }
+    ],
+    "reef": [{ "base": [200, 50, 80], "accent": [320, 60, 66], "fin": [195, 60, 88] }]
+  }
+}

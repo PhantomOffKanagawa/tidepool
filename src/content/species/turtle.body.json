@@ -1,0 +1,26 @@
+{
+  "id": "turtle",
+  "eye": [0.6838, 0.0828, 0.0183],
+  "drivers": {
+    "stroke": { "kind": "row", "power": 0.4, "offset": 0, "split": 0, "grow": 0.6, "steer": 0.5, "soft": 0.12 },
+    "steer": { "kind": "turn", "soft": 0.25 },
+    "kick": { "kind": "wave", "times": 1, "offset": 0, "split": 0.5, "grow": 0, "soft": 0.25 }
+  },
+  "beat": { "rate": 0.189, "speed": 0.147, "effort": 0.315 },
+  "water": { "along": 0.9, "side": 2.4, "carry": 0.35 },
+  "push": { "base": 0.25, "gain": 0.75, "driver": "stroke" },
+  "vary": { "wide": 0.038, "long": 0, "limbs": 0.056 },
+  "parts": [
+    { "kind": "limb", "name": "Front flippers", "role": "limb", "end": "paddle", "drive": ["stroke"], "ahead": 0.27, "out": 0.284, "angle": 83, "arm": 0, "armThick": 0.06, "bend": 0, "size": 0.72, "width": 0.278, "odd": 0, "curve": 31.513, "turn1": 37.242, "wrist1": 0, "turn2": 0, "wrist2": 0, "turn3": 0, "wrist3": 0 },
+    { "kind": "limb", "name": "Hind flippers", "role": "limb", "end": "paddle", "drive": ["steer", "kick"], "ahead": -0.34, "out": 0.198, "angle": 144, "arm": 0, "armThick": 0.06, "bend": 0, "size": 0.3, "width": 0.533, "odd": 0, "curve": -14, "turn1": 10, "wrist1": 0, "turn2": 8, "wrist2": 0, "turn3": 0, "wrist3": 0 },
+    { "kind": "shape", "name": "Tail", "role": "limb", "drive": [], "points": [[-0.42, 0.05], [-0.58, 0.012], [-0.58, 0]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "line", "name": "Neck", "role": "limb", "ahead": 0.36, "out": 0, "ahead2": 0.621, "out2": 0, "thick": 0.173 },
+    { "kind": "oval", "name": "Head", "role": "limb", "drive": [], "ahead": 0.649, "out": 0, "along": 0.138, "across": 0.109, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "shape", "name": "Shell", "role": "body", "main": true, "drive": [], "points": [[0.5, 0.095], [0.4, 0.273], [0.25, 0.368], [0.1, 0.395], [-0.1, 0.357], [-0.3, 0.241], [-0.43, 0.118], [-0.5, 0]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "line", "name": "Plates 1", "role": "shade", "detail": true, "ahead": 0.23, "out": -0.3, "ahead2": 0.23, "out2": 0.3, "thick": 0.012 },
+    { "kind": "line", "name": "Plates 2", "role": "shade", "detail": true, "ahead": 0.04, "out": -0.313, "ahead2": 0.04, "out2": 0.313, "thick": 0.012 },
+    { "kind": "line", "name": "Plates 3", "role": "shade", "detail": true, "ahead": -0.15, "out": -0.268, "ahead2": -0.15, "out2": 0.268, "thick": 0.012 },
+    { "kind": "line", "name": "Plates 4", "role": "shade", "detail": true, "ahead": -0.31, "out": -0.187, "ahead2": -0.31, "out2": 0.187, "thick": 0.012 },
+    { "kind": "oval", "name": "Shine", "role": "light", "detail": true, "drive": [], "ahead": 0.1, "out": 0, "along": 0.24, "across": 0.158, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 }
+  ]
+}

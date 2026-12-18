@@ -1,0 +1,17 @@
+{
+  "id": "manatee",
+  "eye": [0.0044, 0.0696, 0.0122],
+  "drivers": {
+    "scull": { "kind": "wave", "times": 1, "offset": 0, "split": 0.5, "grow": 0, "soft": 0.2 },
+    "steer": { "kind": "turn", "soft": 0.3 }
+  },
+  "beat": { "rate": 0.18, "speed": 0.22, "effort": 0.16 },
+  "water": { "along": 0.9, "side": 25, "carry": 0.35 },
+  "vary": { "wide": 0.049, "long": 0, "limbs": 0.064 },
+  "parts": [
+    { "kind": "limb", "name": "Flippers", "role": "limb", "end": "paddle", "drive": ["scull", "steer"], "ahead": -0.17, "out": 0.136, "angle": 117, "arm": 0, "armThick": 0.06, "bend": 0, "size": 0.235, "width": 0.5, "odd": 0, "curve": 16, "turn1": 14.324, "wrist1": 0, "turn2": 20, "wrist2": 0, "turn3": 0, "wrist3": 0 },
+    { "kind": "spine", "name": "Body", "role": "body", "main": true, "joints": 13, "points": [[0.09, 0], [0.077, 0.067], [0, 0.103], [-0.37, 0.205], [-0.55, 0.125], [-0.73, 0.045], [-0.892, 0.175], [-1, 0.109]], "amp": 4.011, "wave": 17.189, "bend": 12.605, "stiff": 0.16, "yaw": 1.146, "flex": 0.6, "most": 1.2 },
+    { "kind": "oval", "name": "Back", "role": "light", "detail": true, "drive": [], "ahead": -0.37, "out": 0, "along": 0.2, "across": 0.09, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "oval", "name": "Muzzle", "role": "light", "detail": true, "drive": [], "ahead": 0.041, "out": 0, "along": 0.036, "across": 0.051, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 }
+  ]
+}

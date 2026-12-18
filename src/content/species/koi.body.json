@@ -1,0 +1,15 @@
+{
+  "id": "koi",
+  "eye": [0.0854, 0.1025, 0.0264],
+  "drivers": {},
+  "beat": { "rate": 0.675, "speed": 0.825, "effort": 0.6 },
+  "water": { "along": 0.9, "side": 25, "carry": 0.35 },
+  "vary": { "wide": 0.095, "long": 0.179, "limbs": 0.161 },
+  "parts": [
+    { "kind": "tailfin", "name": "Tail", "role": "fin", "length": 0.39, "spread": 35.523, "notch": 0.3 },
+    { "kind": "fins", "name": "Side fins", "role": "fin", "at": 0.2, "length": 0.31, "width": 0.4, "spread": 42.972 },
+    { "kind": "fins", "name": "Belly fins", "role": "fin", "detail": true, "at": 0.52, "length": 0.16, "width": 0.4, "spread": 51.566 },
+    { "kind": "spine", "name": "Body", "role": "body", "main": true, "joints": 12, "points": [[0.148, 0], [0.092, 0.121], [0, 0.155], [-0.24, 0.21], [-0.468, 0.192], [-0.696, 0.141], [-0.886, 0.077], [-1, 0.027]], "amp": 5.157, "wave": 25.783, "bend": 20.626, "stiff": 0.22, "yaw": 2.865, "flex": 1.4, "most": 3 },
+    { "kind": "ridge", "name": "Back fin", "role": "light", "detail": true, "from": 0.28, "to": 0.62, "width": 0.22 }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "anglerfish",
+  "drivers": {
+    "scull": { "kind": "wave", "times": 1, "offset": 0, "split": 0.5, "grow": 0.4, "soft": 0.12 },
+    "gape": { "kind": "mood", "rest": 0.15, "hunt": 1, "feed": 0.7, "sway": 0, "soft": 0.12 }
+  },
+  "beat": { "rate": 0.45, "speed": 0.8, "effort": 0.9 },
+  "water": { "along": 1.3, "side": 5, "carry": 0.5 },
+  "push": { "base": 1, "gain": 0, "driver": "scull" },
+  "vary": { "wide": 0.06, "long": 0.06, "limbs": 0.06 },
+  "parts": [
+    { "kind": "chains", "name": "Tail", "role": "body", "count": 1, "joints": 4, "drive": [], "ahead": -0.28, "out": 0, "ringAlong": 0, "ringAcross": 0, "rootAt": 180, "rootSpread": 0, "leaveAt": 180, "leaveSpread": 0, "length": 0.3, "thick": 0.16, "tip": 0.07, "drag": 0.25, "hold": 0.5, "loose": 0.3, "bend": 26, "curl": 0, "sway": 20, "wave": 45, "swayRate": 0, "current": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0, "steer": 6, "fan": 0.17, "open": 0 },
+    { "kind": "limb", "name": "Side fins", "role": "fin", "end": "paddle", "drive": ["scull"], "ahead": -0.06, "out": 0.24, "angle": 112, "arm": 0, "armThick": 0.06, "bend": 0, "size": 0.22, "width": 0.6, "odd": 0, "curve": 14, "turn1": 20, "wrist1": 0, "turn2": 0, "wrist2": 0, "turn3": 0, "wrist3": 0 },
+    { "kind": "oval", "name": "Lower jaw", "role": "accent", "drive": ["gape"], "ahead": 0.36, "out": 0, "along": 0.15, "across": 0.23, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0.05 },
+    { "kind": "shape", "name": "Body", "role": "body", "main": true, "drive": [], "points": [[0.42, 0.12], [0.36, 0.24], [0.2, 0.32], [0, 0.32], [-0.18, 0.23], [-0.32, 0.1], [-0.36, 0]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "shape", "name": "Teeth", "role": "light", "pair": true, "drive": [], "points": [[0.42, 0.13], [0.35, 0.235], [0.31, 0.2], [0.35, 0.1]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "oval", "name": "Eyes", "role": "accent", "pair": true, "drive": [], "ahead": 0.2, "out": 0.2, "along": 0.035, "across": 0.035, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "chains", "name": "Lure", "role": "accent", "count": 1, "joints": 5, "drive": [], "ahead": 0.14, "out": 0, "ringAlong": 0, "ringAcross": 0, "rootAt": 180, "rootSpread": 0, "leaveAt": 0, "leaveSpread": 0, "length": 0.58, "thick": 0.022, "tip": 0.015, "drag": 0.2, "hold": 0.3, "loose": 0.4, "bend": 30, "curl": 0, "sway": 14, "wave": 40, "swayRate": 0.35, "current": 0.5, "stretchAlong": 0, "stretchAcross": 0, "shift": 0, "steer": 0, "fan": 0.075, "open": 0 }
+  ]
+}

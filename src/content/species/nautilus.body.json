@@ -1,0 +1,18 @@
+{
+  "id": "nautilus",
+  "drivers": {
+    "jet": { "kind": "pulse", "quick": 0.3, "soft": 0.1 }
+  },
+  "beat": { "rate": 0.45, "speed": 0.35, "effort": 0.5 },
+  "water": { "along": 1.2, "side": 2.2, "carry": 0.6 },
+  "push": { "base": 0.35, "gain": 1, "driver": "jet" },
+  "vary": { "wide": 0.06, "long": 0.06, "limbs": 0.06 },
+  "parts": [
+    { "kind": "chains", "name": "Arms", "role": "limb", "count": 7, "joints": 4, "drive": ["jet"], "ahead": 0.3, "out": 0, "ringAlong": 0, "ringAcross": 0.16, "rootAt": 0, "rootSpread": 90, "leaveAt": 0, "leaveSpread": 50, "length": 0.34, "thick": 0.035, "tip": 0.012, "drag": 0.22, "hold": 0.16, "loose": 0.5, "bend": 40, "curl": 10, "sway": 12, "wave": 70, "swayRate": 0.4, "current": 1, "stretchAlong": 0, "stretchAcross": 0, "shift": 0, "steer": 0, "fan": 0, "open": -25 },
+    { "kind": "oval", "name": "Head", "role": "accent", "drive": ["jet"], "ahead": 0.3, "out": 0, "along": 0.13, "across": 0.17, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": -0.05 },
+    { "kind": "oval", "name": "Shell", "role": "body", "main": true, "drive": [], "ahead": -0.1, "out": 0, "along": 0.4, "across": 0.36, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "oval", "name": "Pale belly", "role": "light", "drive": [], "ahead": 0.12, "out": 0, "along": 0.17, "across": 0.24, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "arcs", "name": "Coil", "role": "shade", "count": 1, "drive": [], "ahead": -0.06, "distance": 0, "squash": 1, "radius": 0.19, "gap": 28, "thick": 0.03, "stretch": 0 },
+    { "kind": "oval", "name": "Eye", "role": "shade", "pair": true, "drive": [], "ahead": 0.3, "out": 0.1, "along": 0.045, "across": 0.045, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 }
+  ]
+}

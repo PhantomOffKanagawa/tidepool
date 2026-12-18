@@ -1,0 +1,13 @@
+{
+  "id": "crumbs",
+  "name": "Crumbs from grazers",
+  "help": "Turtles and other grazers are messy eaters: small animals near a feeding one pick up the crumbs.",
+  "from": "#grazer",
+  "to": "#small",
+  "radius": 80,
+  "every": 1,
+  "fields": [
+    { "type": "num", "key": "radius", "label": "Animals within", "min": 10, "max": 250, "step": 5, "def": 80 },
+    { "type": "num", "key": "chance", "label": "Chance per animal each second", "min": 0, "max": 1, "step": 0.01, "def": 0.15 }
+  ]
+}

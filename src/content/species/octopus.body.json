@@ -1,0 +1,18 @@
+{
+  "id": "octopus",
+  "eye": [0.063, 0.1057, 0.0222],
+  "drivers": {
+    "mantle": { "kind": "pulse", "quick": 0.28, "soft": 0.07 },
+    "spread": { "kind": "pace", "rest": 1, "speed": -0.7, "effort": -0.3, "soft": 0.45 }
+  },
+  "beat": { "rate": 0.36, "speed": 0.2, "effort": 0.56 },
+  "water": { "along": 1.2, "side": 2.6, "carry": 0.25 },
+  "push": { "base": 0.35, "gain": 1, "driver": "mantle" },
+  "vary": { "wide": 0.051, "long": 0.083, "limbs": 0 },
+  "parts": [
+    { "kind": "oval", "name": "Web", "role": "fin", "drive": ["spread"], "ahead": -0.02, "out": 0, "along": 0.16, "across": 0.16, "angle": 0, "stretchAlong": 0, "stretchAcross": 0.4, "shift": 0 },
+    { "kind": "chains", "name": "Arms", "role": "limb", "count": 8, "joints": 4, "drive": ["spread"], "ahead": 0, "out": 0, "ringAlong": 0.076, "ringAcross": 0.076, "rootAt": 180, "rootSpread": 100, "leaveAt": 180, "leaveSpread": 24.064, "length": 0.72, "thick": 0.075, "tip": 0.012, "drag": 0.2, "hold": 0.1, "loose": 0.55, "bend": 85, "curl": 16.501, "sway": 13.751, "wave": 120, "swayRate": 0.25, "current": 2, "stretchAlong": 0, "stretchAcross": 0, "shift": 0, "steer": 0, "fan": 0, "open": 107.716 },
+    { "kind": "shape", "name": "Mantle", "role": "body", "main": true, "drive": ["mantle"], "points": [[0.437, 0], [0.395, 0.085], [0.282, 0.148], [0.168, 0.117], [0.092, 0.079], [0.059, 0.125], [0.008, 0.085], [-0.045, 0.063]], "stretchAlong": 0.066, "stretchAcross": -0.176, "shift": 0 },
+    { "kind": "shape", "name": "Shine", "role": "light", "detail": true, "drive": ["mantle"], "points": [[0.342, 0], [0.289, 0.056], [0.129, 0.022]], "stretchAlong": 0.066, "stretchAcross": -0.176, "shift": 0 }
+  ]
+}

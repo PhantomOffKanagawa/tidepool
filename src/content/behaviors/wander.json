@@ -1,0 +1,10 @@
+{
+  "id": "wander",
+  "name": "Wander",
+  "help": "Swims about along smooth random curves.",
+  "order": 10,
+  "fields": [
+    { "type": "num", "key": "rate", "label": "How often it changes its mind", "min": 0.02, "max": 1.5, "step": 0.01, "def": 0.15, "help": "Low: long, calm lines. High: it turns here and there." },
+    { "type": "num", "key": "pull", "label": "Strength", "min": 0.2, "max": 3, "step": 0.1, "def": 1, "help": "How hard this pulls compared with its other behaviors." }
+  ]
+}

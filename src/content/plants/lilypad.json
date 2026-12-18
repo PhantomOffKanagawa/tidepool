@@ -1,0 +1,9 @@
+{
+  "id": "lilypad",
+  "name": "Lily pad",
+  "type": "pad",
+  "tags": ["floating"],
+  "clump": [1, 1],
+  "spread": 0,
+  "params": {}
+}

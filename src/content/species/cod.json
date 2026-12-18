@@ -1,0 +1,34 @@
+{
+  "id": "cod",
+  "name": "Cod",
+  "note": "A stout cold-water fish: slow, spotted, never far from the bottom.",
+  "body": "fish",
+  "tags": ["fish", "medium"],
+  "depth": 0.75,
+  "shape": { "len": [62, 86], "wid": [0.17, 0.2] },
+  "move": { "speed": [32, 40], "burst": 2.6, "accel": 4.5, "turnMax": 2.4, "turnGain": 2.3, "nerves": 1.1 },
+  "life": { "span": 700, "drain": 0.005, "clutch": 2, "cooldown": 70, "cap": 10, "floor": 2, "group": [1, 2] },
+  "diet": { "minnow": 0.6, "shrimp": 0.6, "plankton": 0.7, "carrion": 0.8, "pellet": 1.4 },
+  "preySize": 0.36,
+  "behaviors": {
+    "wander": { "rate": 0.12 },
+    "banks": true,
+    "spacing": true,
+    "school": { "view": 170, "align": 0.5, "cohere": 0.5 },
+    "flee": { "radius": 170 },
+    "forage": { "sense": 240 },
+    "hunt": { "sense": 200, "hungry": 0.55, "strike": 0.9 }
+  },
+  "pattern": { "id": "spots", "amount": 22, "size": 0.08 },
+  "palettes": {
+    "natural": [
+      { "base": [62, 22, 46], "accent": [42, 34, 28], "fin": [58, 20, 38] },
+      { "base": [32, 34, 46], "accent": [28, 40, 28], "fin": [30, 30, 38] },
+      { "base": [95, 12, 56], "accent": [80, 20, 34], "fin": [90, 12, 44] }
+    ],
+    "neon": [
+      { "base": [185, 100, 60], "accent": [300, 100, 66], "glow": [200, 100, 60] },
+      { "base": [265, 100, 66], "accent": [175, 100, 66], "glow": [280, 100, 62] }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "cleaning",
+  "name": "Cleaner shrimp",
+  "help": "Shrimp pick parasites off large animals: the shrimp gets a meal, the client feels better, is cured of sickness and leaves the shrimp alone.",
+  "from": "shrimp",
+  "to": "#large",
+  "radius": 34,
+  "every": 0.5,
+  "fields": [
+    { "type": "num", "key": "radius", "label": "Reach", "min": 5, "max": 120, "step": 1, "def": 34 },
+    { "type": "num", "key": "meal", "label": "Energy for the shrimp (per second)", "min": 0, "max": 0.1, "step": 0.002, "def": 0.02 },
+    { "type": "num", "key": "care", "label": "Energy for the client (per second)", "min": 0, "max": 0.03, "step": 0.0005, "def": 0.003 }
+  ]
+}

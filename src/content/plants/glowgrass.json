@@ -1,0 +1,7 @@
+{
+  "id": "glowgrass",
+  "name": "Amber glow grass",
+  "type": "grass",
+  "tags": ["glow"],
+  "params": { "height": [9, 16], "seg": [8, 13], "stem": [2.2, 3.6], "color": [195, 30, 4], "buds": 3, "bud": [40, 100, 58] }
+}

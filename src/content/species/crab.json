@@ -1,0 +1,31 @@
+{
+  "id": "crab",
+  "name": "Crab",
+  "note": "Scuttles sideways over the floor and tidies up whatever sinks.",
+  "body": "crab",
+  "tags": ["crustacean", "small", "bottom", "scavenger"],
+  "awake": "night",
+  "layer": "floor",
+  "depth": 0.1,
+  "shape": { "len": [24, 34] },
+  "move": { "speed": [18, 24], "burst": 3.2, "accel": 6, "turnMax": 4, "turnGain": 3, "nerves": 2 },
+  "life": { "span": 600, "drain": 0.004, "clutch": 2, "cooldown": 70, "cap": 8, "floor": 2, "group": 1 },
+  "diet": { "carrion": 1.6, "algae": 0.8, "pellet": 1.2, "plankton": 0.5 },
+  "behaviors": {
+    "wander": { "rate": 0.3 },
+    "banks": { "margin": 40 },
+    "spacing": { "room": 0.7 },
+    "flee": { "radius": 110 },
+    "forage": { "sense": 170, "until": 0.8 },
+    "rest": { "every": 9, "lasts": 6 }
+  },
+  "pattern": { "id": "spots", "amount": [5, 10], "size": 0.1 },
+  "palettes": {
+    "natural": [{ "base": [14, 70, 42], "accent": [24, 70, 62], "fin": [16, 66, 46] }, { "base": [28, 40, 38], "accent": [36, 45, 60], "fin": [24, 50, 42] }],
+    "neon": [
+      { "base": [10, 100, 58], "accent": [50, 100, 68], "glow": [35, 100, 58] },
+      { "base": [325, 100, 60], "accent": [190, 100, 68], "glow": [190, 100, 58] }
+    ],
+    "reef": [{ "base": [8, 88, 50], "accent": [0, 0, 94], "fin": [14, 85, 52] }, { "base": [215, 70, 48], "accent": [200, 60, 80], "fin": [18, 90, 55] }]
+  }
+}

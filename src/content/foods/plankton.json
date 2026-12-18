@@ -1,0 +1,12 @@
+{
+  "id": "plankton",
+  "name": "Plankton",
+  "radius": [1, 1.8],
+  "life": [40, 70],
+  "value": 0.065,
+  "drift": 1,
+  "wobble": 18,
+  "color": [131, 100, 89],
+  "alpha": 0.6,
+  "colors": { "neon": [172, 100, 81] }
+}

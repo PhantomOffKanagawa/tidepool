@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>{{t:welcome.title}}</title>
+<meta name="description" content="{{ta:welcome.description}}">
+{{head}}
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+
+<header id="top" class="hero">
+  <div class="hero-pin"><canvas id="pool" aria-hidden="true"></canvas></div>
+  <div class="hero-front">
+  <div class="hero-text">
+    <div class="logo-row"><p class="logo">{{brand}}</p></div>
+    <h1>{{t:hero.title}}</h1>
+    <p class="lede">{{t:hero.lede}}</p>
+    <div class="hero-row"><p class="cta"><a class="pill primary" href="{{root}}#pixel">{{t:common.open}}</a><span class="br" aria-hidden="true"></span><a class="pill" href="#build">{{t:hero.how}}<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></a><a class="pill" href="{{root}}install/">{{t:hero.install}}<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 3l3 3-3 3"/></svg></a></p><div class="hero-note"><span class="slot" aria-hidden="true"><span class="hint verb">{{t:hero.hint}}</span><span class="where"></span></span><button id="nextArea" class="pill next-area" type="button" aria-label="{{ta:hero.another}}"><svg class="again" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.6 4.4A4 4 0 1 0 10 7"/><path d="M10 1.6v2.9H7.1"/></svg></button></div></div>
+  </div>
+  </div>
+</header>
+
+<section id="build" class="build" aria-label="{{ta:build.label}}">
+  <div id="stage" class="stage">
+    <button class="frame-arrow prev" type="button" data-d="-1" aria-label="{{ta:build.prev}}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5"/></svg></button><button class="frame-arrow next" type="button" data-d="1" aria-label="{{ta:build.next}}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6 4.5 9.5"/></svg></button><p class="frame-name" aria-live="polite"></p>
+    <p class="more-areas" role="button" tabindex="-1" aria-hidden="true">{{t:build.more}}<svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></p>
+    <div class="sheet">
+      <canvas id="plan" role="img" aria-label="{{ta:build.plan}}"></canvas>
+      <div class="titleblock" aria-hidden="true"><span>{{t:build.titleblock.name}}</span><span>{{t:build.titleblock.note}}</span></div>
+    </div>
+    <div class="side">
+      <div class="steps">
+        <p data-from="0" data-to=".25"><b>{{t:build.step.back.title}}</b><span> {{t:build.step.back.text}}</span></p>
+        <p data-from=".25" data-to=".62"><b>{{t:build.step.parts.title}}</b><span> {{t:build.step.parts.text}}</span></p>
+        <p data-from=".62" data-to=".78"><b>{{t:build.step.solder.title}}</b><span> {{t:build.step.solder.text}}</span></p>
+        <p data-from=".78" data-to="1.01"><b>{{t:build.step.window.title}}</b><span> {{t:build.step.window.text}} <i class="verb">{{t:feed.hint}}</i></span></p>
+      </div>
+      <div class="swap">
+      <ol class="parts">
+        <li value="1" data-group="back"><b>{{t:part.pico.name}}</b><span>{{t:part.pico.text}}</span></li>
+        <li value="2" data-group="back"><b>{{t:part.speaker.name}}</b><span>{{t:part.speaker.text}}</span></li>
+        <li value="3" data-group="back"><b>{{t:part.battery.name}}</b><span>{{t:part.battery.text}}</span></li>
+        <li value="4" data-group="back"><b>{{t:part.qwst.name}}</b><span>{{t:part.qwst.text}}</span></li>
+        <li value="5" data-group="back"><b>{{t:part.keys.name}}</b><span>{{t:part.keys.text}}</span></li>
+        <li value="6" data-group="back"><b>{{t:part.sound.name}}</b><span>{{t:part.sound.text}}</span></li>
+        <li value="7" data-group="front"><b>{{t:part.unicorn.name}}</b><span>{{t:part.unicorn.text}}</span></li>
+        <li value="8" data-group="front"><b>{{t:part.diffuser.name}}</b><span>{{t:part.diffuser.text}}</span></li>
+        <li value="9" data-group="front"><b>{{t:part.frame.name}}</b><span>{{t:part.frame.text}}</span></li>
+      </ol>
+        <div class="air" id="room" role="group" aria-labelledby="air-head">
+          <div class="side-tabs" role="tablist" aria-label="{{ta:tabs.label}}"><button type="button" role="tab" id="tab-air" aria-controls="pane-air" aria-selected="true">{{t:tabs.air}}</button><button type="button" role="tab" id="tab-areas" aria-controls="pane-areas" aria-selected="false" tabindex="-1">{{t:tabs.areas}}</button></div>
+          <div class="pane pane-air" id="pane-air" role="tabpanel" aria-labelledby="tab-air">
+          <p class="pane-lede fill">{{t:build.step.window.text}} <i class="verb">{{t:feed.hint}}</i></p>
+          <p class="air-head" id="air-head">{{t:air.head}}</p>
+          <p class="mood"></p>
+          <div class="cards"></div>
+          <p class="live-line fill" aria-live="off"></p>
+          </div>
+          <div class="pane pane-areas areas-here" id="pane-areas" role="tabpanel" aria-labelledby="tab-areas"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="run" aria-hidden="true"><i class="plateau"></i></div>
+</section>
+  <section class="later" id="later" aria-label="{{ta:areas.label}}">
+        <div class="areas" id="areas" role="group" aria-labelledby="areas-head">
+      <p class="later-head" id="areas-head">{{t:areas.head}}</p>
+      <div class="area-row" role="radiogroup" aria-label="{{ta:areas.group}}"></div>
+      <p class="area-note"></p>
+    </div>
+  </section>
+
+
+<div class="night-note"></div>
+<main class="overview">
+  <section class="ov" id="what">
+    <p class="ov-n" aria-hidden="true">01</p>
+    <h2>{{t:what.title}}</h2>
+    <ul class="points">
+      <li><b>{{t:what.alive.title}}</b> {{t:what.alive.text}}</li>
+      <li><b>{{t:what.places.title}}</b> {{t:what.places.text}}</li>
+      <li><b>{{t:what.engine.title}}</b> {{t:what.engine.text}}</li>
+      <li><b>{{t:what.code.title}}</b> {{t:what.code.text}}</li>
+    </ul>
+  </section>
+
+  <section class="ov" id="browser">
+    <p class="ov-n" aria-hidden="true">02</p>
+    <h2>{{t:browser.title}}</h2>
+    <p class="intro">{{t:browser.intro}}</p>
+    <ul class="points">
+      <li><b>{{t:browser.feed.title}}</b> {{t:browser.feed.text}}</li>
+      <li><b>{{t:browser.air.title}}</b> {{t:browser.air.text}}</li>
+      <li><b>{{t:browser.view.title}}</b> {{t:browser.view.text}}</li>
+      <li><b>{{t:browser.app.title}}</b> {{t:browser.app.text}}</li>
+    </ul>
+    <p class="aside">{{t:browser.aside}}</p>
+  </section>
+
+  <section class="ov" id="water">
+    <p class="ov-n" aria-hidden="true">03</p>
+    <h2>{{t:water.title}}</h2>
+    <p class="intro">{{t:water.intro}}</p>
+    <div class="readings">
+      <div class="reading" data-k="co2"><canvas class="spark" aria-hidden="true"></canvas><b>{{t:water.co2.title}}</b><p>{{t:water.co2}}</p></div>
+      <div class="reading" data-k="temp"><canvas class="spark" aria-hidden="true"></canvas><b>{{t:water.warm.title}}</b><p>{{t:water.warm}}</p></div>
+      <div class="reading" data-k="hum"><canvas class="spark" aria-hidden="true"></canvas><b>{{t:water.damp.title}}</b><p>{{t:water.damp}}</p></div>
+      <div class="reading" data-k="pm"><canvas class="spark" aria-hidden="true"></canvas><b>{{t:water.dust.title}}</b><p>{{t:water.dust}}</p></div>
+    </div>
+    <p class="after">{{t:water.time}}</p>
+  </section>
+
+  <section class="ov" id="needs">
+    <p class="ov-n" aria-hidden="true">04</p>
+    <h2>{{t:needs.title}}</h2>
+    <ul class="need">
+      <li><h3>{{t:needs.unicorn.name}}</h3><p>{{t:needs.unicorn.text}}</p></li>
+      <li><h3>{{t:needs.cable.name}}</h3><p>{{t:needs.cable.text}}</p></li>
+      <li><h3>{{t:needs.printer.name}}</h3><p>{{t:needs.printer.text}}</p></li>
+      <li><h3>{{t:needs.ha.name}}</h3><p>{{t:needs.ha.text}}</p></li>
+    </ul>
+  </section>
+
+  <section class="ov" id="make">
+    <p class="ov-n" aria-hidden="true">05</p>
+    <h2>{{t:make.title}}</h2>
+    <div class="paths">
+    <div>
+      <h3>{{t:make.browser.title}}</h3>
+      <ol class="how">
+        <li><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6" width="24" height="20" rx="3"/><path d="M4 11h24"/><path d="M12 20l4-4 4 4M16 16v7"/></svg><p>{{t:make.browser.open}}</p></li>
+        <li><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3" width="14" height="26" rx="3"/><path d="M16 9v9M12 14l4 4 4-4M13 24h6"/></svg><p>{{t:make.browser.keep}}</p></li>
+      </ol>
+    </div>
+    <div>
+    <h3>{{t:make.panel.title}}</h3>
+    <ol class="how">
+      <li><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 3h11l6 6v20H8z M19 3v6h6"/><path d="M16.5 13v10M12.5 19l4 4 4-4"/></svg><p>{{t:make.panel.flash}}</p></li>
+      <li><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 13a17 17 0 0 1 24 0M8.5 17.5a10.5 10.5 0 0 1 15 0M13 22a4 4 0 0 1 6 0"/><circle cx="16" cy="26" r="1.2"/></svg><p>{{t:make.panel.wifi}}</p></li>
+      <li><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="3"/><rect x="9" y="9" width="14" height="14" rx="1.5"/><path class="thin" d="M14 9v14M18 9v14M9 14h14M9 18h14"/></svg><p>{{t:make.panel.print}}</p></li>
+      <li><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 15L16 5l11 10M8 12.5V27h16V12.5"/><circle cx="16" cy="18" r="2.4"/><path d="M16 20.4V27"/></svg><p>{{t:make.panel.ha}}</p></li>
+    </ol>
+    </div>
+    </div>
+    <p class="aside">{{t:make.aside}}</p>
+  </section>
+
+  <section class="notes" id="thanks">
+    <div class="notes-head">{{mark}}<h2>{{t:thanks.title}}</h2></div>
+    <div class="note-cols">
+      <article id="livegrid"><h3>{{t:thanks.livegrid.title}}</h3><p>{{t:thanks.livegrid}}</p></article>
+      <article id="abzu"><h3>{{t:thanks.abzu.title}}</h3><p>{{t:thanks.abzu}}</p></article>
+      <article id="made"><h3>{{t:thanks.made.title}}</h3><p>{{t:thanks.made}}</p></article>
+    </div>
+  </section>
+
+  <section class="dawn" id="dawn">
+    <div class="dawn-card">
+      <p class="dawn-line">{{t:end.line}}</p>
+      <p class="cta"><a class="pill primary" href="{{root}}#pixel">{{t:common.open}}</a><a class="pill" href="{{root}}install/">{{t:end.install}}</a></p>
+    </div>
+  </section>
+
+  <footer>
+    <a class="repo" href="https://github.com/PhantomOffKanagawa/tidepool">{{t:foot.code}}</a>
+    <p>{{t:foot.licence}}</p>
+    <p>{{t:foot.offline}}</p>
+    <p class="quiet">{{t:common.qa}}</p>
+  </footer>
+</main>
+
+<script>
+/*SCRIPT*/
+</script>
+{{tail}}
+</body>
+</html>

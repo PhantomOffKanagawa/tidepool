@@ -1,0 +1,7 @@
+{
+  "id": "reefweed",
+  "name": "Reef weed",
+  "type": "weed",
+  "tags": ["shelter"],
+  "params": { "height": [7, 12], "seg": [9, 13], "stem": 4, "color": [115, 55, 32], "vary": 15, "leaf": [9, 13] }
+}

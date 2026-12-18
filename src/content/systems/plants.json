@@ -1,0 +1,7 @@
+{
+  "id": "plants",
+  "name": "Plants",
+  "order": 80,
+  "help": "Plants sway, bend around swimmers and grow with humidity, faster in warm and rich water.",
+  "fields": [{ "type": "num", "key": "growth", "label": "Growing speed", "min": 0, "max": 10, "step": 0.1, "def": 1 }]
+}

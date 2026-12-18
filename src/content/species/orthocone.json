@@ -1,0 +1,33 @@
+{
+  "id": "orthocone",
+  "name": "Orthocone",
+  "note": "A hunter in a straight shell longer than a man: glides in arms first and pulls trilobites off the floor.",
+  "body": "parts",
+  "tags": ["ancient", "cephalopod", "large", "armoured", "hunter"],
+  "depth": 0.9,
+  "shape": { "len": [150, 190] },
+  "move": { "speed": [26, 33], "burst": 2.8, "accel": 2.4, "turnMax": 0.9, "turnGain": 1.1, "nerves": 0.6 },
+  "life": { "span": 1100, "drain": 0.0028, "clutch": 1, "cooldown": 200, "cap": 3, "floor": 1, "group": 1 },
+  "diet": { "trilobite": 1, "shieldhead": 0.8, "anomalocaris": 0.3, "carrion": 1.3, "pellet": 0.6 },
+  "preySize": 0.5,
+  "behaviors": {
+    "wander": { "rate": 0.06 },
+    "banks": { "margin": 80 },
+    "spacing": { "room": 0.3 },
+    "flee": { "radius": 180 },
+    "forage": { "sense": 200, "until": 0.7 },
+    "hunt": { "sense": 220, "hungry": 0.5, "strike": 1 }
+  },
+  "pattern": { "id": "bands", "amount": 9, "size": 0.3, "edge": false },
+  "palettes": {
+    "natural": [
+      { "base": [34, 48, 66], "accent": [18, 60, 36], "fin": [24, 50, 56], "glow": [30, 100, 62] },
+      { "base": [48, 30, 62], "accent": [205, 30, 34], "fin": [36, 40, 56], "glow": [200, 100, 60] }
+    ],
+    "neon": [
+      { "base": [20, 100, 64], "accent": [320, 100, 60], "fin": [40, 100, 62], "glow": [15, 100, 60] },
+      { "base": [170, 100, 56], "accent": [230, 100, 66], "fin": [190, 100, 60], "glow": [170, 100, 55] }
+    ]
+  },
+  "hueDrift": 4
+}

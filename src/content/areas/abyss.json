@@ -1,0 +1,21 @@
+{
+  "id": "abyss",
+  "name": "Abyss",
+  "note": "The deep sea: no daylight, only living lights and a warm glow from cracks in the rock.",
+  "look": "deep",
+  "palette": "neon",
+  "water": { "tint": 0.06, "caustics": 0, "shadow": 0, "current": 0.6 },
+  "floor": [
+    { "type": "gradient", "inner": [224, 72, 19], "mid": [230, 78, 12], "outer": [240, 80, 5], "x": 0.5, "y": 0.5 },
+    { "type": "sand", "color": [264, 66, 27], "strength": 0.55, "size": [120, 260], "density": 1, "edge": 0.2 },
+    { "type": "sand", "color": [200, 90, 22], "strength": 0.55, "size": [90, 200], "density": 0.7, "edge": 0.2 },
+    { "type": "rocks", "color": [230, 35, 9], "vary": 3, "size": [14, 48], "density": 1.6, "shine": 0.03, "shadow": 0.5 },
+    { "type": "cracks", "color": [30, 100, 62], "strength": 0.75, "width": 3.5, "long": [180, 420], "density": 0.55, "branch": 0.14, "glow": 0.9, "halo": [14, 100, 48] },
+    { "type": "specks", "density": 0.9, "size": [1, 3.4] },
+    { "type": "vignette", "color": [240, 80, 1], "strength": 0.6 }
+  ],
+  "flora": { "density": 2, "edge": 0.4, "plants": { "glowfan": 2.6, "glowanemone": 1.8, "tubeworms": 2.6, "glowplate": 0.8 } },
+  "fauna": { "minnow": 24, "moonjelly": 7, "octopus": 1, "eel": 2, "shrimp": 6, "crab": 3 },
+  "eggs": { "minnow": 3, "moonjelly": 2, "shrimp": 2, "crab": 1 },
+  "rare": { "giantsquid": 2, "anglerfish": 1, "gulper": 1, "vampiresquid": 1 }
+}

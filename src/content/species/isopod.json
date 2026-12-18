@@ -1,0 +1,30 @@
+{
+  "id": "isopod",
+  "name": "Giant isopod",
+  "note": "A woodlouse the size of a cat. Walks the mud for years between one dead whale and the next.",
+  "body": "parts",
+  "tags": ["crustacean", "small", "bottom", "scavenger"],
+  "layer": "floor",
+  "depth": 0.1,
+  "shape": { "len": [34, 46] },
+  "move": { "speed": [12, 17], "burst": 2.6, "accel": 4, "turnMax": 2.2, "turnGain": 2, "nerves": 1.2 },
+  "life": { "span": 900, "drain": 0.0026, "clutch": 2, "cooldown": 80, "cap": 8, "floor": 2, "group": [1, 2] },
+  "diet": { "carrion": 1.6, "pellet": 1.2, "plankton": 0.5 },
+  "behaviors": {
+    "wander": { "rate": 0.22 },
+    "banks": { "margin": 40 },
+    "spacing": { "room": 0.6 },
+    "flee": { "radius": 110 },
+    "forage": { "sense": 170, "until": 0.8 },
+    "rest": { "every": 10, "lasts": 7 }
+  },
+  "pattern": { "id": "none" },
+  "palettes": {
+    "natural": [
+      { "base": [270, 16, 60], "accent": [190, 90, 70], "fin": [300, 18, 52], "glow": [190, 100, 68] },
+      { "base": [32, 24, 60], "accent": [180, 90, 68], "fin": [20, 26, 52], "glow": [180, 100, 66] }
+    ],
+    "neon": [{ "base": [285, 100, 70], "accent": [180, 100, 70], "fin": [310, 100, 64], "glow": [190, 100, 62] }]
+  },
+  "hueDrift": 5
+}

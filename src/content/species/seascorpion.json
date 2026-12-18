@@ -1,0 +1,36 @@
+{
+  "id": "seascorpion",
+  "name": "Sea scorpion",
+  "note": "Rows with two broad paddles and grabs with its pincers: the largest jointed animal there has ever been.",
+  "body": "parts",
+  "tags": ["ancient", "crustacean", "medium", "bottom", "hunter"],
+  "layer": "floor",
+  "depth": 0.3,
+  "shape": { "len": [88, 116] },
+  "move": { "speed": [24, 31], "burst": 3.2, "accel": 4, "turnMax": 1.8, "turnGain": 1.8, "nerves": 1 },
+  "life": { "span": 900, "drain": 0.0032, "clutch": 2, "cooldown": 150, "cap": 3, "floor": 1, "group": 1 },
+  "diet": { "trilobite": 1, "shieldhead": 1, "carrion": 1.3, "pellet": 0.8 },
+  "preySize": 0.55,
+  "behaviors": {
+    "wander": { "rate": 0.12 },
+    "banks": { "margin": 50 },
+    "home": { "radius": 190 },
+    "spacing": { "room": 0.4 },
+    "flee": { "radius": 170 },
+    "forage": { "sense": 170, "until": 0.7 },
+    "hunt": { "sense": 200, "hungry": 0.5, "strike": 1 },
+    "rest": { "every": 16, "lasts": 9 }
+  },
+  "pattern": { "id": "bands", "amount": 4, "size": 0.35 },
+  "palettes": {
+    "natural": [
+      { "base": [95, 32, 34], "accent": [52, 55, 52], "fin": [42, 50, 42], "glow": [50, 100, 60] },
+      { "base": [265, 24, 36], "accent": [200, 40, 56], "fin": [210, 34, 42], "glow": [200, 100, 60] }
+    ],
+    "neon": [
+      { "base": [265, 90, 60], "accent": [185, 100, 66], "fin": [185, 100, 56], "glow": [180, 100, 60] },
+      { "base": [95, 100, 50], "accent": [52, 100, 64], "fin": [42, 100, 58], "glow": [50, 100, 62] }
+    ]
+  },
+  "hueDrift": 5
+}

@@ -1,0 +1,11 @@
+{
+  "id": "newcomers",
+  "name": "Newcomers",
+  "order": 50,
+  "help": "When a kind runs low, new ones swim in from outside. A pool started from eggs stays closed: only eggs of a missing kind drift in, hunters last.",
+  "fields": [
+    { "type": "num", "key": "every", "label": "Checks every (seconds)", "min": 1, "max": 60, "step": 1, "def": 4 },
+    { "type": "num", "key": "chance", "label": "Chance each check", "min": 0, "max": 1, "step": 0.05, "def": 0.4 },
+    { "type": "num", "key": "drift", "label": "Chance an egg drifts in", "min": 0, "max": 1, "step": 0.01, "def": 0.06 }
+  ]
+}

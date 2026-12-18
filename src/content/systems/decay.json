@@ -1,0 +1,12 @@
+{
+  "id": "decay",
+  "name": "Decay",
+  "note": "What dies feeds the water again.",
+  "order": 40,
+  "help": "Bodies fall apart into carrion for scavengers, and they and hunting leftovers feed the plankton.",
+  "fields": [
+    { "type": "num", "key": "plankton", "label": "Plankton from each body", "min": 0, "max": 20, "step": 1, "def": 4 },
+    { "type": "num", "key": "carrion", "label": "Carrion from a large body", "min": 0, "max": 12, "step": 1, "def": 5 },
+    { "type": "num", "key": "lasts", "label": "Seconds a body stays", "min": 1, "max": 60, "step": 1, "def": 8 }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "shrimp",
+  "drivers": {
+    "turning": { "kind": "turn", "soft": 0.2 },
+    "idle": { "kind": "sway", "rate": 0.143, "offset": 0, "split": 0.32, "soft": 0.2 },
+    "eating": { "kind": "mood", "rest": 0, "hunt": 0, "feed": 1, "sway": 0, "soft": 0.2 },
+    "pinch": { "kind": "mood", "rest": 0.22, "hunt": 0.7, "feed": 0.45, "sway": 0.12, "soft": 0.12 }
+  },
+  "beat": { "rate": 0.159, "speed": 0.159, "effort": 0 },
+  "water": { "along": 2.4, "side": 6, "carry": 0 },
+  "walk": { "sideways": 0, "spin": 4, "backwards": true },
+  "vary": { "wide": 0, "long": 0, "limbs": 0 },
+  "parts": [
+    { "kind": "legs", "name": "Legs", "role": "limb", "count": 5, "hipFront": 0.109, "hipBack": -0.143, "hipOut": 0.082, "hipTuck": 0.018, "fan": 43.83, "lean": 6.9, "length": 0.26, "stride": 0.1, "step": 0.09, "thick": 0.028 },
+    { "kind": "chains", "name": "Tail", "role": "body", "count": 1, "joints": 5, "drive": [], "ahead": -0.168, "out": 0, "ringAlong": 0, "ringAcross": 0, "rootAt": 180, "rootSpread": 0, "leaveAt": 180, "leaveSpread": 0, "length": 0.46, "thick": 0.19, "tip": 0.086, "drag": 0.3, "hold": 0.25, "loose": 0.35, "bend": 17.2, "curl": 0, "sway": 4, "wave": 51, "swayRate": 0, "current": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0, "steer": -4, "fan": 0.17, "open": 0 },
+    { "kind": "chains", "name": "Feelers", "role": "limb", "count": 2, "joints": 4, "drive": [], "ahead": 0.193, "out": 0, "ringAlong": 0, "ringAcross": 0.024, "rootAt": 0, "rootSpread": 180, "leaveAt": 0, "leaveSpread": 63.25, "length": 1.1, "thick": 0.014, "tip": 0, "drag": 0.18, "hold": 0.12, "loose": 0.5, "bend": 52, "curl": 9, "sway": 8, "wave": 69, "swayRate": 0.32, "current": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0, "steer": 0, "fan": 0, "open": 0 },
+    { "kind": "line", "name": "Eye stalks", "role": "limb", "pair": true, "ahead": 0.168, "out": 0.053, "ahead2": 0.209, "out2": 0.062, "thick": 0.045 },
+    { "kind": "limb", "name": "Claws", "role": "body", "end": "claw", "open": "pinch", "drive": ["turning", "idle", "eating"], "ahead": 0.13, "out": 0.055, "angle": 40.107, "arm": 0.22, "armThick": 0.036, "bend": -48.415, "size": 0.16, "width": 0.28, "odd": 0, "curve": 20, "turn1": -7, "wrist1": -4, "turn2": 6, "wrist2": 3, "turn3": -20, "wrist3": -12 },
+    { "kind": "shape", "name": "Shell", "role": "body", "main": true, "drive": [], "points": [[0.33, 0], [0.21, 0.019], [0.158, 0.07], [0.084, 0.092], [0, 0.1], [-0.084, 0.095], [-0.157, 0.078], [-0.21, 0.029]], "stretchAlong": 0, "stretchAcross": 0, "shift": 0 },
+    { "kind": "oval", "name": "Shine", "role": "light", "detail": true, "drive": [], "ahead": 0.063, "out": 0, "along": 0.088, "across": 0.06, "angle": 0, "stretchAlong": 0, "stretchAcross": 0, "shift": 0 }
+  ]
+}

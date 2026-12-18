@@ -1,0 +1,13 @@
+{
+  "id": "graze",
+  "name": "Graze on plants",
+  "help": "Goes to a plant when hungry and nibbles it. The plant loses a little height and grows back.",
+  "order": 58,
+  "fields": [
+    { "type": "num", "key": "until", "label": "Full at this energy", "min": 0.3, "max": 1.1, "step": 0.01, "def": 0.85, "help": "It stops eating there. 0 is starved, 1 is full." },
+    { "type": "num", "key": "sense", "label": "Finds plants within", "min": 50, "max": 1500, "step": 10, "def": 600, "help": "How far it sees plants it eats, in pool units." },
+    { "type": "num", "key": "bite", "label": "Energy per second", "min": 0.005, "max": 0.2, "step": 0.005, "def": 0.03, "help": "How fast grazing fills it." },
+    { "type": "num", "key": "eats", "label": "Plant eaten per second", "min": 0, "max": 0.1, "step": 0.005, "def": 0.01, "help": "How fast the plant gets shorter. 0: it leaves no trace." },
+    { "type": "ref", "key": "plant", "label": "Plant id, #tag or any", "to": ["plants"], "tags": "plants", "words": ["any", "*"], "def": "any", "help": "Which plants it means. Examples: seagrass, #shelter, any." }
+  ]
+}
