@@ -4,9 +4,11 @@
 # The panel's firmware is released by release.yml, when the version in package.json rises.
 name: site
 
+# Only what the site is built from starts it: a wide list on purpose, because a folder that is missing here fails silently.
 on:
   push:
     branches: [main]
+    paths: ['site/**', 'src/**', 'native/**', 'scripts/**', 'package.json', 'package-lock.json', '.nvmrc', '.github/workflows/site.yml']
   workflow_dispatch:
 
 permissions:

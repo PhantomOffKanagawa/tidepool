@@ -31,7 +31,7 @@ text is `{{t:key}}` in an HTML template (`{{tp:key}}` as paragraphs, `{{ta:key}}
 written into a script.
 
 `--root <dir>` builds from another copy of the repository, `--out <dir>` writes elsewhere. `.github/workflows/site.yml` builds the site
-and publishes it on GitHub Pages on every push to `main`.
+and publishes it on GitHub Pages on a push to `main` that changes what the site is built from.
 
 ## Logo and icons
 

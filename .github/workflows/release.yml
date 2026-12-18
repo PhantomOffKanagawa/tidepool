@@ -15,9 +15,13 @@
 # The job that reads the key uses GitHub's own tools only (gh), and what it fetches is pinned by the build itself.
 name: release
 
+# Only a change to package.json can change the version, so only that starts it. By hand (workflow_dispatch) it tries again
+# after a run that failed.
 on:
   push:
     branches: [main]
+    paths: [package.json]
+  workflow_dispatch:
 
 permissions:
   contents: read

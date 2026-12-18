@@ -46,7 +46,7 @@ Every animal is a jointed skeleton that swims, schools, hunts, eats, lays eggs a
 | `npm run new -- species shark` | Writes a starter file. `--from koi` copies an existing one instead. |
 | `npm run shot -- --sw --area neon --pixels 78x78 --out neon.png` | Takes a screenshot with Chrome or Edge. All options are at the top of `scripts/shot.mjs`. |
 
-The tests run on GitHub for every push and pull request (`.github/workflows/test.yml`).
+The tests run on GitHub for every push and pull request, except one that changes only pictures (`.github/workflows/test.yml`).
 
 How the code fits together, and the format of every kind of content: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). How the project got here: [docs/HISTORY.md](docs/HISTORY.md).
 

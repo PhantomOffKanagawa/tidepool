@@ -2,9 +2,12 @@
 # test/native-host.test.mjs compiles the C++ engine with g++, which ubuntu-latest has, and takes about 35 seconds.
 # It needs the content as tables (native/gen/data.h, not kept in git), which `npm run native` writes. Nothing here needs a browser.
 name: test
+# The tests read the README and the docs too, so only pictures and the license are left out.
 on:
   push:
+    paths-ignore: ['docs/media/**', 'LICENSE']
   pull_request:
+    paths-ignore: ['docs/media/**', 'LICENSE']
 permissions:
   contents: read
 jobs:
