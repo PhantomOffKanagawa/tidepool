@@ -68,6 +68,11 @@ How it's built
 
 Install on a panel
 
+### hero.github
+> The name of a square button with GitHub's mark, for people who cannot see the picture: opens the repository.
+
+The code on GitHub
+
 ### hero.hint
 > In the corner over the water, with a mouse. Fits 50.
 
