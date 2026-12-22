@@ -24,6 +24,7 @@ const ranges = [
   ['speed', 'Speed', 10, 200, 10, 100],
   ['population', 'Population', 20, 300, 10, 120],
   ['brightness', 'Panel brightness', 1, 100, 1, 100],
+  ['floor_brightness', 'Floor brightness', 0, 100, 5, Math.round(device.floor*100)],
   roam,
 ];
 const switches = [['day_and_night','Day and night'], ['smooth_motion','Smooth motion'], ['wrap_around','Wrap around'], ['seasons_and_growth','Seasons and growth']];
@@ -122,7 +123,7 @@ footer small{flex:1;min-width:0;max-height:46px;overflow:auto}
 
 class Preview extends Live {
   picture() {
-    const {data}=this.pool.leds({vivid:device.vivid!==false,floor:device.floor,smooth:this.smooth});
+    const {data}=this.pool.leds({vivid:device.vivid!==false,floor:this.floor??device.floor,smooth:this.smooth});
     this.image.data.set(data);
     this.ctx.putImageData(this.image,0,0);
     this.at=this.pool.time;
@@ -210,8 +211,7 @@ class TidepoolStudio extends HTMLElement {
         <small style="display:block">Each effect shows one reading’s influence before the others combine.</small>
       </div>
       <div class="view" id="Settings" hidden>
-        ${slider(ranges[3])}
-        ${slider(roam)}
+        ${ranges.slice(3).map(slider).join('')}
         <small>0% keeps animals in view. 100% lets them swim one screen past each edge.</small>
         ${switches.map(([k,label])=>`<label>${label}<input id="${k}" type="checkbox"></label>`).join('')}
       </div>
@@ -618,6 +618,7 @@ class TidepoolStudio extends HTMLElement {
       pool.resize(pool.w,pool.h);
     }
     this.syncRoom();
+    this.live.floor=this.value('floor_brightness')/100;
     this.live.canvas.style.filter='brightness('+this.value('brightness')+'%)';
     const now=new Date();
     this.live.smooth=this.value('smooth_motion');
