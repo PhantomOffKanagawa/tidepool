@@ -160,6 +160,7 @@ class TidepoolStudio extends HTMLElement {
   static getConfigForm() {
     return {schema:[{name:'entity',selector:{entity:{domain:'select'}}}, {name:'camera',selector:{entity:{domain:'camera'}}}],computeLabel:f=>f.name==='camera'?'Panel camera (auto-detected)':'Tidepool area (empty for demo)'};
   }
+  pixels=true;
   visits=[];
   waiting = new Map();
   constructor() {
@@ -177,7 +178,7 @@ class TidepoolStudio extends HTMLElement {
         <nav id="quick"><button id="feed">Feed</button><button id="pause">Pause</button><button id="invite">Rare guest</button></nav>
         <div id="poolSliders">${ranges.slice(1,3).map(slider).join('')}</div>
         <small id="hatch"></small>
-        <div class="line">Population by species<button id="portraits" aria-pressed="false">Pixel art</button></div>
+        <div class="line">Population by species<button id="portraits" aria-pressed="true">Pixel art</button></div>
         <div id="species"></div>
         <div class="line">Recent visitors<small id="historyScope"></small></div>
         <div id="visits"></div>
@@ -275,7 +276,7 @@ class TidepoolStudio extends HTMLElement {
     this.stopCamera();
     this.camera=config.camera||config.entity?.replace(/^select\./,'camera.').replace(/_area$/,'_pool_camera');
     this.areaEntity=config.entity;
-    this.pixels=!!config.pixel_art;
+    this.pixels=config.pixel_art!==false;
     this.connectPanel(true);
     this.sync();
   }

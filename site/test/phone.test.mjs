@@ -93,3 +93,17 @@ test('Studio keeps the introduction readable beside the preview or stacks it bel
     }
   } finally { await page.close(); }
 });
+
+test('Studio paints the preview canvas the same color as the rounded card', { skip }, async () => {
+  const page = await chrome();
+  try {
+    await page.size(380, 540, false);
+    await page.open(new URL('../studio/index.html', url).href, 1);
+    const colors = await page.eval(`(() => {
+      const card = document.querySelector('tidepool-studio').shadowRoot.querySelector('ha-card');
+      return [document.documentElement, card].map(el => getComputedStyle(el).backgroundColor);
+    })()`);
+    assert.notEqual(colors[0], 'rgba(0, 0, 0, 0)');
+    assert.equal(colors[0], colors[1]);
+  } finally { await page.close(); }
+});
