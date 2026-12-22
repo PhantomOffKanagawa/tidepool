@@ -559,8 +559,7 @@ class TidepoolCard extends HTMLElement {
           const route=this.route(),order=route.length?route:allAreas;
           this.edit('area',order[(order.indexOf(this.live.area)+1)%order.length]);
         }
-        const dt=Math.min(.08,(t-last)/1000)*this.value('speed')/100;
-        this.live.tick(dt/2);this.live.tick(dt/2);
+        this.live.tick((t-last)/1000,this.value('speed')/100);
         if(!this.panelPrefix&&t-(this.statsAt||0)>500){this.statsAt=t;this.stats()}
       }
       last=t;this.frame=requestAnimationFrame(loop);

@@ -13,9 +13,9 @@ import { check as checkPlant, encode as plantNumbers, floraOf } from './flora.js
 import { fillOf, movePlant, place, residentsOf, roomyOf, scaleOf, standing, tipOf } from './placement.js';
 import { buildOf, drawable, lookRow, relationRows, speciesRows, tableNumbers } from './tables.js';
 
-/** Seconds the page moves the pool on in one step. The engine thinks in steps of THINK and moves the animals smoothly in between. */
+/** Seconds the page moves the pool on in one step. The shared PoolClock schedules fixed 30 Hz ticks and moves the animals smoothly in between. */
 export const STEP = 1 / 60;
-const THINK = 1 / 30, MODES = ['cruise', 'feed', 'hunt', 'ambush', 'rest'], MOST = 64, MOST_PLANTS = 2000, NEVER = -9 /* a plant that no air is too dry for */;
+const MODES = ['cruise', 'feed', 'hunt', 'ambush', 'rest'], MOST = 64, MOST_PLANTS = 2000, NEVER = -9 /* a plant that no air is too dry for */;
 /** The kinds of food the compiled engine knows, in its order. One that is new in src/content is there after `npm run engine`. */
 const FOODS = () => schema.foods.map(id => R.foods.get(id));
 let module = null;
@@ -84,9 +84,15 @@ export class EnginePool {
   tell() { if (!this.area) return; const fresh = this.sync(); this.sendFloor(); this.e.crowd(this.crowd); this.sendAir(); this.sendArea(); this.sendPlants(fresh); }
 
   /* ---- time ---- */
-  step(dt) {
+  step(elapsed, speed = 1) {
+    const ticks = this.e.ticksDue(elapsed, speed), ahead = this.e.ahead();
+    const dt = ticks / 30 + ahead - this.owed;
+    this.owed = ahead;
     this.time += dt; this.sendAir(); if ((this.late -= dt) <= 0) { this.late = .5; this.tell(); }
-    this.e.pace(this.pace); this.owed += dt; while (this.owed >= THINK) { this.owed -= THINK; this.e.step(THINK); this.seen = -1; } this.mirror();
+    this.e.pace(this.pace);
+    for (let i = 0; i < ticks; i++) { this.e.step(); this.seen = -1; }
+    this.mirror();
+    return ticks;
   }
   /** The engine's animals, food, eggs and ripples as the objects that the page knows. */
   mirror() {

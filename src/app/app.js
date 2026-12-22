@@ -27,16 +27,14 @@ export class App {
     const s = this.settings = readHash(), w = this.pool; w.setLifeScale(LIFE[s.life][2]); w.crowd = s.pixels.crowd; w.demo = s.demo; w.sky = s.sky; w.season = s.season; this.setGuests(s.guests, false); this.setNames(s.names, false); this.setNameFor(s.nameFor, false); Object.assign(w.airTarget, s.air); w.settleAir();
     w.area = registries.areas.get(s.area); this.relayout(); w.setArea(w.area);
     if (s.eggs) w.startFromEggs(); else { w.populate(); for (let i = 0; i < 90; i++) w.step(STEP); }
-    let last = performance.now(), acc = 0; const pace = matchMedia('(prefers-reduced-motion: reduce)').matches ? .5 : 1;
+    let last = performance.now(); const pace = matchMedia('(prefers-reduced-motion: reduce)').matches ? .5 : 1;
     this.view.canvas.addEventListener('contextlost', () => { if (!noGpu) setNoGpu(true); }); // the graphics driver gave up: go on without it
     const frame = now => {
       if (noGpu && now - last < 30) { requestAnimationFrame(frame); return; } // 30 pictures a second are enough work for a processor
       const dt = Math.min(.1, (now - last) / 1000), t0 = performance.now(); last = now;
       if (!this.paused) {
         this.pool.pace = pace * this.speed;
-        acc += dt * pace * this.speed; const most = Math.ceil(2 * Math.max(1, this.speed)); let n = 0;
-        while (acc >= STEP && n++ < most) { this.world.step(STEP); acc -= STEP; }
-        if (acc > STEP * 2) acc = 0; // drop time rather than fall ever further behind
+        this.world.step(dt, this.pool.pace);
       }
       const drew = this.render(), ms = performance.now() - t0, r = this.rate; this.governor.frame(ms, dt); if (drew) { r.n++; r.sum += ms; } if (now - r.since >= 500) { r.fps = r.n * 1000 / (now - r.since); r.ms = r.n ? r.sum / r.n : 0; r.n = r.sum = 0; r.since = now; this.events.emit('rate'); }
       requestAnimationFrame(frame); // the work of this picture, not the wait for it: a 30 Hz screen is not a slow one

@@ -16,6 +16,24 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+// One clock for the panel and WebAssembly. Accumulate fractions of a tick
+// rather than passing variable frame times into movement and animal behavior.
+// Keep sub-tick time for interpolation. Drop excess whole ticks on stalls so
+// one expensive picture cannot cause an unbounded catch-up loop.
+struct PoolClock {
+  static constexpr float STEP = 1.f / 30;
+  float fraction = 0;
+  int advance(float elapsed, float pace) {
+    if (!(elapsed > 0 && pace > 0)) return 0;
+    fraction += fminf(elapsed, .1f) * (30 * pace);
+    const int ticks = (int)fraction;
+    fraction -= ticks;
+    const int budget = (int)ceilf(pace);
+    return ticks < budget ? ticks : budget;
+  }
+  float ahead() const { return fraction * STEP; }
+};
+
 struct World;
 struct Glyph;
 
