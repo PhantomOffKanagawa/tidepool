@@ -10,6 +10,18 @@
 #include <string>
 namespace esphome { namespace tidepool {
 
+// A late picture should not force the next one to do twice the work. Keep
+// the fixed tick for ordinary jitter. Use at most 50 ms of elapsed time
+// per step under load, and a second step only for accelerated playback.
+constexpr float FRAME_STEP = 1.f / 30;
+inline float nextStep(float &due, float speed, int taken) {
+  if (due < FRAME_STEP) return 0;
+  if (taken >= (speed > 1 ? 2 : 1)) { due = 0; return 0; }
+  const float dt = (speed <= 1 && due > FRAME_STEP * 1.1f) ? fminf(due, .05f) : FRAME_STEP;
+  due -= dt;
+  return dt;
+}
+
 /** A setting that the panel keeps. Numbers outside least..most are not believed; NAN as usual: not known until somebody says. */
 struct Setting { const char *name; bool text; float usual = 0, least = 0, most = 0; };
 /** Every setting, under the name that stands in the file. A name never changes its meaning: a new meaning gets a new name, and a name that is

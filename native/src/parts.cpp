@@ -220,6 +220,16 @@ void partsDraw(uint8_t *rgb, const Creature &c, int look, float time, float dx, 
   const auto shape = [&](const Pt *p, int n) { if (ink) part.stroke(p, n, thick / 2, true); else part.fill(p, n); };
   const auto mainOutline = [&](int wider, bool fine) { if (sf) spineOutline(*sf, wider, fine); else outlineN = smoothPath(outline, q, around(f, main, 1, q), true); };
   const auto contour = [&](int half, bool fine) { if (sf) spineContour(*sf, half, fine); else { mainOutline(0, true); part.stroke(outline, outlineN, half, true); } };
+#if POOL_SLOW
+  // A small fish casts a soft body silhouette. Avoid rebuilding subpixel
+  // fins and decorative parts for a second pass on the Pico.
+  if (dark && !ring && sf && w < 3 * LED) {
+    spineOutline(*sf, 0, false);
+    part.fill(outline, outlineN);
+    paint(rgb, part, black, opacity);
+    return;
+  }
+#endif
   if (neon && !dark) { const int halo = more(w * 7 / 10, LED * 6 / 5) / 2; if (sf) { mainOutline(halo, false); part.fill(outline, outlineN); } else contour(halo, true); put(c.skin.base, 51); }
   if (glows) { const int halo = more(w * 9 / 10, LED * 5 / 4) / 2; if (sf) { mainOutline(halo, false); part.fill(outline, outlineN); } else contour(halo, true); put(c.skin.fin, 40); }
   mainOutline(0, !sf || !tiny);

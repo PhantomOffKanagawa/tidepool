@@ -23,6 +23,7 @@ for (const [name, check] of [
   ['what a panel kept before there were names is taken over', 'old'],
   ['a damaged file resets nothing that it does not hold, and a text cannot become a setting', 'damaged'],
   ['everything is erased only after the whole countdown, and letting go or a key stops it', 'erase'],
+  ['late frames avoid extra work and accelerated playback stays bounded', 'pacing'],
   ['a pool counts as frozen after the limit and not because the clocks of two cores differ', 'freeze'],
   ['the sun by clock and place rises and sets where it should, north and south', 'sun'],
   ['a day is counted once for each date, also across a restart, and by the hours without a clock', 'days'],

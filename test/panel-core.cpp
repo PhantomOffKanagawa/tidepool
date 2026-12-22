@@ -52,6 +52,21 @@ static void erase() {
   { Erase e; e.step(true, false, false, 500); SURE(e.step(true, false, false, 3000) == 0); SURE(e.step(false, false, false, 20000) == 0); } // pressed again
   { Erase e; e.step(true, false, false, 500); SURE(e.step(false, false, false, 10499) == 1); SURE(e.step(false, false, false, 10500) == -1); SURE(e.step(false, false, false, 10530) == 0); SURE(e.step(true, false, false, 11000) == 0); }
 }
+static void pacing() {
+  float due = .030f;
+  SURE(!nextStep(due, 1, 0) && near(due, .030f, .0001f));
+  due = .034f;
+  SURE(nextStep(due, 1, 0) == FRAME_STEP && due > 0 && due < .001f);
+  due = .042f;
+  SURE(nextStep(due, 1, 0) == .042f && !nextStep(due, 1, 1));
+  due = .067f;
+  SURE(nextStep(due, 1, 0) == .05f && !nextStep(due, 1, 1));
+  due = 5;
+  SURE(nextStep(due, 1, 0) == .05f && !nextStep(due, 1, 1) && due == 0);
+  due = 3.5f * FRAME_STEP;
+  SURE(nextStep(due, 2, 0) == FRAME_STEP && nextStep(due, 2, 1) == FRAME_STEP);
+  SURE(!nextStep(due, 2, 2) && due == 0);
+}
 static void freeze() {
   SURE(!frozen(14000, 0, 15000) && frozen(15001, 0, 15000)); SURE(!frozen(1000, 1005, 15000)); // marked a moment after `now` was read
   SURE(!frozen(5, 0xfffffff0u, 15000) && frozen(15010, 0xfffffff0u, 15000)); // the milliseconds began again
@@ -240,7 +255,7 @@ static void door() {
   const std::string page = std::string(PORTAL_CHOICE) + joinSays(JOIN_NOT_FOUND, false) + PORTAL_CHOICE_END; SURE(page.find("not found") != std::string::npos && page.find("</p><a href=/wifi") != std::string::npos); SURE(page.find("href=/wifi") != std::string::npos && page.find("href=/settings") != std::string::npos && page.find("assword") == std::string::npos && page.size() < 1500);
 }
 int main(int n, char **word) {
-  const std::string which = n > 1 ? word[1] : ""; const struct { const char *name; void (*run)(); } ALL[] = {{"settings", settings}, {"order", order}, {"old", old}, {"damaged", damaged}, {"erase", erase}, {"freeze", freeze}, {"sun", sun}, {"days", days}, {"letters", letters}, {"password", password}, {"code", code}, {"screens", screens}, {"volume", volume}, {"hotspot", hotspot}, {"names", names}, {"door", door}};
+  const std::string which = n > 1 ? word[1] : ""; const struct { const char *name; void (*run)(); } ALL[] = {{"settings", settings}, {"order", order}, {"old", old}, {"damaged", damaged}, {"erase", erase}, {"pacing", pacing}, {"freeze", freeze}, {"sun", sun}, {"days", days}, {"letters", letters}, {"password", password}, {"code", code}, {"screens", screens}, {"volume", volume}, {"hotspot", hotspot}, {"names", names}, {"door", door}};
   if (which == "matrix" && n > 2) { Qr q; if (!q.make(word[2], n > 3 ? atoi(word[3]) : -1)) return 1; for (int y = 0; y < Qr::DOTS; y++) { for (int x = 0; x < Qr::DOTS; x++) putchar(q.dark(x, y) ? '#' : '.'); putchar('\n'); } return 0; }
   bool ran = false; for (const auto &c : ALL) if (which == c.name) { c.run(); ran = true; } if (!ran) { printf("no such check: %s\n", which.c_str()); return 1; } if (!wrong) printf("%s: fine\n", which.c_str()); return wrong ? 1 : 0;
 }
