@@ -148,7 +148,7 @@ function hatchTime(sensor){
   return 'Next egg hatches in '+duration.filter(Boolean).join(' ');
 }
 
-class TidepoolStudio extends HTMLElement {
+class TidepoolCard extends HTMLElement {
   static getStubConfig(hass) {
     const found = Object.keys(hass?.states || {}).filter(k => /^select\..+_area$/.test(k) &&
       hass.states[k.replace(/_area$/,'_rare_guests_come')]);
@@ -170,7 +170,7 @@ class TidepoolStudio extends HTMLElement {
     const root = this.attachShadow({mode:'open'});
     this.el = id => root.getElementById(id);
     root.innerHTML = `<style>${css}</style><ha-card>
-      <header><span><ha-icon icon="mdi:waves"></ha-icon>Tidepool Studio</span><small id="status"></small></header>
+      <header><span><ha-icon icon="mdi:waves"></ha-icon>Tidepool</span><small id="status"></small></header>
       <section><button id="pool" aria-label="Feed preview"><img id="frame" alt="Panel snapshot" hidden></button><div>
         <small id="mode">Simulation</small><h2 id="name"></h2><div id="count"></div><small id="season"></small><div id="guest"></div>
       </div></section>
@@ -702,6 +702,6 @@ class TidepoolStudio extends HTMLElement {
   }
 }
 if(!customElements.get('tidepool-studio')){
-  customElements.define('tidepool-studio',TidepoolStudio);
-  (window.customCards??=[]).push({type:'tidepool-studio',name:'Tidepool Studio',description:'Preview habitats and care for your LED pool.'});
+  customElements.define('tidepool-studio',TidepoolCard);
+  (window.customCards??=[]).push({type:'tidepool-studio',name:'Tidepool Card',description:'View your Tidepool panel, feed animals and manage habitats and room sensors.'});
 }

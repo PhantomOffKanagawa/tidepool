@@ -98,7 +98,7 @@ aside>.tabs{gap:16px}
 @media (max-width:1180px){body{grid-template-columns:216px 1fr 312px}aside>.tabs{gap:12px}.options label{font-size:0;gap:0}.options :is(select,input){font-size:13px}}
 @media (max-width:860px){html,body{height:auto}body{display:flex;flex-direction:column;overflow:auto}header{flex-wrap:wrap;padding:10px 16px}.options{margin:0;gap:8px 14px;flex-wrap:wrap}.options label{font-size:13px;gap:8px}main{order:1;grid-template-rows:44px calc(96vw + 48px) auto;width:100%}.room{padding-bottom:48px}dialog .columns{columns:1}#tree,#setup,#variants{max-height:none}aside{order:2;width:100%;border-left:0}nav{order:3;width:100%;border-right:0;border-top:1px solid var(--line)}footer{grid-template-columns:140px 1fr}footer .transport{grid-row:2}#speeds{grid-row:3;justify-self:stretch}.lane small{display:none}.segments button{flex:1;justify-content:center}button,.segments button{min-height:36px}button.icon{width:40px}.tools button{font-size:0;gap:0}.segments button{padding:0 6px}#list{max-height:60vh}kbd{display:none}}
 
-/* Studio portraits at their actual card size and an integer zoom. */
+/* Card portraits at their actual card size and an integer zoom. */
 #portraitGallery{width:min(1160px,calc(100% - 24px));padding:0;overscroll-behavior:contain}
 .portraitTools{position:sticky;top:0;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--side)}
 .portraitTools div{margin-right:auto}

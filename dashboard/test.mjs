@@ -12,6 +12,9 @@ try{
   const page=await browser.newPage({viewport:{width:360,height:800}});
   await page.goto(new URL('preview.html',import.meta.url).href);
   await page.waitForFunction(()=>document.querySelector('tidepool-studio')?.live);
+  const {name}=createRequire(import.meta.url)('../hacs.json');
+  assert.equal(await page.evaluate(()=>window.customCards.find(e=>e.type==='tidepool-studio').name),name);
+  assert.equal(await page.locator('tidepool-studio header span').first().textContent(),'Tidepool');
   await page.evaluate(async()=>{
     const ok=(condition,desc)=>{if(!condition)throw Error(desc)};
     const c=document.querySelector('tidepool-studio'),el=id=>c.el(id);

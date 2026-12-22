@@ -1,4 +1,4 @@
-# Tidepool Studio
+# Tidepool Card
 
 [Add to Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=PhantomOffKanagawa&repository=tidepool&category=plugin) · [Try the interactive card](https://phantomoffkanagawa.github.io/tidepool/welcome/#studio)
 
@@ -6,7 +6,7 @@
 
 1. Install Tidepool 1.2 or newer for all features on your Cosmic Unicorn. Add the panel to Home Assistant through ESPHome.
 2. Follow the link above to add the custom repository. Alternatively, use `https://github.com/PhantomOffKanagawa/tidepool` under Marketplace custom repositories and choose **Dashboard**.
-3. Download **Tidepool Studio**, refresh your browser, then edit your dashboard and choose **Add card → Tidepool Studio**.
+3. Download **Tidepool Card**, refresh your browser, then edit your dashboard and choose **Add card → Tidepool Card**.
 4. With one panel, the card detects the **Area** and **Pool camera** entities. Otherwise select the panel’s Area entity. You can pick the camera separately if you renamed it. Keep the standard shared ESPHome prefix for controls. Leaving Area blank runs a demo.
 
 For a manual installation, download [tidepool-studio.js](https://github.com/PhantomOffKanagawa/tidepool/releases/latest/download/tidepool-studio.js), copy it to Home Assistant’s `www` folder and register `/local/tidepool-studio.js` as a JavaScript module in dashboard resources. Use only one installation method.
@@ -28,6 +28,6 @@ The **Species counts** sensor follows the options of **Call an animal**, excludi
 
 ## Local checks
 
-Run `npm run dev` and open `/qa?portraits` on the local server to check all species at their Studio size and at 4× on light or dark backgrounds. The **Pixel art** button on the QA page opens the same gallery.
+Run `npm run dev` and open `/qa?portraits` on the local server to check all species at their card size and at 4× on light or dark backgrounds. The **Pixel art** button on the QA page opens the same gallery.
 
 Run `node dashboard/build.mjs` from the project root and open `dashboard/preview.html`. Run `node dashboard/test.mjs` with Playwright Core and Chromium available. Run `node --test test/pool-snapshot.test.mjs` with Node 22 and a C++17 compiler for the frame checks.

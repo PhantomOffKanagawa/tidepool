@@ -8,7 +8,7 @@ https://phantomoffkanagawa.github.io/tidepool/. Every page works at a sub-path l
 - `dist/install/`: the install guide for a panel (`src/install/`): Wi-Fi over USB (Improv), the panel's log, and its settings over
   USB (`native/USB.md`), all on one serial connection (`serial.js`, `settings.js`; tested against a simulated panel in `test/`).
 - `dist/studio/` contains the interactive Home Assistant card embedded in the welcome page.
-- `dist/qa/` includes the pool checks and the Studio portrait gallery at `qa/?portraits`.
+- `dist/qa/` includes the pool checks and the card portrait gallery at `qa/?portraits`.
 - `dist/brand/`: the logo and the icon options.
 - `dist/manifest.webmanifest`, `dist/sw.js`, `dist/icons/`: what makes it an app that works offline (`pwa.mjs`).
 - `site/index.html`: the welcome page for opening from disk, pointing into `dist/`.
@@ -23,7 +23,7 @@ cd site && npm test                  # after the build: some tests read site/dis
 ```
 
 The site workflow builds and tests pull requests before merge. Only main deploys to Pages.
-The Studio test follows the welcome iframe, checks its script against the filename in
+The card test follows the welcome iframe, checks its script against the filename in
 `hacs.json`, and compares its bytes with a fresh `npm run build:studio` from the same checkout.
 Run `node --test site/test/studio.test.mjs` after building the site to check just the preview.
 A signed release may still be awaiting approval when Pages deploys.

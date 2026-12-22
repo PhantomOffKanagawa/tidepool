@@ -55,7 +55,7 @@ export const sprites={
   vampiresquid:'     pp/  a pppp a/  appaappa/   peppep/   pppppp/  pspspspp/ ppapspsapp/ p  p  p  p',
   giantsquid:'     pp/    papp/   ppaapp/    pppp/    eppe/    ssss/   p pp p/  p  p   p/  p      p/ p        p'
 };
-// Tuned at 14 × 10 pixels for contrast on both Studio backgrounds.
+// Tuned at 14 × 10 pixels for contrast on both card backgrounds.
 const portraitColors={
   trilobite:{p:'#b47a50',s:'#633e35',a:'#f2c489'},
   shieldhead:{p:'#5399ac',s:'#285379',a:'#a5dcdf'},
