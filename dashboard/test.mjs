@@ -62,9 +62,9 @@ try{
     ok(el('species').textContent==='Tang12Koi3'&&el('count').textContent==='15 animals','panel counts by species');
     ok(el('visits').textContent==='Sea turtle  ·  Moon jelly','recent guest order');
     ok(!el('routeBox').hidden,'custom settings available');
-    ok(!el('species').querySelector('canvas'),'text population layout');
+    ok(el('species').querySelectorAll('canvas').length===2,'portraits enabled by default');
     el('portraits').click();
-    ok(el('species').querySelectorAll('canvas').length===2,'portrait population layout');
+    ok(!el('species').querySelector('canvas'),'switch to text population layout');
     el('portraits').click();
     el('orderMode').click();
     const [,pond,reef]=el('strip').children;
@@ -217,6 +217,7 @@ try{
     }};
     for(const pixel_art of [false,true]){
       c.setConfig({entity:'select.test_area',pixel_art});
+      if(!!c.el('species').querySelector('canvas')!==pixel_art)throw Error('pixel_art preference');
       const view=c.el('Pool');
       if(view.scrollHeight>view.clientHeight||view.scrollWidth>view.clientWidth||c.el('species').children.length!==6||c.el('visits').textContent!=='Moon jelly')throw Error('population layout');
     }

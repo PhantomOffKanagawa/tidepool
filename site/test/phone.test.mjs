@@ -73,3 +73,37 @@ test('under the lit panel every control takes touches, all through the plateau',
   } finally { await page.close(); }
   assert.deepEqual(bad, []);
 });
+
+test('Studio keeps the introduction readable beside the preview or stacks it below the title', { skip }, async () => {
+  const page = await chrome();
+  try {
+    await page.size(1024, 905, false);
+    await page.open(url + '#studio', 1);
+    for (const width of [360, 700, 761, 838, 861, 900, 1024, 1280, 1600]) {
+      await page.size(width, 905, false);
+      const layout = await page.eval(`(() => {
+        const box = selector => document.querySelector('#studio ' + selector).getBoundingClientRect();
+        const copy = box('.studio-copy'), frame = box('iframe'), title = box('h2');
+        return { text: copy.width, card: frame.width, right: frame.right, left: frame.left,
+          clear: title.bottom <= copy.top && (copy.right <= frame.left || copy.bottom <= frame.top) };
+      })()`);
+      const message = width + 'px: ' + JSON.stringify(layout);
+      assert.ok(layout.text >= 280 && layout.card >= 280, message);
+      assert.ok(layout.clear && layout.left >= 0 && layout.right <= width, message);
+    }
+  } finally { await page.close(); }
+});
+
+test('Studio paints the preview canvas the same color as the rounded card', { skip }, async () => {
+  const page = await chrome();
+  try {
+    await page.size(380, 540, false);
+    await page.open(new URL('../studio/index.html', url).href, 1);
+    const colors = await page.eval(`(() => {
+      const card = document.querySelector('tidepool-studio').shadowRoot.querySelector('ha-card');
+      return [document.documentElement, card].map(el => getComputedStyle(el).backgroundColor);
+    })()`);
+    assert.notEqual(colors[0], 'rgba(0, 0, 0, 0)');
+    assert.equal(colors[0], colors[1]);
+  } finally { await page.close(); }
+});

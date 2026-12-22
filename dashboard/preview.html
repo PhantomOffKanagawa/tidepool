@@ -3,7 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tidepool Studio</title>
 <style>
-body{margin:0;background:transparent;--primary-text-color:#ebf8fc;--secondary-text-color:#aac1cc;--card-background-color:#182730;--primary-color:#41b9d8;--text-primary-color:#092433;color-scheme:dark}
+/* Match the iframe canvas to the card behind its antialiased corners. */
+:root{color-scheme:dark;--card-background-color:#182730;background:var(--card-background-color)}
+body{margin:0;background:transparent;--primary-text-color:#ebf8fc;--secondary-text-color:#aac1cc;--primary-color:#41b9d8;--text-primary-color:#092433}
 tidepool-studio{max-width:430px;margin:auto;--ha-card-border-radius:18px;--studio-height:min(100dvh,568px)}
 </style>
 <tidepool-studio></tidepool-studio>
