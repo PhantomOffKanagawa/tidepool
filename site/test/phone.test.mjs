@@ -107,3 +107,25 @@ test('Studio paints the preview canvas the same color as the rounded card', { sk
     assert.equal(colors[0], colors[1]);
   } finally { await page.close(); }
 });
+
+test('Welcome feed hint fits between the install link and area button', { skip }, async () => {
+  const page = await chrome();
+  try {
+    await page.size(875, 905, false);
+    await page.open(url, 1);
+    for (const width of [875, 838, 761, 900, 1024, 1280]) {
+      await page.size(width, 905, false);
+      await wait(100);
+      const layout = await page.eval(`(() => {
+        const rect = s => document.querySelector(s).getBoundingClientRect();
+        const hint = rect('.hero .slot .hint');
+        return { visible: hint.width > 0, height: hint.height,
+          left: hint.left - rect('.hero .cta a:last-of-type').right,
+          right: rect('#nextArea').left - hint.right };
+      })()`);
+      const message = width + 'px ' + JSON.stringify(layout);
+      if (width >= 900) assert.ok(layout.visible, message);
+      if (layout.visible) assert.ok(layout.left >= 16 && layout.right >= 11 && layout.height <= 40, message);
+    }
+  } finally { await page.close(); }
+});
