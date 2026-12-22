@@ -19,6 +19,7 @@ class Tidepool : public Component, public Panel {
   /** Newer versions (newer.cpp). updates: ESPHome's Update and what installs for it. update_address: where they are announced has changed.
    *  look_for_newer: now, while the pool lives. install_begins, install_failed: what ESPHome says of a version that is fetched. */
   void updates(http_request::HttpRequestUpdate *entity, http_request::OtaHttpRequestComponent *install); void update_address(const std::string &address);
+  std::string check_status = "Not checked yet";
   void look_for_newer(); void install_begins(); void install_failed(); void refused_before();
  protected:
   void restart() override; void forget() override; void said(char level, const char *text) override;
