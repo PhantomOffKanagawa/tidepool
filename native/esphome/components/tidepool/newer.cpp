@@ -47,14 +47,20 @@ void Tidepool::updates(http_request::HttpRequestUpdate *entity, http_request::Ot
  *  never opens an encrypted connection of the large kind while the pool lives. */
 void Tidepool::update_address(const std::string &address) { if (newer_) newer_->set_source_url(!strncmp(address.c_str(), "http://", 7) ? address.c_str() : "http://update.invalid/none.json"); }
 void Tidepool::look_for_newer() {
-  const std::string at = kept_text("updates"); if (at.empty() || !newer_ || !network::is_connected() || newer_->state == update::UPDATE_STATE_INSTALLING || away()) return;
+  const std::string at = kept_text("updates");
+  if (!newer_ || at.empty()) { check_status = "Update address not set"; return; }
+  if (!network::is_connected()) { check_status = "Check failed: Wi-Fi disconnected"; return; }
+  if (newer_->state == update::UPDATE_STATE_INSTALLING) { check_status = "Installing"; return; }
+  if (away()) { check_status = "Pool busy: try again"; return; }
+  check_status = "Checking";
   const int room = rp2040.getFreeHeap(), needs = (int) updateNeeds(at.c_str());
-  if (room < needs) { ESP_LOGW(TAG, "Only %d bytes of memory are free, and looking for a newer version takes %d: not looking", room, needs); return; }
+  if (room < needs) { check_status = "Check failed: insufficient free memory"; ESP_LOGW(TAG, "Only %d bytes of memory are free, and looking for a newer version takes %d: not looking", room, needs); return; }
   if (strncmp(at.c_str(), "https:", 6)) { newer_->update(); return; } // a plain address: ESPHome reads the file that announces the version
   Release r; char why[120] = ""; int least = room; const uint32_t began = millis(); const int found = newerLook(at.c_str(), r, why, sizeof why, least);
-  if (found < 0) { ESP_LOGW(TAG, "Could not look for a newer version: %s", why); return; }
+  if (!found) { check_status = "Check failed: release not found (404)"; return; }
+  if (found < 0) { check_status = std::string("Check failed: ") + why; ESP_LOGW(TAG, "Could not look for a newer version: %s", why); return; }
   update::UpdateInfo &info = newer_->*reach(Found()); const bool had = newer_->state == update::UPDATE_STATE_AVAILABLE;
-  info.current_version = ESPHOME_PROJECT_VERSION; info.latest_version = found ? r.version : ESPHOME_PROJECT_VERSION; info.title = "Tidepool"; info.md5.clear(); info.firmware_url = found ? r.update : ""; info.has_progress = false;
+  info.current_version = ESPHOME_PROJECT_VERSION; info.latest_version = r.version; info.title = "Tidepool"; info.md5.clear(); info.firmware_url = r.update; info.has_progress = false;
   const bool is = info.latest_version != info.current_version; newer_->*reach(State()) = is ? update::UPDATE_STATE_AVAILABLE : update::UPDATE_STATE_NO_UPDATE; newer_->publish_state();
   ESP_LOGI(TAG, "Looked for a newer version in %u ms: %d bytes of memory were free before, %d during, %d are after; %s%s", (unsigned) (millis() - began), room, least, (int) rp2040.getFreeHeap(), found ? "the latest is " : "none is published there", found ? r.version : "");
   if (is && !had) newer_->get_update_available_trigger()->trigger(info);

@@ -13,6 +13,18 @@ For the LED panel with ESPHome, once it is a gift and out of reach of a USB cabl
 
 **The rule:** what is only numbers goes into a pack; what is new code needs a system update. New code is a new kind of floor layer, behavior, pool rule, body part or control. An area, an animal or a plant made of the existing parts never needs one.
 
+## Checking from Home Assistant
+
+Starting with firmware 1.2.1, open the panel’s ESPHome device and press **Check for updates**.
+The native **Update** entity’s check command follows the same path. Both use the configured
+**Update address**. The automatic six-hour check continues to run.
+
+Read **Firmware check** under Diagnostics for the result. If the check failed, **Update** can
+still show the previous result. Check Wi-Fi and the update address, then try again.
+A check never installs firmware. Choose **Install** on **Update** separately. Updating the
+Marketplace card does not change the firmware. Older panels need their existing update path
+or a USB firmware installation to gain these controls.
+
 ## The pack
 One file, `pool.pack`, written from the same content as today (`scripts/native/export.mjs`).
 - **Head**: format number, the list of things it needs from the engine (layers, behaviors, parts), name, version, size, checksum, signature.
