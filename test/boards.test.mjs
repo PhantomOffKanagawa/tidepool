@@ -151,3 +151,24 @@ it('tap feeding targets the requested cell and ignores malformed positions', asy
   assert.notEqual(b, before);
   assert.notEqual(a,b);
 });
+
+it('Studio counts, visitors, rotation order and optional habitat fade', async t=>{
+  if(none)return t.skip('no C++ compiler');
+  const simulate=async fade=>{
+    const result=await run(panel,'hotspot','-','9','-','3','run','1000','census',
+      'rotation','reef,unknown,pond','fade',fade,'advance','run','150','census',
+      'run','1100','guest','run','600','census','advance','run','1000','census',
+      'advance','run','1000','census');
+    assert.equal(result.code,0,result.all);
+    return [...result.out.matchAll(/^census (\w+) (\d+) ([\d,]+) ([\w,]+) (\d+)/gm)]
+      .map(([,area,total,counts,visits,light])=>({area,total:+total,counts:counts.split(',').map(Number),visits,light:+light}));
+  };
+  const normal=await simulate('off'),fade=await simulate('on');
+  assert.deepEqual(normal.map(row=>row.area),['neon','reef','reef','pond','reef']);
+  assert.ok(normal[0].total>0);
+  assert.equal(normal[0].counts.reduce((a,b)=>a+b,0),normal[0].total);
+  assert.notEqual(normal[2].visits,'none');
+  assert.ok(normal[3].visits.includes(normal[2].visits));
+  assert.ok(fade[1].light<normal[1].light/2);
+  assert.equal(fade[2].light,normal[2].light);
+});

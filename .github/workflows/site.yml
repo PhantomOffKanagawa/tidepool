@@ -9,13 +9,15 @@ on:
   push:
     branches: [main]
     paths: ['dashboard/**', 'site/**', 'src/**', 'native/**', 'scripts/**', 'package.json', 'package-lock.json', '.nvmrc', '.github/workflows/site.yml']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -39,7 +41,8 @@ jobs:
       # after the build: the tests read the built pages (their words, and phones in the runner's Chrome)
       - run: npm test
         working-directory: site
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site/dist
 

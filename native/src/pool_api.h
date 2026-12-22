@@ -136,6 +136,8 @@ class Pool {
    *  between two steps; below 0 exactly the last step. */
   uint8_t *picture(float ahead = -1);
   /** How many animals there are; and animal number i of them, false when there are fewer. */
+  // One pass over the same animals as animals(), in kind() order.
+  void census(uint16_t *counts, int capacity) const;
   int animals() const; bool animal(int i, PoolAnimal &to) const;
   PoolAir air() const;
   /** Seconds until the next egg hatches, -1: there is none. */

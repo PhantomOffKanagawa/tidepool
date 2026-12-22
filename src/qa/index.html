@@ -17,6 +17,7 @@
     <label>Screen <select id="screen"></select></label>
     <label>Length <select id="minutes"></select></label>
     <label title="The same number always gives the same pool">Pool no. <input id="seed" type="number" min="1" max="9999"></label>
+    <button id="bPortraits" aria-haspopup="dialog" aria-controls="portraitGallery">Pixel art</button>
     <button id="bKeys" class="icon" title="Every key (?)" aria-label="Every key"><svg viewBox="0 0 16 16"><rect x="1.5" y="4" width="13" height="8" rx="1.5"/><path d="M4.5 6.7h.01M7 6.7h.01M9.5 6.7h.01M11.7 6.7h.01M5.5 9.5h5"/></svg></button>
   </div>
 </header>
@@ -61,6 +62,15 @@
   <div id="list" role="tabpanel"></div>
   <form id="note"><textarea id="words" rows="2" maxlength="1000" placeholder="What looks wrong at this moment?" aria-label="Note about this moment"></textarea><div><span id="about"></span><span class="segments" id="verdict" role="group" aria-label="Verdict"></span><button>Add note</button></div></form>
 </aside>
+<dialog id="portraitGallery" aria-labelledby="portraitTitle">
+  <div class="portraitTools">
+    <div><h2 id="portraitTitle">Studio pixel art</h2><p id="portraitCount"></p></div>
+    <input id="portraitSearch" type="search" placeholder="Find a species" aria-label="Find a species">
+    <button id="portraitLight" aria-pressed="false">Light background</button>
+    <form method="dialog"><button>Close</button></form>
+  </div>
+  <div id="portraitGrid"></div>
+</dialog>
 <dialog id="keys" aria-label="Keys"></dialog>
 <script>/*SCRIPT*/</script>
 </body>

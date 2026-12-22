@@ -1,6 +1,8 @@
+import {effects,census,paintCensus,speciesName} from './ecology.js';
 import { Live, areas, loadEngine, device } from '../site/src/pools.js';
 
 const habitats = areas().filter(a => a.panel);
+const allAreas=habitats.map(a=>a.id);
 const thumbnails = new Map();
 const ready = loadEngine();
 const tabs=['Pool','Habitats','Room','Settings'];
@@ -56,10 +58,37 @@ nav{gap:4px}nav button{flex:1;padding:7px 2px;font-size:13px}
 #tabs button:hover{background:var(--foam);box-shadow:none;color:inherit}
 #tabs button[aria-pressed=true]{box-shadow:inset 0 -2px var(--sea);color:var(--sea)}
 .view{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable;padding:4px 2px 8px 0}
-#quick{margin:8px 0}
+#quick{margin:5px 0 7px}
+#poolSliders{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#poolSliders label{display:grid;grid-template-columns:1fr auto;gap:0;font-size:13px;min-width:0}
+#poolSliders input{grid-area:2/1/3/3;width:100%;margin:0;max-width:none;height:24px}
+#poolSliders output{min-width:0;color:var(--muted)}
+#hatch:empty{display:none}
+#hatch:not(:empty){display:block;margin-top:3px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0 4px;font-size:13px;font-weight:550}
+.line button{min-height:30px;font-size:12px;padding:5px 10px;border-radius:16px;color:var(--muted);background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.line button[aria-pressed=true]{background:var(--foam);color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea)}
+#customRoute{display:flex;gap:4px;align-items:center;border-radius:20px;background:var(--foam);padding:3px}
+#customRoute button{flex:1;background:transparent;border-radius:18px;min-height:32px;padding:4px 6px;font-size:13px;color:inherit}
+#customRoute [aria-pressed=true]{background:var(--sea);color:var(--text-primary-color,#fff)}
+#routeInfo{display:flex;align-items:center;justify-content:space-between;min-height:34px;gap:6px}
+#routeSummary{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#allAreas{background:none;color:var(--sea);padding:0 4px;min-height:34px;font-size:12px;white-space:nowrap}
+#species{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;font-size:13px;color:var(--muted)}
+#species div{display:flex;align-items:center;gap:6px;min-height:27px;border-bottom:1px solid var(--line);color:var(--primary-text-color,#163645)}
+#species span{overflow-wrap:anywhere}
+#species b{margin-left:auto;font-weight:550;font-variant-numeric:tabular-nums}
+#species canvas{width:28px;height:20px;flex:none}
+#visits{font-size:13px;color:var(--muted);line-height:1.6}
+#fadeRow{min-height:34px;font-size:13px}
+#strip .badge{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:23px;height:23px;border:1px solid #ffffffb3;border-radius:50%;font-weight:650;background:var(--sea);color:var(--text-primary-color,#fff);box-shadow:0 1px 4px #0008}
+#strip .badge:empty{background:#0c1b2477}
+#strip:not(.ordering) .badge{display:none}
+#tiles summary{min-height:62px}
+
 #strip{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));padding:5px 0}
-#strip button{padding:5px;border-radius:12px;font-size:12px;background:none;align-self:stretch}
-#strip img{border-radius:8px;margin-bottom:4px}
+#strip button{position:relative;padding:5px;border-radius:12px;font-size:12px;background:none;align-self:stretch}
+#strip img{aspect-ratio:1;border-radius:8px;margin-bottom:4px}
 #strip button[aria-pressed=true]{background:var(--foam);box-shadow:inset 0 0 0 2px var(--sea)}
 label{min-height:42px}
 input{accent-color:var(--sea);cursor:pointer}
@@ -85,13 +114,10 @@ summary output{font-weight:500}
 #Settings input:checked::before{transform:translateX(16px)}
 input:disabled{opacity:.45;cursor:default}
 #Settings label{border-bottom:1px solid var(--line)}
-footer{height:56px;gap:5px;border-top:1px solid var(--line)}
+footer{height:36px;gap:5px;border-top:1px solid var(--line)}
 footer small{flex:1;min-width:0;max-height:46px;overflow:auto}
-footer button{padding-inline:10px;font-size:13px}
-#reset{background:none;color:var(--sea)}
-#apply{background:var(--sea);color:var(--text-primary-color,#fff)}
 #error{color:var(--error-color,#b33);max-height:40px;overflow:auto}
-@media(max-height:630px){section{height:100px}header{height:40px}footer{height:48px}}
+@media(max-height:630px){section{height:100px}header{height:40px}footer{height:32px}}
 `;
 
 class Preview extends Live {
@@ -101,6 +127,24 @@ class Preview extends Live {
     this.ctx.putImageData(this.image,0,0);
     this.at=this.pool.time;
   }
+}
+
+function roomReading(k,raw,unit){
+  if(raw==null||raw===''||!Number.isFinite(Number(raw)))return '—';
+  const digits=k==='temperature'||k==='fine_dust'?1:0;
+  const value=Number(Number(raw).toFixed(digits));
+  return value+(unit==='%'?'%':unit?' '+unit:'');
+}
+
+function hatchTime(sensor){
+  const value=Number(sensor?.state);
+  const scale={h:3600,min:60,s:1,ms:0.001,d:86400}[sensor?.attributes?.unit_of_measurement];
+  const seconds=Math.round(value*scale);
+  if(!Number.isFinite(seconds)||value<0||!sensor.state)return '';
+  if(seconds<1)return 'Next egg hatching now';
+  const hours=Math.floor(seconds/3600),minutes=Math.floor(seconds/60)%60;
+  const duration=hours?[hours+' h',minutes&&minutes+' min']:[minutes&&minutes+' min',seconds%60&&seconds%60+' s'];
+  return 'Next egg hatches in '+duration.filter(Boolean).join(' ');
 }
 
 class TidepoolStudio extends HTMLElement {
@@ -116,6 +160,7 @@ class TidepoolStudio extends HTMLElement {
   static getConfigForm() {
     return {schema:[{name:'entity',selector:{entity:{domain:'select'}}}, {name:'camera',selector:{entity:{domain:'camera'}}}],computeLabel:f=>f.name==='camera'?'Panel camera (auto-detected)':'Tidepool area (empty for demo)'};
   }
+  visits=[];
   waiting = new Map();
   constructor() {
     super();
@@ -130,17 +175,29 @@ class TidepoolStudio extends HTMLElement {
       <nav id="tabs" aria-label="Tidepool views">${tabs.map(t=>`<button aria-controls="${t}">${t}</button>`).join('')}</nav>
       <div class="view" id="Pool">
         <nav id="quick"><button id="feed">Feed</button><button id="pause">Pause</button><button id="invite">Rare guest</button></nav>
-        ${ranges.slice(1,3).map(slider).join('')}
+        <div id="poolSliders">${ranges.slice(1,3).map(slider).join('')}</div>
         <small id="hatch"></small>
+        <div class="line">Population by species<button id="portraits" aria-pressed="false">Pixel art</button></div>
+        <div id="species"></div>
+        <div class="line">Recent visitors<small id="historyScope"></small></div>
+        <div id="visits"></div>
       </div>
       <div class="view" id="Habitats" hidden>
         ${slider(tour)}
-        <small>Set to zero to stay in one habitat.</small><div id="strip"></div>
+        <div id="routeBox">
+          <div id="customRoute" role="group" aria-label="Habitat selection">
+            <button id="visitNow" aria-pressed="true">Visit now</button>
+            <button id="orderMode" aria-pressed="false">Set order</button>
+          </div>
+          <div id="routeInfo"><small id="routeSummary" aria-live="polite"></small><button id="allAreas">Use all</button></div>
+        </div>
+        <div id="strip"></div>
+        <label id="fadeRow">Fade in on change<input type="checkbox" id="habitat_fade"></label>
       </div>
       <div class="view" id="Room" hidden>
         <div id="tiles">${room.map(([k,label,min,max,step,,,,tip])=>`
           <details class="tile" name="reading">
-            <summary><ha-icon icon="mdi:${icons[k]}"></ha-icon><span>${label}<small id="${k}Summary"></small></span><output id="${k}Value"></output></summary>
+            <summary><ha-icon icon="mdi:${icons[k]}"></ha-icon><span>${label}<small id="${k}Summary"></small><span class="effect" id="${k}Effect"></span></span><output id="${k}Value"></output></summary>
             <div class="controls">
             <button id="${k}Info"></button>
             <select id="${k}Source" aria-label="${label} sensor"></select>
@@ -149,6 +206,7 @@ class TidepoolStudio extends HTMLElement {
             <small>${tip}</small>
           </div></details>`).join('')}</div>
         <small id="day"></small>
+        <small style="display:block">Each effect shows one reading’s influence before the others combine.</small>
       </div>
       <div class="view" id="Settings" hidden>
         ${slider(ranges[3])}
@@ -156,14 +214,15 @@ class TidepoolStudio extends HTMLElement {
         <small>0% keeps animals in view. 100% lets them swim one screen past each edge.</small>
         ${switches.map(([k,label])=>`<label>${label}<input id="${k}" type="checkbox"></label>`).join('')}
       </div>
-      <footer><small id="hint"></small><button id="reset">Reset</button><button id="apply">Apply</button></footer>
+      <footer><small id="hint"></small></footer>
       <div role="alert" id="error"></div></ha-card>`;
     for(const b of this.el('tabs').children)b.onclick=()=>this.selectTab(b.textContent);
     this.selectTab('Pool');
     for(const [k] of room){
       this.el(k).oninput=e=>{
-        if(this.canEditReading(k))this.edit(k,e.target.valueAsNumber);
+        if(this.canEditReading(k))this.edit(k,e.target.valueAsNumber,true);
       };
+      this.el(k).onchange=()=>this.commit(k);
       this.el(k+'Source').onchange=e=>this.pickSensor(k,e.target.value);
       this.el(k+'Info').onclick=()=>{
         const entityId=this.source(k);
@@ -172,10 +231,18 @@ class TidepoolStudio extends HTMLElement {
     }
     for(const [k] of [...ranges,...switches]) {
       const input=this.el(k);
-      input.oninput=()=>this.edit(k,input.type==='range'?input.valueAsNumber:input.checked);
-      if(k==='population')input.onchange=()=>this.populate();
+      input.oninput=()=>this.edit(k,input.type==='range'?input.valueAsNumber:input.checked,input.type==='range');
+      if(input.type==='range')input.onchange=()=>{
+        if(k==='population')this.populate();
+        this.commit(k);
+      };
     }
-    for(const row of root.querySelectorAll('details')){
+    this.el('portraits').onclick=()=>{this.pixels=!this.pixels;this.stats()};
+    this.el('habitat_fade').onchange=e=>this.edit('habitat_fade',e.target.checked);
+    this.el('allAreas').onclick=()=>this.edit('habitat_rotation','');
+    this.el('orderMode').onclick=()=>{this.ordering=true;this.syncRoute()};
+    this.el('visitNow').onclick=()=>{this.ordering=false;this.syncRoute()};
+    for(const row of root.querySelectorAll('.tile')){
       row.ontoggle=()=>{
         if(!row.open)return;
         const view=this.el('Room');
@@ -190,10 +257,8 @@ class TidepoolStudio extends HTMLElement {
       this.tap(col,row);
     };
     this.el('feed').onclick=()=>this.action('feed',()=>this.live.feed(16,16));
-    this.el('invite').onclick=()=>this.action('call_a_rare_guest',()=>this.live.pool.callGuest());
+    this.el('invite').onclick=()=>this.action('call_a_rare_guest',()=>{this.live.pool.callGuest();this.stats()});
     this.el('pause').onclick=()=>this.edit('pause',!this.value('pause'));
-    this.el('reset').onclick=()=>{this.draft={};this.sync();this.populate();this.el('error').textContent=''};
-    this.el('apply').onclick=()=>this.apply();
     this.observer=new IntersectionObserver(([entry])=>{this.visible=entry.isIntersecting;if(!this.visible)this.stopCamera();this.animate()});
   }
   selectTab(tab){
@@ -203,44 +268,94 @@ class TidepoolStudio extends HTMLElement {
       this.el(b.textContent).hidden=!selected;
     }
     if(tab==='Room'&&this.live)this.syncRoom();
+    if(tab!=='Habitats'&&this.ordering){this.ordering=false;this.syncRoute()}
   }
   setConfig(config) {
     if(config.entity && !/^select\.[a-z0-9_]+_area$/.test(config.entity)) throw Error('Choose the Tidepool Area entity');
-    if(this.panelPrefix!==config.entity?.slice(7,-5))this.waiting.clear();
     this.stopCamera();
     this.camera=config.camera||config.entity?.replace(/^select\./,'camera.').replace(/_area$/,'_pool_camera');
-    this.panelPrefix=config.entity?.slice(7,-5);
-    this.draft={};
+    this.areaEntity=config.entity;
+    this.pixels=!!config.pixel_art;
+    this.connectPanel(true);
     this.sync();
+  }
+  connectPanel(reset=false){
+    const area=this.h?.states[this.areaEntity]?.state;
+    const prefix=area&&!['unknown','unavailable'].includes(area)?this.areaEntity.slice(7,-5):undefined;
+    if(!reset&&this.panelPrefix===prefix)return;
+    this.panelPrefix=prefix;
+    this.ordering=false;
+    this.visits=[];
+    this.lastGuest=null;
+    this.rotationStart=performance.now();
+    for(const request of this.waiting.values())clearTimeout(request.timer);
+    this.waiting.clear();
+    this.draft={};
+    this.el('error').textContent='';
   }
   set hass(hass){
     this.h=hass;
+    this.connectPanel();
+    for(const [k,request] of this.waiting){
+      const actual=isSource(k)?this.state(k)?.state:isRoom(k)?Number(this.state(k)?.state):this.value(k,true);
+      if(this.available(k)&&actual===request.value)this.finish(k,request);
+    }
     for(const [k] of room){
-      const key=sourceKey(k);
-      if(this.waiting.get(key)===this.source(k))this.waiting.delete(key);
       if(!this.canEditReading(k))delete this.draft[k];
     }
     this.sync();
   }
   id(k) {
-    const domain=k==='feed_at'?'text':k==='area'?'select':isSource(k)?'text':isRoom(k)?'number':k==='brightness'?'light':ranges.some(([n])=>n===k)?'number':
-      k==='pause'||switches.some(([n])=>n===k)?'switch':['feed','call_a_rare_guest'].includes(k)?'button':'sensor';
+    const domain=k==='feed_at'||k==='habitat_rotation'?'text':k==='area'||k==='call_an_animal'?'select':isSource(k)?'text':isRoom(k)?'number':k==='brightness'?'light':ranges.some(([n])=>n===k)?'number':
+      k==='pause'||k==='habitat_fade'||switches.some(([n])=>n===k)?'switch':['feed','call_a_rare_guest'].includes(k)?'button':'sensor';
     return domain+'.'+this.panelPrefix+'_'+(k==='brightness'?'panel':k);
   }
   state(k){return this.h?.states[this.id(k)]}
   available(k){return !this.panelPrefix||!!this.state(k)&&this.state(k).state!=='unavailable'&&(this.id(k).startsWith('button.')||this.state(k).state!=='unknown')}
-  value(k) {
-    if(k in this.draft)return this.draft[k];
+  value(k,fromPanel=false) {
+    if(!fromPanel&&k in this.draft)return this.draft[k];
+    if(!fromPanel&&this.waiting.has(k))return this.waiting.get(k).value;
     const entity=this.state(k);
+    if(k==='habitat_rotation')return this.available(k)?entity?.state||'':'';
     if(k==='area')return this.panelPrefix?entity?.state:'pond';
     if(k==='brightness')return Math.round((entity?.attributes.brightness??255)*100/255);
     const range=ranges.find(([key])=>key===k);
     if(range)return this.available(k)&&entity?Number(entity.state):range[5];
     return entity?entity.state==='on':k==='smooth_motion';
   }
-  edit(k,v){
-    if(k==='area'||k===tour[0])this.rotationStart=performance.now();
-    this.draft[k]=v;this.sync();
+  route(){
+    return [...new Set(this.value('habitat_rotation').split(',').filter(a=>allAreas.includes(a)))];
+  }
+  syncRoute(){
+    const route=this.route(),custom=this.available('habitat_rotation'),fade=this.available('habitat_fade');
+    if(!custom)this.ordering=false;
+    const ordering=!!this.ordering;
+    this.el('routeBox').hidden=!custom;
+    this.el('fadeRow').hidden=!fade;
+    this.el('habitat_fade').checked=this.value('habitat_fade');
+    this.el('visitNow').setAttribute('aria-pressed',String(!ordering));
+    this.el('orderMode').setAttribute('aria-pressed',String(ordering));
+    this.el('strip').classList.toggle('ordering',ordering);
+    this.el('allAreas').hidden=!ordering||!route.length;
+    const sequence=route.map(id=>habitats.find(a=>a.id===id).name).join(' → ');
+    const hint=ordering?(route.length?'Tap in order. Tap again to remove.':'Tap portraits in rotation order.'):sequence||'All habitats · Set the timer to zero to stop.';
+    if(this.el('routeSummary').textContent!==hint)this.el('routeSummary').textContent=hint;
+    this.el('routeSummary').title=sequence;
+    const area=this.value('area'),options=this.state('area')?.attributes.options;
+    for(const [i,b] of [...this.el('strip').children].entries()){
+      const {id,name}=habitats[i],n=route.indexOf(id)+1;
+      b.hidden=!!options&&!options.includes(id);
+      b.setAttribute('aria-pressed',String(ordering?n>0:id===area));
+      b.setAttribute('aria-label',ordering?(n?name+', position '+n+', remove':'Add '+name+' to rotation'):'Visit '+name);
+      const badge=b.lastElementChild,number=ordering&&n?String(n):'';
+      if(badge.textContent!==number)badge.textContent=number;
+    }
+  }
+  edit(k,v,dragging=false){
+    if(k==='area'||k===tour[0]||k==='habitat_rotation')this.rotationStart=performance.now();
+    this.draft[k]=v;
+    if(!dragging&&this.panelPrefix)return this.commit(k);
+    this.sync();
   }
   source(k){
     if(!this.panelPrefix)return this.draft[sourceKey(k)]||'';
@@ -252,16 +367,14 @@ class TidepoolStudio extends HTMLElement {
   }
   pickSensor(k,id){
     const key=sourceKey(k);
-    if(this.waiting.has(key)||this.saving||this.source(k)===null)return;
+    if(this.waiting.has(key)||this.source(k)===null)return;
     delete this.draft[k];
-    if(this.panelPrefix&&id===this.source(k))delete this.draft[key];
-    else this.draft[key]=id;
-    this.sync();
+    if(!this.panelPrefix||id!==this.source(k))this.edit(key,id);
   }
   sensorChoices(k,selected,label){
     let picker=this.el(k+'Source');
     const native=this.h&&customElements.get('ha-entity-picker');
-    const disabled=selected===null||this.saving||this.waiting.has(sourceKey(k));
+    const disabled=selected===null||this.waiting.has(sourceKey(k));
     if(native&&picker.localName==='select'){
       const el=document.createElement('ha-entity-picker');
       el.id=picker.id;
@@ -316,7 +429,7 @@ class TidepoolStudio extends HTMLElement {
     }
     for(const [k,label,min,max,step,fallback,unit,key] of room){
       const field=sourceKey(k), source=this.source(k);
-      const selected=this.waiting.get(field)??this.draft[field]??source;
+      const selected=this.waiting.get(field)?.value??this.draft[field]??source;
       const pending=this.panelPrefix&&selected!==source;
       const linked=this.h?.states[source];
       const entity=this.panelPrefix?this.state(k):linked, input=this.el(k);
@@ -325,22 +438,21 @@ class TidepoolStudio extends HTMLElement {
       const fahrenheit=displayUnit==='°F';
       const manual=this.canEditReading(k);
       const reading=this.panelPrefix||(source&&this.h)?Number(entity?.state):source?({temp:24,hum:62,co2:920,pm:12})[key]:fallback;
-      const value=manual?this.draft[k]??reading:reading;
+      const value=manual?this.draft[k]??this.waiting.get(k)?.value??reading:reading;
       const valid=Number.isFinite(value);
-      this.el(k+'Value').textContent=valid?value+' '+displayUnit:'—';
+      this.el(k+'Value').textContent=roomReading(k,value,displayUnit);
       this.sensorChoices(k,selected,label);
       const info=this.el(k+'Info');
       info.hidden=!source||!this.h;
       info.disabled=!linked;
       info.textContent=source?'↗ '+source:'';
       const status=this.el(k+'Status');
-      const candidate=this.h?.states[selected];
       const offline=source&&this.h&&(!linked||['unknown','unavailable'].includes(linked.state));
-      status.textContent=this.waiting.has(field)?'Waiting for panel confirmation…':pending?(selected?(candidate?'Selected · '+candidate.state+' '+(candidate.attributes.unit_of_measurement||'')+' · ':'')+'Apply to link this sensor.':'Apply to unlink before editing manually.'):
+      status.textContent=this.waiting.has(field)?'Waiting for panel confirmation…':
         source===null?'Cannot verify the assignment.':offline?(this.panelPrefix?'Sensor unavailable · panel retains its last reading.':'Sensor unavailable'):
-        source?(linked?'Sensor · '+linked.state+' '+(linked.attributes.unit_of_measurement||''):'Sample reading'):
-        !manual?'Panel reading unavailable.':this.panelPrefix&&k in this.draft?'Panel now · '+reading+' '+displayUnit:'Manual control';
-      this.el(k+'Summary').textContent=offline?'Sensor unavailable':pending?'Pending change':source===null?'Assignment unavailable':
+        source?(linked?'Sensor · '+roomReading(k,linked.state,linked.attributes.unit_of_measurement):'Sample reading'):
+        !manual?'Panel reading unavailable.':this.panelPrefix&&k in this.draft?'Panel now · '+roomReading(k,reading,displayUnit):'Manual control';
+      this.el(k+'Summary').textContent=offline?'Sensor unavailable':pending?'Updating…':source===null?'Assignment unavailable':
         source?linked?.attributes.friendly_name||source:'Manual';
       status.hidden=status.textContent==='Manual control';
       input.hidden=input.disabled=!manual;
@@ -351,8 +463,10 @@ class TidepoolStudio extends HTMLElement {
       air[key]=valid?(fahrenheit?(value-32)*5/9:value):fallback;
     }
     this.live.air(air);
+    const impact=effects(air,device.comfort);
+    for(const [k] of room)this.el(k+'Effect').textContent=this.el(k+'Value').textContent==='—'?'':impact[k];
     const light=this.state('room_light');
-    this.el('day').textContent=[this.state('season')?.state,light&&'Room light '+light.state+' '+(light.attributes.unit_of_measurement||'')].filter(Boolean).join(' · ');
+    this.el('day').textContent=[this.state('season')?.state,light&&'Room light '+roomReading('room_light',light.state,light.attributes.unit_of_measurement)].filter(Boolean).join(' · ');
   }
   async connectedCallback() {
     try {
@@ -364,8 +478,15 @@ class TidepoolStudio extends HTMLElement {
         for(const a of habitats){
           const button=document.createElement('button'),img=document.createElement('img');
           img.alt='';
-          button.append(img,a.name);
-          button.onclick=()=>this.edit('area',a.id);
+          const badge=document.createElement('span');
+          badge.className='badge';
+          badge.setAttribute('aria-hidden','true');
+          button.append(img,a.name,badge);
+          button.onclick=()=>{
+            if(!this.ordering)return this.edit('area',a.id);
+            const route=this.route();
+            this.edit('habitat_rotation',(route.includes(a.id)?route.filter(id=>id!==a.id):[...route,a.id]).join(','));
+          };
           button.dataset.area=a.id;
           this.el('strip').append(button);
         }
@@ -397,11 +518,11 @@ class TidepoolStudio extends HTMLElement {
   showFrame(active){
     this.el('frame').hidden=!active;
     if(this.live)this.live.canvas.hidden=active;
-    this.el('mode').textContent=active?'Panel snapshot':this.camera&&this.panelPrefix&&Object.keys(this.draft).length?'Edit preview':'Simulation';
-    this.el('pool').ariaLabel=this.panelPrefix&&this.draft.area===undefined?'Feed panel at this spot':'Feed preview';
+    this.el('mode').textContent=active?'Panel snapshot':'Simulation';
+    this.el('pool').ariaLabel=this.panelPrefix?'Feed panel at this spot':'Feed preview';
   }
   cameraPath(){
-    if(!this.camera||!this.panelPrefix||!this.available('area')||this.saving||Object.keys(this.draft).length||this.waiting.size)return;
+    if(!this.camera||!this.panelPrefix||!this.available('area'))return;
     const state=this.h?.states[this.camera];
     const path=state?.attributes.entity_picture;
     if(state?.state!=='unavailable'&&path?.startsWith('/api/camera_proxy/'))return path;
@@ -434,8 +555,8 @@ class TidepoolStudio extends HTMLElement {
       if(!document.hidden&&this.camera)this.updateCamera(t);
       if(this.el('frame').hidden&&!this.value('pause')&&!document.hidden){
         if(!this.panelPrefix&&this.draft.change_area_every&&t-this.rotationStart>=this.draft.change_area_every*60000){
-          const i=habitats.findIndex(a=>a.id===this.live.area);
-          this.edit('area',habitats[(i+1)%habitats.length].id);
+          const route=this.route(),order=route.length?route:allAreas;
+          this.edit('area',order[(order.indexOf(this.live.area)+1)%order.length]);
         }
         const dt=Math.min(.08,(t-last)/1000)*this.value('speed')/100;
         this.live.tick(dt/2);this.live.tick(dt/2);
@@ -452,27 +573,36 @@ class TidepoolStudio extends HTMLElement {
   }
   stats(){
     this.live.pool.mirror();
-    const count=this.panelPrefix?this.state('animals')?.state:this.live.pool.creatures.length;
-    const hatch=this.state('next_egg_hatches_in');
-    this.el('hatch').textContent=hatch&&this.available('next_egg_hatches_in')?'Next egg hatches in '+hatch.state+' '+(hatch.attributes.unit_of_measurement||''):'';
-    this.el('count').textContent=count==null?'':count+' animals';
+    const rows=census(this);
+    paintCensus(this,rows);
+    const count=rows?rows.reduce((sum,[,n])=>sum+n,0):this.panelPrefix?this.state('animals')?.state:this.live.pool.creatures.length;
+    this.el('hatch').textContent=hatchTime(this.state('next_egg_hatches_in'));
+    const animals=Number(count);
+    this.el('count').textContent=count!=null&&count!==''&&Number.isInteger(animals)
+      ?animals+(animals===1?' animal':' animals'):'';
     this.el('season').textContent=this.panelPrefix?this.state('season')?.state||'':'';
-    this.el('guest').textContent=(this.panelPrefix?this.state('rare_guest')?.state:this.live.guest())||'';
+    const raw=this.panelPrefix?this.state('rare_guest')?.state:this.live.pool.guestHere()?.sp?.id;
+    const guest=raw&&!['unknown','none','unavailable'].includes(raw)?raw:null;
+    this.el('guest').textContent=guest?'Visiting · '+speciesName(guest):'';
+    const history=this.panelPrefix&&this.available('recent_visitors');
+    if(history)this.visits=this.state('recent_visitors').state.split(',').filter(id=>id&&id!=='none').slice(0,5);
+    else if(guest&&guest!==this.lastGuest)this.visits=[guest,...this.visits].slice(0,5);
+    this.lastGuest=guest;
+    this.el('historyScope').textContent=history?'Since startup':'This session';
+    this.el('visits').textContent=this.visits.map(speciesName).join('  ·  ')||'No rare visitors yet';
   }
   sync(){
     if(!this.live)return;
     const area=this.value('area'), current=habitats.find(a=>a.id===area);
-    const options=this.state('area')?.attributes.options;
-    this.el('status').textContent=!this.panelPrefix?'Demo':!this.available('area')?'Offline':Object.keys(this.draft).length?'Unsaved':'Connected';
+    this.el('status').textContent=this.panelPrefix?'Connected':this.areaEntity?'Offline':'Demo';
+    this.syncRoute();
+    if(current&&this.live.area!==area&&this.value('habitat_fade')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      this.live.canvas.animate([{opacity:0},{opacity:1}],800);
     this.el('name').textContent=current?.name||area||'Unavailable';
     this.el('pool').disabled=!current;
-    this.el('pool').ariaLabel=this.panelPrefix&&this.draft.area===undefined?'Feed panel at this spot':'Feed preview';
+    this.el('pool').ariaLabel=this.panelPrefix?'Feed panel at this spot':'Feed preview';
     this.live.canvas.style.visibility=current?'visible':'hidden';
     if(current&&(this.live.area!==area||this.live.pool.crowd!==this.value('population')/100)&&this.shadowRoot.activeElement!==this.el('population')){this.live.pool.crowd=this.value('population')/100;this.live.setArea(area)}
-    for(const b of this.el('strip').children){
-      b.hidden=!!options&&!options.includes(b.dataset.area);
-      b.setAttribute('aria-pressed',String(b.dataset.area===area));
-    }
     for(const [k] of [...ranges,...switches]){
       const input=this.el(k);
       input.disabled=!this.available(k);
@@ -497,16 +627,15 @@ class TidepoolStudio extends HTMLElement {
     this.el('pause').textContent=this.value('pause')?'Resume':'Pause';
     for(const [id,k] of [['pause','pause'],['feed','feed'],['invite','call_a_rare_guest']])
       this.el(id).disabled=!this.available(k);
-    this.el('apply').hidden=!this.panelPrefix;
     if(!this.cameraPath())this.stopCamera();
     else if(this.el('frame').hidden)this.showFrame(false);
-    this.el('hint').textContent=this.panelPrefix?(this.draft.area!==undefined?'Tap to feed preview only':this.state('feed_at')?'Tap to feed the panel':'Use Feed for this panel'):'Tap the pool to feed';
-    this.el('apply').disabled=this.saving||!this.available('area')||!Object.keys(this.draft).length;
+    this.el('hint').textContent=this.panelPrefix
+      ?(this.state('feed_at')?'Tap to feed the panel':'Use Feed for this panel')
+      :this.areaEntity?'Offline · Changes only affect this simulation':'Tap the pool to feed';
     this.stats();
   }
   async tap(col,row){
-    // A staged habitat is a sandbox. Do not feed a different habitat on the device.
-    if(this.panelPrefix&&this.draft.area===undefined){
+    if(this.panelPrefix){
       const point=this.state('feed_at');
       if(!point||point.state==='unavailable'){
         this.el('error').textContent='Tap feeding needs Tidepool 1.1 or later. Use Feed for a random spot.';
@@ -528,33 +657,46 @@ class TidepoolStudio extends HTMLElement {
   async action(k,preview){
     try{
       if(this.panelPrefix)await this.h.callService('button','press',{entity_id:this.id(k)});
-      preview();
+      else preview();
     }catch(e){this.el('error').textContent=e.message}
   }
-  async apply(){
-    if(!this.panelPrefix)return;
-    this.saving=true;this.sync();this.el('error').textContent='';
+  finish(k,request,error){
+    if(this.waiting.get(k)!==request)return;
+    clearTimeout(request.timer);
+    this.waiting.delete(k);
+    if(error)this.el('error').textContent=error;
+  }
+  async commit(k){
+    if(!this.panelPrefix||!(k in this.draft))return;
+    const value=this.draft[k];
+    delete this.draft[k];
+    if(!this.available(k)||(isRoom(k)&&!this.canEditReading(k))){
+      this.sync();
+      return;
+    }
+    if(!this.waiting.has(k)&&!isRoom(k)&&!isSource(k)&&this.value(k,true)===value){
+      this.sync();
+      return;
+    }
+    const id=this.id(k),domain=id.split('.')[0];
+    const [service,data]=domain==='select'?['select_option',{option:value}]:domain==='light'?['turn_on',{brightness_pct:value}]:
+      (domain==='number'||domain==='text')?['set_value',{value}]:[value?'turn_on':'turn_off',{}];
+    const request={value};
+    clearTimeout(this.waiting.get(k)?.timer);
+    this.waiting.set(k,request);
+    this.el('error').textContent='';
+    this.sync();
+    request.timer=setTimeout(()=>{
+      this.finish(k,request,'Change unconfirmed. Check the panel connection.');
+      this.sync();
+    },10000);
     try{
-      for(const [k,v] of Object.entries(this.draft)){
-        if(isRoom(k)&&!this.canEditReading(k))throw Error('Sensor assignment changed. Reset the preview before editing.');
-        if(!this.available(k))throw Error(k+' unavailable');
-        const id=this.id(k),domain=id.split('.')[0];
-        const [service,data]=domain==='select'?['select_option',{option:v}]:domain==='light'?['turn_on',{brightness_pct:v}]:
-          (domain==='number'||domain==='text')?['set_value',{value:v}]:[v?'turn_on':'turn_off',{}];
-        await this.h.callService(domain,service,{entity_id:id,...data});
-        if(isSource(k)&&this.id(k)===id&&this.state(k)?.state!==v){
-          this.waiting.set(k,v);
-          setTimeout(()=>{
-            if(this.waiting.get(k)!==v)return;
-            this.waiting.delete(k);
-            this.el('error').textContent='Sensor change unconfirmed. Check the panel assignment.';
-            this.sync();
-          },10000);
-        }
-        if(this.draft[k]===v)delete this.draft[k];
-      }
-    }catch(e){this.el('error').textContent=e.message}
-    finally{this.saving=false;this.sync()}
+      await this.h.callService(domain,service,{entity_id:id,...data});
+      this.nextFrame=performance.now()+200;
+    }catch(e){
+      this.finish(k,request,e.message);
+      this.sync();
+    }
   }
 }
 if(!customElements.get('tidepool-studio')){

@@ -1,7 +1,8 @@
-import { build } from 'esbuild';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-await build({
-  absWorkingDir: fileURLToPath(new URL('../', import.meta.url)),
-  entryPoints: ['dashboard/card.js'], alias: { '@repo': '.' },
-  bundle: true, minify: true, format: 'iife', outfile: 'native/build/tidepool-studio.js',
-});
+import { studioBundle } from './bundle.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const out = new URL('../native/build/', import.meta.url);
+mkdirSync(out, { recursive: true });
+writeFileSync(new URL('tidepool-studio.js', out), await studioBundle(root));

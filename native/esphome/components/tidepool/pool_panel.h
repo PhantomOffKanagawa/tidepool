@@ -14,6 +14,15 @@ const char *area_name(int i); int area_of(const uint8_t *from, int size); float 
 /** The pool runs on the second core, the firmware on the first. What is asked here is taken over between two pictures. */
 class Panel {
  public:
+  // The renderer hands one complete census to the ESPHome core at a time.
+  struct Census {
+    uint16_t counts[64]{};
+    int visitors[5]{-1,-1,-1,-1,-1};
+  };
+  std::string species_counts();
+  std::string recent_visitors() const;
+  int next_rotation() const;
+  void fade(bool on) { fade_ = on; keep("fade", on ? 1 : 0); }
   virtual ~Panel() = default;
   /** On the first core. start: once, before anything else; it takes the pool's memory and reads what was kept. work: again and again; net says
    *  how the panel stands with Wi-Fi, for what the LEDs show about its own network. stop: before a restart or a new version. */
@@ -94,6 +103,14 @@ class Panel {
   /** On the second core (board::run). */
   void begin(); void turn();
  protected:
+  Census census_, published_;
+  std::atomic<unsigned> census_busy_{0};
+  std::atomic<bool> fade_{false};
+  uint32_t surveyed_ = 0;
+  int previous_guest_ = -1;
+  uint32_t fade_start_ = 0;
+  bool fading_ = false;
+  void survey();
   /** What the firmware around the pool does for it, the same on every board (tidepool.cpp). restart: after everything was told to stop.
    *  forget: erase what the firmware itself keeps, such as the Wi-Fi. said: one line for the log; level is E, W, I or D. */
   virtual void restart() = 0; virtual void forget() = 0; virtual void said(char level, const char *text) = 0;

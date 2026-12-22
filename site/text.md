@@ -680,7 +680,7 @@ Home Assistant
 
 ### studio.intro
 
-A little window into your pool. Tap the water to feed the fish, try another habitat or see how your room changes the water.
+Tap the water to feed the fish. Count each species, see who visited recently and choose the order your habitats appear in. Open Room to see how your sensors affect the pool.
 
 ### studio.note
 
@@ -696,7 +696,7 @@ Setup guide
 
 ### studio.install
 
-With firmware 1.1 or later, the panel adds its own camera through ESPHome. Download Tidepool Studio from Marketplace, refresh your browser and add the card to a dashboard. If you have several panels, choose the **Area** entity for your panel. In **Room**, select a sensor and tap **Apply**.
+With firmware 1.1 or later, the panel adds its own camera through ESPHome. Download Tidepool Studio from Marketplace, refresh your browser and add the card to a dashboard. If you have several panels, choose the **Area** entity for your panel. In **Room**, select a sensor to link it immediately. Release a slider to send its new value to the panel. For species counts, recent visitor history, custom rotation and fades, use firmware and Studio 1.2 or later.
 
 ## Welcome / The end
 
