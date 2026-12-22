@@ -37,13 +37,13 @@ external_components:
   - source: { type: local, path: components }
 tidepool: # the password goes to the Wi-Fi from here (tidepool.cpp), not from wifi: below
   id: pool
-  camera: { id: pool_camera, name: Pool camera }
   hotspot: ${hotspot}
   hotspot_password: "${hotspot_password}"
   board: ${board}
   settings_page: settings
   update: newer
   install: fetcher
+  camera: { id: pool_camera, name: Pool camera }
 
 logger:
   logs: { wifi: INFO, captive_portal: WARN, improv_serial: INFO } # or ESPHome would write passwords to the log: that of the panel's own network each time it opens (wifi), and that of the home's Wi-Fi when it is entered in the page (captive_portal) or over the cable (improv_serial)
@@ -111,7 +111,7 @@ select:
   - { platform: template, id: visitor, name: Call an animal, icon: mdi:fishbowl-outline, options: !include animals.yaml, set_action: { lambda: 'id(pool).visitor(*id(visitor).index_of(x) - 1);' }, lambda: 'return std::string("choose");', update_interval: 2s }
 
 text: # the entity ID of a sensor in Home Assistant, such as sensor.bedroom_co2; empty: the number below is set by hand
-  - { platform: template, name: Feed at, icon: mdi:fish, mode: text, max_length: 5, optimistic: true, restore_value: false, set_action: { lambda: 'id(pool).feed_at(x);' } }
+  - { platform: template, name: Feed at, icon: mdi:fish, mode: text, max_length: 5, optimistic: true, set_action: { lambda: 'id(pool).feed_at(x);' } }
   - { platform: template, id: temp_field, name: Temperature sensor, icon: mdi:home-thermometer, mode: text, min_length: 0, max_length: 120, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).source(0, x);' } }
   - { platform: template, id: hum_field, name: Humidity sensor, icon: mdi:water-percent, mode: text, min_length: 0, max_length: 120, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).source(1, x);' } }
   - { platform: template, id: co2_field, name: CO2 sensor, icon: mdi:molecule-co2, mode: text, min_length: 0, max_length: 120, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).source(2, x);' } }
