@@ -80,9 +80,16 @@ void spineOutline(const Figure &f, int more, bool fine) {
   const auto half = [&](const At &q) { return q.w + more > 0 ? q.w + more : 0; };
   const auto head = [&](int fwd, int side) { side = side > 0 ? (side + more > 0 ? side + more : 0) : side < 0 ? (side - more < 0 ? side - more : 0) : 0; fwd += more; return Pt{h.x + ((co * fwd - si * side) >> 14), h.y + ((si * fwd + co * side) >> 14)}; };
   p[n++] = head(f.w * f.k.nose >> 12, 0); for (int i = 0; i < f.k.heads; i++) p[n++] = head(f.w * f.k.head[i][0] >> 12, f.w * f.k.head[i][1] >> 12);
-  for (int i = 0; i <= last; i++) { const At &q = f.j[i]; p[n++] = {q.x - (isin(q.a) * half(q) >> 14), q.y + (icos(q.a) * half(q) >> 14)}; }
-  p[n++] = go(f.j[last].x, f.j[last].y, f.j[last].a, -f.w / 10 - more);
-  for (int i = last; i >= 0; i--) { const At &q = f.j[i]; p[n++] = {q.x + (isin(q.a) * half(q) >> 14), q.y - (icos(q.a) * half(q) >> 14)}; }
+  // Both sides use the same normal. Write the return path in reverse
+  // order so the outline and its winding stay identical.
+  for (int i = 0; i <= last; i++) {
+    const At &q = f.j[i]; const int w = half(q);
+    const int x = isin(q.a) * w >> 14, y = icos(q.a) * w >> 14;
+    p[n + i] = {q.x - x, q.y + y};
+    p[n + 2 * f.k.n - i] = {q.x + x, q.y - y};
+  }
+  p[n + f.k.n] = go(f.j[last].x, f.j[last].y, f.j[last].a, -f.w / 10 - more);
+  n += 2 * f.k.n + 1;
   for (int i = f.k.heads - 1; i >= 0; i--) p[n++] = head(f.w * f.k.head[i][0] >> 12, -(f.w * f.k.head[i][1] >> 12));
   outlineN = smoothPath(outline, p, n, fine);
 }

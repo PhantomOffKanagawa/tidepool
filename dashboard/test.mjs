@@ -12,6 +12,9 @@ try{
   const page=await browser.newPage({viewport:{width:360,height:800}});
   await page.goto(new URL('preview.html',import.meta.url).href);
   await page.waitForFunction(()=>document.querySelector('tidepool-studio')?.live);
+  const {name}=createRequire(import.meta.url)('../hacs.json');
+  assert.equal(await page.evaluate(()=>window.customCards.find(e=>e.type==='tidepool-studio').name),name);
+  assert.equal(await page.locator('tidepool-studio header span').first().textContent(),'Tidepool');
   await page.evaluate(async()=>{
     const ok=(condition,desc)=>{if(!condition)throw Error(desc)};
     const c=document.querySelector('tidepool-studio'),el=id=>c.el(id);
@@ -163,6 +166,19 @@ try{
     c.hass=h;
     el('wrap_around').click();
     ok(calls.pop()[1]==='turn_on','live toggle');
+    const floor=el('floor_brightness');
+    ok(floor.disabled,'missing floor control is disabled');
+    states['number.test_floor_brightness']={state:'60.0',attributes:{}};
+    c.hass=h;
+    ok(!floor.disabled&&floor.value==='60'&&floor.step==='5'&&el('floor_brightnessValue').textContent==='60%','panel floor brightness');
+    floor.value='0';
+    floor.dispatchEvent(new Event('input'));
+    ok(!calls.length&&c.live.floor===0&&c.value('brightness')===100,'floor preview leaves panel brightness alone');
+    floor.dispatchEvent(new Event('change'));
+    ok(calls.length===1&&calls.pop().join('|')==='number|set_value|number.test_floor_brightness|0','floor set once on release');
+    states['number.test_floor_brightness'].state='0';
+    c.hass=h;
+    ok(floor.value==='0'&&c.live.floor===0,'floor off confirmed');
     const slider=el('room_beyond_the_edges');
     for(const v of [105,110,115]){
       slider.value=v;

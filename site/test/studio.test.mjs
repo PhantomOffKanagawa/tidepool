@@ -8,14 +8,14 @@ const dist = new URL('site/dist/', repo);
 
 test('the welcome preview loads the exact Marketplace card built from this checkout', () => {
   const welcome = new URL('welcome/index.html', dist);
-  const iframe = readFileSync(welcome, 'utf8').match(/<iframe\b[^>]*\bsrc=["']([^"']+)["'][^>]*\btitle=["']Tidepool Studio["']/i);
-  assert.ok(iframe, 'Missing Tidepool Studio iframe in the built welcome page');
+  const iframe = readFileSync(welcome, 'utf8').match(/<iframe\b[^>]*\bsrc=["']([^"']+)["'][^>]*\btitle=["']Tidepool Card["']/i);
+  assert.ok(iframe, 'Missing Tidepool Card iframe in the built welcome page');
   const demo = new URL(iframe[1], welcome);
   assert.equal(demo.href, new URL('studio/index.html', dist).href);
   const html = readFileSync(demo, 'utf8');
   assert.match(html, /<tidepool-studio\b/);
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)];
-  assert.equal(scripts.length, 1, 'Expected one external script in the Studio preview');
+  assert.equal(scripts.length, 1, 'Expected one external script in the card preview');
   const script = new URL(scripts[0][1], demo);
   const { filename } = JSON.parse(readFileSync(new URL('hacs.json', repo), 'utf8'));
   assert.equal(script.href, new URL('studio/' + filename, dist).href);

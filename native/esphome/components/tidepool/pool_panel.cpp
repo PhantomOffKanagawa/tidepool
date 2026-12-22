@@ -161,7 +161,7 @@ void Panel::turn() {
   mark_ = millis(); if (wipe_ || failed_) { board::dark(); wait(30); return; } // everything is being erased: nothing more is asked of the first core
   if (gone_) { wait(30); return; } // set aside (aside): the LEDs keep the last picture
   if (leave_ && job_ == NONE && !keep_) { free(own_); own_ = nullptr; if (soft) { free(soft); soft = nullptr; } gone_ = true; return; }
-  constexpr float STEP = 1 / 30.f; static uint32_t last = micros(), told = last, held = 0, frames = 0, lit = 0, busy = 0, longest = 0; static float behind = 0; static bool off = false;
+  static uint32_t last = micros(), told = last, held = 0, frames = 0, lit = 0, busy = 0, longest = 0; static PoolClock clock; static bool off = false;
   const auto take = [](volatile bool &v) { const bool x = v; if (x) v = false; return x; }; const int areas = Pool::areas(), cols = pool.cols(), rows = pool.rows();
   uint32_t down = board::keys(), hit = down & ~held; held = down; const bool both = (down & 96) == 96; if (both) hit &= ~96u; else if (down & 96 && millis() - lit > 150) { lit = millis(); hit |= down & 96; }
   // While the password or the code of the panel's own network shows, the brightness keys change how bright that is and not the pool.
@@ -186,12 +186,15 @@ void Panel::turn() {
   PoolReadings air; air.temp = temp_; air.hum = hum_; air.co2 = co2_; air.dust = pm_; air.night = dusk; air.year = year_; air.grown = air.year < 0 ? 1 : fminf(1, grown_ / (float)GROWN_IN); pool.sense(air);
 
   // A screen that a key asked for shows on a dark panel too, as the countdown does. The password and the code have a brightness of their own (HotspotShow::level).
-  const float set = light_, light = left > 0 ? fmaxf(set, .5f) : !screen || (set <= 0 && !show_.byKey) ? set : show_.words() ? show_.light(millis()) : fmaxf(set, .5f), speed = speed_; const uint32_t now = micros(); behind += (now - last) * 1e-6f * (paused_ ? 0 : speed); last = now;
+  const float set = light_, light = left > 0 ? fmaxf(set, .5f) : !screen || (set <= 0 && !show_.byKey) ? set : show_.words() ? show_.light(millis()) : fmaxf(set, .5f), speed = speed_; const uint32_t now = micros(); const int ticks = clock.advance((now - last) * 1e-6f, paused_ ? 0 : speed); last = now;
   if (now - told > 5000000) { fps_ = frames * 1e6f / (now - told); work_ = frames ? busy * 1e-3f / frames : 0; most_ = longest * 1e-3f; told = now; frames = busy = longest = 0; }
-  static uint32_t dark = 0; static bool gliding = false; if (light <= 0) { pool_snapshot.capture(nullptr, cols, rows); if (!off) { board::dark(); dark = millis(); } off = true; gliding = false; behind = 0; if (millis() - dark > 10000 && !paused_) { pool.ripen((millis() - dark) * .001f); dark = millis(); egg_ = pool.nextEgg(); } wait(30); return; } off = false; // eggs go on in the dark
+  static uint32_t dark = 0; static bool gliding = false; if (light <= 0) { pool_snapshot.capture(nullptr, cols, rows); if (!off) { board::dark(); dark = millis(); } off = true; gliding = false; clock = {}; if (millis() - dark > 10000 && !paused_) { pool.ripen((millis() - dark) * .001f); dark = millis(); egg_ = pool.nextEgg(); } wait(30); return; } off = false; // eggs go on in the dark
   board::brightness(fmaxf(.02f, light * (screen ? 1 : 1 - .55f * fmaxf(0, dusk))));
-  if (behind < STEP) { if (left <= 0 && !screen && !fading_) { wait(1); return; } wait(20); } // the countdown and the screens of the panel's own network show on a paused pool too
-  for (int n = 0; behind >= STEP && n < 2; n++, behind -= STEP) { pool.step(STEP); for (int s; (s = pool.hatched()) >= 0;) if (LIFE_TIMES[life_] >= 36) { born_[bornIn_ & 15] = (uint8_t) s; bornIn_ = bornIn_ + 1; } } if (behind > STEP) behind = 0; // then it drops time
+  if (!ticks) { if (left <= 0 && !screen && (!fading_ || !paused_)) { wait(1); return; } wait(20); } // the countdown and the screens of the panel's own network show on a paused pool too
+  for (int n = 0; n < ticks; n++) {
+    pool.step(PoolClock::STEP);
+    for (int s; (s = pool.hatched()) >= 0;) if (LIFE_TIMES[life_] >= 36) { born_[bornIn_ & 15] = (uint8_t) s; bornIn_ = bornIn_ + 1; }
+  }
   uint8_t *rgb = pool.picture(); const int bytes = cols * rows * 3;
   // Smooth motion: every LED goes a quarter of the way to its new color with each picture, which is the page's glide of about a tenth of a second at 30 pictures a second.
   // Kept in 256ths, so that a slow change still arrives.

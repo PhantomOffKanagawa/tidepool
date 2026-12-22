@@ -12,7 +12,7 @@ import { lanesFor, leastHeight, tracksOf } from '../src/qa/timeline.js';
 import device from '../native/pool.config.mjs';
 import { sprites } from '../dashboard/ecology.js';
 
-it('every species has a distinct Studio portrait within the 14 by 10 canvas', () => {
+it('every species has a distinct card portrait within the 14 by 10 canvas', () => {
   const shapes = new Set();
   for (const { id } of R.species.all()) {
     assert.ok(sprites[id], id);

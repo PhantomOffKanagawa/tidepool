@@ -24,6 +24,7 @@ const ranges = [
   ['speed', 'Speed', 10, 200, 10, 100],
   ['population', 'Population', 20, 300, 10, 120],
   ['brightness', 'Panel brightness', 1, 100, 1, 100],
+  ['floor_brightness', 'Floor brightness', 0, 100, 5, Math.round(device.floor*100)],
   roam,
 ];
 const switches = [['day_and_night','Day and night'], ['smooth_motion','Smooth motion'], ['wrap_around','Wrap around'], ['seasons_and_growth','Seasons and growth']];
@@ -122,7 +123,7 @@ footer small{flex:1;min-width:0;max-height:46px;overflow:auto}
 
 class Preview extends Live {
   picture() {
-    const {data}=this.pool.leds({vivid:device.vivid!==false,floor:device.floor,smooth:this.smooth});
+    const {data}=this.pool.leds({vivid:device.vivid!==false,floor:this.floor??device.floor,smooth:this.smooth});
     this.image.data.set(data);
     this.ctx.putImageData(this.image,0,0);
     this.at=this.pool.time;
@@ -147,7 +148,7 @@ function hatchTime(sensor){
   return 'Next egg hatches in '+duration.filter(Boolean).join(' ');
 }
 
-class TidepoolStudio extends HTMLElement {
+class TidepoolCard extends HTMLElement {
   static getStubConfig(hass) {
     const found = Object.keys(hass?.states || {}).filter(k => /^select\..+_area$/.test(k) &&
       hass.states[k.replace(/_area$/,'_rare_guests_come')]);
@@ -169,7 +170,7 @@ class TidepoolStudio extends HTMLElement {
     const root = this.attachShadow({mode:'open'});
     this.el = id => root.getElementById(id);
     root.innerHTML = `<style>${css}</style><ha-card>
-      <header><span><ha-icon icon="mdi:waves"></ha-icon>Tidepool Studio</span><small id="status"></small></header>
+      <header><span><ha-icon icon="mdi:waves"></ha-icon>Tidepool</span><small id="status"></small></header>
       <section><button id="pool" aria-label="Feed preview"><img id="frame" alt="Panel snapshot" hidden></button><div>
         <small id="mode">Simulation</small><h2 id="name"></h2><div id="count"></div><small id="season"></small><div id="guest"></div>
       </div></section>
@@ -210,8 +211,7 @@ class TidepoolStudio extends HTMLElement {
         <small style="display:block">Each effect shows one reading’s influence before the others combine.</small>
       </div>
       <div class="view" id="Settings" hidden>
-        ${slider(ranges[3])}
-        ${slider(roam)}
+        ${ranges.slice(3).map(slider).join('')}
         <small>0% keeps animals in view. 100% lets them swim one screen past each edge.</small>
         ${switches.map(([k,label])=>`<label>${label}<input id="${k}" type="checkbox"></label>`).join('')}
       </div>
@@ -559,8 +559,7 @@ class TidepoolStudio extends HTMLElement {
           const route=this.route(),order=route.length?route:allAreas;
           this.edit('area',order[(order.indexOf(this.live.area)+1)%order.length]);
         }
-        const dt=Math.min(.08,(t-last)/1000)*this.value('speed')/100;
-        this.live.tick(dt/2);this.live.tick(dt/2);
+        this.live.tick((t-last)/1000,this.value('speed')/100);
         if(!this.panelPrefix&&t-(this.statsAt||0)>500){this.statsAt=t;this.stats()}
       }
       last=t;this.frame=requestAnimationFrame(loop);
@@ -618,6 +617,7 @@ class TidepoolStudio extends HTMLElement {
       pool.resize(pool.w,pool.h);
     }
     this.syncRoom();
+    this.live.floor=this.value('floor_brightness')/100;
     this.live.canvas.style.filter='brightness('+this.value('brightness')+'%)';
     const now=new Date();
     this.live.smooth=this.value('smooth_motion');
@@ -701,6 +701,6 @@ class TidepoolStudio extends HTMLElement {
   }
 }
 if(!customElements.get('tidepool-studio')){
-  customElements.define('tidepool-studio',TidepoolStudio);
-  (window.customCards??=[]).push({type:'tidepool-studio',name:'Tidepool Studio',description:'Preview habitats and care for your LED pool.'});
+  customElements.define('tidepool-studio',TidepoolCard);
+  (window.customCards??=[]).push({type:'tidepool-studio',name:'Tidepool Card',description:'View your Tidepool panel, feed animals and manage habitats and room sensors.'});
 }

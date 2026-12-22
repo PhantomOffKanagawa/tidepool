@@ -2,6 +2,7 @@
 // The same for the panel's own network (hotspot.h): its password, its QR code, its screens and its keys. Called with the name of one check; says what is
 // wrong and ends with 1 when something is. `matrix <words> [mask]` prints the QR code of the words, for the test to hold against another program's.
 #include "panel.h"
+#include "../native/src/pool_api.h"
 #include "hotspot.h"
 #include "portal.h"
 #include "newer.h"
@@ -51,6 +52,15 @@ static void erase() {
   { Erase e; SURE(e.step(true, false, false, 500) == 10); SURE(e.step(false, false, false, 5000) == 6); SURE(e.step(false, false, true, 5030) == 0); SURE(e.step(false, false, false, 20000) == 0); } // a key stops it
   { Erase e; e.step(true, false, false, 500); SURE(e.step(true, false, false, 3000) == 0); SURE(e.step(false, false, false, 20000) == 0); } // pressed again
   { Erase e; e.step(true, false, false, 500); SURE(e.step(false, false, false, 10499) == 1); SURE(e.step(false, false, false, 10500) == -1); SURE(e.step(false, false, false, 10530) == 0); SURE(e.step(true, false, false, 11000) == 0); }
+}
+static void pacing() {
+  PoolClock clock;
+  SURE(clock.advance(1.f / 60, 1) == 0);
+  SURE(clock.advance(1.f / 60, 1) == 1);
+  SURE(clock.advance(.067f, 1) == 1 && clock.ahead() < .001f);
+  SURE(clock.advance(5, 1) == 1);
+  SURE(clock.advance(1.f / 30, 2) == 2);
+  SURE(clock.advance(5, 0) == 0);
 }
 static void freeze() {
   SURE(!frozen(14000, 0, 15000) && frozen(15001, 0, 15000)); SURE(!frozen(1000, 1005, 15000)); // marked a moment after `now` was read
@@ -240,7 +250,16 @@ static void door() {
   const std::string page = std::string(PORTAL_CHOICE) + joinSays(JOIN_NOT_FOUND, false) + PORTAL_CHOICE_END; SURE(page.find("not found") != std::string::npos && page.find("</p><a href=/wifi") != std::string::npos); SURE(page.find("href=/wifi") != std::string::npos && page.find("href=/settings") != std::string::npos && page.find("assword") == std::string::npos && page.size() < 1500);
 }
 int main(int n, char **word) {
-  const std::string which = n > 1 ? word[1] : ""; const struct { const char *name; void (*run)(); } ALL[] = {{"settings", settings}, {"order", order}, {"old", old}, {"damaged", damaged}, {"erase", erase}, {"freeze", freeze}, {"sun", sun}, {"days", days}, {"letters", letters}, {"password", password}, {"code", code}, {"screens", screens}, {"volume", volume}, {"hotspot", hotspot}, {"names", names}, {"door", door}};
+  const std::string which = n > 1 ? word[1] : ""; const struct { const char *name; void (*run)(); } ALL[] = {{"settings", settings}, {"order", order}, {"old", old}, {"damaged", damaged}, {"erase", erase}, {"pacing", pacing}, {"freeze", freeze}, {"sun", sun}, {"days", days}, {"letters", letters}, {"password", password}, {"code", code}, {"screens", screens}, {"volume", volume}, {"hotspot", hotspot}, {"names", names}, {"door", door}};
+  if (which == "clock-trace") {
+    PoolClock clock;
+    float elapsed, pace;
+    while (scanf("%f %f", &elapsed, &pace) == 2) {
+      const int ticks = clock.advance(elapsed, pace);
+      printf("%d %.9g\n", ticks, clock.ahead());
+    }
+    return 0;
+  }
   if (which == "matrix" && n > 2) { Qr q; if (!q.make(word[2], n > 3 ? atoi(word[3]) : -1)) return 1; for (int y = 0; y < Qr::DOTS; y++) { for (int x = 0; x < Qr::DOTS; x++) putchar(q.dark(x, y) ? '#' : '.'); putchar('\n'); } return 0; }
   bool ran = false; for (const auto &c : ALL) if (which == c.name) { c.run(); ran = true; } if (!ran) { printf("no such check: %s\n", which.c_str()); return 1; } if (!wrong) printf("%s: fine\n", which.c_str()); return wrong ? 1 : 0;
 }

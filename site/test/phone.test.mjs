@@ -74,7 +74,7 @@ test('under the lit panel every control takes touches, all through the plateau',
   assert.deepEqual(bad, []);
 });
 
-test('Studio keeps the introduction readable beside the preview or stacks it below the title', { skip }, async () => {
+test('The Tidepool card keeps the introduction readable beside the preview or stacks it below the title', { skip }, async () => {
   const page = await chrome();
   try {
     await page.size(1024, 905, false);
@@ -94,7 +94,7 @@ test('Studio keeps the introduction readable beside the preview or stacks it bel
   } finally { await page.close(); }
 });
 
-test('Studio paints the preview canvas the same color as the rounded card', { skip }, async () => {
+test('The Tidepool card paints the preview canvas the same color as the rounded card', { skip }, async () => {
   const page = await chrome();
   try {
     await page.size(380, 540, false);

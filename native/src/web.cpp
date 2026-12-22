@@ -106,7 +106,10 @@ OUT(pace) void pace(float k) { chosen.pace = k; pool.set(chosen); }
 OUT(wrap) void wrap(int on) { chosen.wrap = on; pool.set(chosen); }
 OUT(crowd) void crowd(float k) { chosen.crowd = k; pool.set(chosen); }
 OUT(lifeScale) void lifeScale(float k) { chosen.life = k; pool.set(chosen); }
-OUT(step) void step(float dt) { pool.step(dt); }
+static PoolClock frameClock;
+OUT(ticksDue) int ticksDue(float elapsed, float speed) { return frameClock.advance(elapsed, speed); }
+OUT(ahead) float ahead() { return frameClock.ahead(); }
+OUT(step) void step() { pool.step(PoolClock::STEP); }
 OUT(feed) void feed(float x, float y) { pool.feed(x, y); }
 OUT(scare) void scare(float x, float y, float reach) { pool.scare(x, y, reach); }
 OUT(spawn) void spawn(int s, int count, int edge) { if (s >= 0 && s < N_SPECIES) w.spawnGroup(s, count, edge, .2f, .6f); }

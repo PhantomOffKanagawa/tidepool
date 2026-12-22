@@ -668,11 +668,11 @@ On a panel
 
 [The install guide]({root}install/), step by step. To build the firmware yourself: `npm run esphome`. An animal, a plant or a whole place is one plain file: `npm run new -- species shark` writes a starting point.
 
-## Welcome / Tidepool Studio
+## Welcome / Tidepool Card
 
 ### studio.name
 
-Tidepool Studio
+Tidepool Card
 
 ### studio.tag
 
@@ -696,7 +696,7 @@ Setup guide
 
 ### studio.install
 
-With firmware 1.1 or later, the panel adds its own camera through ESPHome. Download Tidepool Studio from Marketplace, refresh your browser and add the card to a dashboard. If you have several panels, choose the **Area** entity for your panel. In **Room**, select a sensor to link it immediately. Release a slider to send its new value to the panel. For species counts, recent visitor history, custom rotation and fades, use firmware and Studio 1.2 or later.
+With firmware 1.1 or later, the panel adds its own camera through ESPHome. Download Tidepool Card from Marketplace, refresh your browser and add the card to a dashboard. If you have several panels, choose the **Area** entity for your panel. In **Room**, select a sensor to link it immediately. Release a slider to send its new value to the panel. For species counts, recent visitor history, custom rotation and fades, use firmware and card version 1.2 or later.
 
 ## Welcome / The end
 
@@ -887,7 +887,7 @@ Add it to Home Assistant, if you like
 
 ### step.ha.text
 
-When the panel and Home Assistant are on the same network, Home Assistant finds the panel by itself through ESPHome: add it when it is offered. On another network, or if you prefer, add it by hand: Settings, Devices & services, Add integration, ESPHome, and enter the panel's address, which your router lists under a name beginning with `tidepool`. Choose your room’s sensors during setup or link them later in Tidepool Studio.
+When the panel and Home Assistant are on the same network, Home Assistant finds the panel by itself through ESPHome: add it when it is offered. On another network, or if you prefer, add it by hand: Settings, Devices & services, Add integration, ESPHome, and enter the panel's address, which your router lists under a name beginning with `tidepool`. Choose your room’s sensors during setup or link them later in Tidepool Card.
 
 Without Home Assistant the pool runs all the same, and the keys on the panel work.
 

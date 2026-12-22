@@ -23,6 +23,7 @@ for (const [name, check] of [
   ['what a panel kept before there were names is taken over', 'old'],
   ['a damaged file resets nothing that it does not hold, and a text cannot become a setting', 'damaged'],
   ['everything is erased only after the whole countdown, and letting go or a key stops it', 'erase'],
+  ['late frames avoid extra work and accelerated playback stays bounded', 'pacing'],
   ['a pool counts as frozen after the limit and not because the clocks of two cores differ', 'freeze'],
   ['the sun by clock and place rises and sets where it should, north and south', 'sun'],
   ['a day is counted once for each date, also across a restart, and by the hours without a clock', 'days'],
@@ -62,4 +63,30 @@ it('no two letters of a password look alike on the LEDs: three LEDs apart at lea
   for (const pair of ['UV', 'G6', 'HK', 'KX', 'T7', 'Y7', 'D0', 'FP', 'EF', 'AR', 'PR', 'CG']) assert.ok(!(letters.includes(pair[0]) && letters.includes(pair[1])), `${pair[0]} and ${pair[1]} are too alike to be both in it`);
   for (let i = 0; i < letters.length; i++) for (let j = i + 1; j < letters.length; j++) { const d = apart(letters[i], letters[j]); assert.ok(d.n >= 4 || (d.n === 3 && d.rows >= 2 && d.cols >= 2), `${letters[i]} and ${letters[j]} differ in ${d.n} LEDs in ${d.rows} rows and ${d.cols} columns`); }
   assert.deepEqual([apart('U', 'V').n, apart('H', 'K').n, apart('A', 'T').n], [2, 1, 13], 'the measure itself');
+});
+
+it('native and browser clocks take identical ticks across stalls, pauses and speed changes', async t => {
+  if (none) return t.skip('no g++');
+  const { R } = await import('./helpers/content.mjs');
+  const { EnginePool, loadEngine } = await import('../src/native/pool.js');
+  await loadEngine();
+  const pool = new EnginePool(12345);
+  pool.area = R.areas.get('reef');
+  pool.resize(180, 180);
+  pool.setArea(pool.area);
+  pool.populate();
+  const frames = [1, .5, 1.3, 2, 0, 1].flatMap(speed =>
+    Array.from({ length: 100 }, (_, i) => [[1/60, .033, .067, .012, .25, .001, .042][i % 7], speed]));
+  const input = frames.map(pair => pair.join(' ')).join('\n');
+  const trace = execFileSync(program, ['clock-trace'], {input, encoding:'utf8'}).trim().split('\n');
+  assert.equal(trace.length, frames.length);
+  let count = 0;
+  for (const [i, [elapsed, speed]] of frames.entries()) {
+    const [ticks, ahead] = trace[i].split(' ').map(Number);
+    if (speed) pool.pace = speed;
+    assert.equal(pool.step(elapsed, speed), ticks, 'tick count at frame ' + i);
+    assert.equal(pool.owed, Math.fround(ahead), 'fraction at frame ' + i);
+    count += ticks;
+    assert.ok(Math.abs(pool.time - count / 30 - pool.owed) < 1e-6);
+  }
 });

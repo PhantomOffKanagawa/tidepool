@@ -1,7 +1,6 @@
 // Live pools for the page: the C++ engine as WebAssembly, set up as the LED panel has it (native/pool.config.mjs): LEDs of the panel's size in
 // pool units, the same edge, fullness and floor light. A pool may be a larger field of such LEDs than the panel's 32 x 32: then the panel is
-// a window onto the middle of it, and the animals swim in and out of that window. Each pool is stepped only while it is on screen, at most two
-// steps a frame.
+// a window onto the middle of it, and the animals swim in and out of that window. Visible pools use the same clock as the panel.
 import '@repo/src/content/index.js';
 import { registries as R } from '@repo/src/engine/registries.js';
 import { EnginePool, STEP, loadEngine } from '@repo/src/native/pool.js';
@@ -21,7 +20,7 @@ export class Live {
     const p = this.pool = new EnginePool(seed);
     p.setLifeScale(1); p.crowd = device.crowd ?? 1; p.setRule('names', { every: 0 }); // no name strip across the picture
     p.airTarget.hum = humidityFor(device.growth); p.settleAir(); p.detail(UNIT); p.roam = (device.margin ?? .15) * device.view;
-    this.on = false; this.acc = 0; this.at = -1; this.canvas = document.createElement('canvas'); this.ctx = this.canvas.getContext('2d');
+    this.on = false; this.at = -1; this.canvas = document.createElement('canvas'); this.ctx = this.canvas.getContext('2d');
     // The hour and the time of year, when the page sets them (clock(hour, year)): the engine's own night and seasons follow them.
     const send = p.sendAir.bind(p); p.sendAir = () => { send(); if (p.hourSet != null) { p.night = nightAt(p.hourSet); p.e.night(p.night); } if (p.yearSet != null) { p.year = p.yearSet; p.e.slow(p.year, p.age); } }; // kept on the pool, so they go with it when pools are swapped
     this.size(cols, rows, false); this.setArea(area);
@@ -40,12 +39,11 @@ export class Live {
   /** The rare guest that is here: its name as the engine has it, or undefined. */
   guest() { return this.pool.guestHere()?.sp?.name; }
   /** Moves the pool on by dt seconds of the page; returns whether there is a new picture. 30 pictures a second, as on the panel. */
-  tick(dt) {
-    const p = this.pool; p.pace = PACE; this.acc += Math.min(.1, dt) * PACE; let n = 0;
-    while (this.acc >= STEP && n++ < 2) { p.step(STEP); this.acc -= STEP; }
-    if (this.acc > STEP * 2) this.acc = 0; // drop time rather than fall behind
+  tick(dt, speed = 1) {
+    const p = this.pool; p.pace = PACE * speed;
+    const ticks = p.step(dt, p.pace);
     if (this.keepGuest && (this.guestAt = (this.guestAt || 0) + dt) > 1) { this.guestAt = 0; if (!p.guestHere()) p.callGuest(); } // a rare guest is always on its way or here
-    if (p.time - this.at < 1 / 30 - 1e-6) return false; this.picture(); return true;
+    if (!ticks && this.at >= 0) return false; this.picture(); return true;
   }
   picture() { const l = this.pool.leds({ vivid: device.vivid !== false, floor: device.floor }); this.image.data.set(l.data); this.ctx.putImageData(this.image, 0, 0); this.at = this.pool.time; }
   /** Food at a place in the field, in LEDs from its top left corner. */
