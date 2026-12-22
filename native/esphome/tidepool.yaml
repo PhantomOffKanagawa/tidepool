@@ -25,6 +25,9 @@ esphome:
           const auto s = [](select::Select *e, const char *name) { const auto at = e->index_of(id(pool).kept_text(name)); if (at.has_value()) e->publish_state(*at); }; s(id(area), "area"); s(id(guests), "guests"); s(id(names), "names"); s(id(year), "year"); id(life).publish_state((size_t) id(pool).life_now());
           id(days).publish_state(id(pool).kept("days") > 0); id(slow).publish_state(id(pool).kept("seasons") > 0); id(wraps).publish_state(id(pool).kept("wrap") > 0); id(glides).publish_state(id(pool).kept("smooth") > 0);
           text::Text *const all[] = {id(temp_field), id(hum_field), id(co2_field), id(pm_field)}; for (int i = 0; i < 4; i++) all[i]->publish_state(id(pool).chosen(i)); id(update_from).publish_state(id(pool).kept_text("updates"));
+          id(rotation).publish_state(id(pool).kept_text("rotation"));
+          id(fade_in).publish_state(id(pool).kept("fade") > 0);
+          id(pool).fade(id(fade_in).state);
           auto light = id(panel).make_call(); light.set_state(id(pool).kept("lit") > 0); light.set_brightness(id(pool).kept("brightness") / 100); light.set_transition_length(0); light.perform();
           id(version_now).publish_state(ESPHOME_PROJECT_VERSION);
   platformio_options:
@@ -111,6 +114,7 @@ select:
   - { platform: template, id: visitor, name: Call an animal, icon: mdi:fishbowl-outline, options: !include animals.yaml, set_action: { lambda: 'id(pool).visitor(*id(visitor).index_of(x) - 1);' }, lambda: 'return std::string("choose");', update_interval: 2s }
 
 text: # the entity ID of a sensor in Home Assistant, such as sensor.bedroom_co2; empty: the number below is set by hand
+  - { platform: template, id: rotation, name: Habitat rotation, icon: mdi:playlist-play, mode: text, min_length: 0, max_length: 120, optimistic: true, on_value: { lambda: 'id(pool).keep("rotation", x);' } }
   - { platform: template, name: Feed at, icon: mdi:fish, mode: text, max_length: 5, optimistic: true, set_action: { lambda: 'id(pool).feed_at(x);' } }
   - { platform: template, id: temp_field, name: Temperature sensor, icon: mdi:home-thermometer, mode: text, min_length: 0, max_length: 120, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).source(0, x);' } }
   - { platform: template, id: hum_field, name: Humidity sensor, icon: mdi:water-percent, mode: text, min_length: 0, max_length: 120, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).source(1, x);' } }
@@ -138,6 +142,7 @@ script:
   - { id: breathe, then: [{ lambda: 'const auto v = [](number::Number *n) { return n->has_state() && n->state >= n->traits.get_min_value() ? n->state : NAN; }; id(pool).air(v(id(temp)), v(id(hum)), v(id(co2)), v(id(pm)));' }] }
 
 switch:
+  - { platform: template, id: fade_in, name: Habitat fade, icon: mdi:transition, optimistic: true, restore_mode: DISABLED, turn_on_action: { lambda: 'id(pool).fade(true);' }, turn_off_action: { lambda: 'id(pool).fade(false);' } }
   - { platform: template, id: days, name: Day and night, icon: mdi:theme-light-dark, optimistic: true, restore_mode: DISABLED, turn_on_action: { lambda: 'id(pool).keep("days", 1);' }, turn_off_action: { lambda: 'id(pool).keep("days", 0);' } }
   - { platform: template, id: slow, name: Seasons and growth, icon: mdi:sprout, optimistic: true, restore_mode: DISABLED, turn_on_action: { lambda: 'id(pool).keep("seasons", 1);' }, turn_off_action: { lambda: 'id(pool).keep("seasons", 0);' } }
   - { platform: template, id: rest, name: Pause, icon: mdi:pause, optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: { lambda: 'id(pool).pause(true);' }, turn_off_action: { lambda: 'id(pool).pause(false);' } }
@@ -176,6 +181,8 @@ sensor:
   - { platform: template, name: Restarts after standing still, icon: mdi:snowflake-alert, state_class: total_increasing, accuracy_decimals: 0, entity_category: diagnostic, disabled_by_default: true, update_interval: 60s, lambda: 'return id(pool).freezes();' }
   - { platform: wifi_signal, name: Wi-Fi signal, entity_category: diagnostic, update_interval: 60s }
 text_sensor:
+  - { platform: template, name: Species counts, icon: mdi:fish, update_interval: 3s, lambda: 'return id(pool).species_counts();', filters: [{ lambda: 'static std::string was; if (x == was) return {}; was = x; return x;' }] }
+  - { platform: template, name: Recent visitors, icon: mdi:history, update_interval: 3s, lambda: 'return id(pool).recent_visitors();', filters: [{ lambda: 'static std::string was; if (x == was) return {}; was = x; return x;' }] }
   - { platform: template, id: version_now, name: Pool version, icon: mdi:tag-outline, entity_category: diagnostic } # said once, in on_boot
   - { platform: template, name: Updates are, icon: mdi:shield-key-outline, entity_category: diagnostic, update_interval: 10s, lambda: 'return std::string(tidepool::update_guard());', filters: [{ lambda: 'static std::string was; if (x == was) return {}; was = x; return x;' }] } # signed and with which key, or why the last one was refused
   - { platform: template, name: Hotspot, icon: mdi:access-point, entity_category: diagnostic, update_interval: 10s, lambda: 'return std::string(id(pool).hotspot_now());', filters: [{ lambda: 'static std::string was; if (x == was) return {}; was = x; return x;' }] } # the panel's own network: open, opens when Wi-Fi is lost, or off by the keys. Never its password
@@ -200,4 +207,8 @@ interval:
           const auto t = id(today).now(); id(pool).clock(t.is_valid() ? t.timestamp : 0); if (id(age).state != id(pool).age()) id(age).publish_state(id(pool).age());
           id(pool).daylight(id(days).state, api::global_api_server->is_connected() && id(sun_height).has_state() ? id(sun_height).state : NAN); // the sun as Home Assistant says it, or by the panel's own clock
           const int choice = id(year).active_index().value_or(0); id(pool).season(id(slow).state && t.is_valid() ? t.day_of_year : 0, id(pool).south(), id(slow).state ? choice : 0);
-          static uint32_t since = millis(); const float every = id(tour).state; if (!(every > 0) || !id(panel).remote_values.is_on()) since = millis(); else if (millis() - since > every * 60000) { since = millis(); id(pool).next(); }
+          static uint32_t since = millis();
+          static int previous = -1;
+          const int area_now = id(pool).area_now();
+          if (area_now != previous) { previous = area_now; since = millis(); }
+          const float every = id(tour).state; if (!(every > 0) || !id(panel).remote_values.is_on()) since = millis(); else if (millis() - since > every * 60000) { since = millis(); id(area).publish_state((size_t) id(pool).next_rotation()); }

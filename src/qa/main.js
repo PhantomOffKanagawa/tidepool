@@ -1,6 +1,7 @@
 // The page with the quality checks (npm run dev, then /qa). Two copies of the same pool: one runs ahead as fast as it can and finds what is worth
 // a look (watch.js), the other is shown at any speed. Because the same choices always give the same pool, any moment can be looked at again.
 import '../content/index.js';
+import { portrait } from '../../dashboard/ecology.js';
 import { registries as R } from '../engine/registries.js';
 import { loadEngine } from '../native/pool.js';
 import { $, el, fillSelect, pressed } from '../ui/dom.js';
@@ -236,6 +237,7 @@ function controls() {
   const keep = async () => { const c = shown.pool.creatures.find(c => c.id === state.follow), text = $('words').value.trim(); if ((text || state.verdict) && await post({ run: sides()[1], base: sides()[0], verdict: state.verdict, t: time(), who: c?.sp.id || '', text })) { $('words').value = state.verdict = ''; showButtons(); state.tab = 'notes'; showFound(); } };
   $('note').onsubmit = e => { e.preventDefault(); keep(); }; $('words').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keep(); } }; $('words').onfocus = () => { state.playing = false; showButtons(); };
   addEventListener('keydown', e => {
+    if ($('portraitGallery').open) return;
     if (e.ctrlKey || e.metaKey || e.altKey || $('keys').open && e.key !== '?') return; const typing = e.target.matches('textarea,input:not([type=range],[type=checkbox])'); if (e.key === 'Escape' && e.target !== document.body) { e.target.blur(); return; }
     if (typing || e.target.matches('select,[type=range]') && /^Arrow|^.$/.test(e.key) && !/^[?/]$/.test(e.key) || e.target.matches('button,[type=checkbox]') && (e.key === ' ' || e.key === 'Enter')) return;
     const k = ACTS[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!k) return; e.preventDefault(); (e.shiftKey && k[4] || k[3])();
@@ -244,9 +246,37 @@ function controls() {
   let settle = 0; new ResizeObserver(() => { clearTimeout(settle); settle = setTimeout(() => { for (const s of both()) s.layout(); }, 60); }).observe($('place')); addEventListener('hashchange', () => { const a = readAddress(); state.minutes = a.minutes; state.left = a.left && !!a.base; begin(a.run, a.t, a.base); });
 }
 
+function setupPortraits() {
+  const dialog = $('portraitGallery'), grid = $('portraitGrid'), search = $('portraitSearch');
+  const species = R.species.all().sort((a,b) => a.name.localeCompare(b.name));
+  function filter() {
+    const term = search.value.trim().toLowerCase();
+    let count = 0;
+    for (const tile of grid.children) {
+      tile.hidden = !tile.dataset.search.includes(term);
+      if (!tile.hidden) count++;
+    }
+    $('portraitCount').textContent = count + ' of ' + species.length + ' species · Card size and 4×';
+  }
+  function show() {
+    if (!grid.children.length) for (const {id,name} of species) {
+      const tile = el('figure', {}, el('div', {}, portrait(id), portrait(id)), el('figcaption', {}, name));
+      tile.dataset.search = (name + ' ' + id).toLowerCase();
+      grid.append(tile);
+    }
+    filter();
+    dialog.showModal();
+  }
+  $('bPortraits').onclick = show;
+  search.oninput = filter;
+  $('portraitLight').onclick = e => pressed(e.currentTarget,grid.classList.toggle('light'));
+  if (new URLSearchParams(location.search).has('portraits')) show();
+}
+
 async function start() {
   await loadEngine(); const a = readAddress(); if (a.sheet) { sheet(a.run); return; }
   stages = ['cellA', 'cellB'].map(id => { const [view, marks] = $(id).querySelectorAll('canvas'); return new Stage($(id).querySelector('.room'), $(id).querySelector('.frame'), view, marks); }); state.left = a.left && !!a.base; state.minutes = a.minutes; controls(); begin(a.run, a.t, a.base); post();
+  setupPortraits();
   window.qa = { state, time, get shown() { return shown; }, get ahead() { return ahead; } }; requestAnimationFrame(t => { last = t; frame(t); });
 }
 start();

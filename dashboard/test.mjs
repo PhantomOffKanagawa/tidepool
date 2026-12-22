@@ -21,6 +21,16 @@ try{
       ok(picker.value===id,'sensor option '+id);
       picker.dispatchEvent(new Event('change'));
     };
+    ok(el('species').children.length>0,'simulated species');
+    el('invite').click();
+    ok(c.visits.length===1&&el('visits').textContent!=='No rare visitors yet','record demo guest');
+    c.edit('habitat_rotation','reef,pond');
+    c.edit('change_area_every',1);
+    c.rotationStart=performance.now()-61000;
+    for(let i=0;i<60&&c.value('area')!=='reef';i++)await new Promise(requestAnimationFrame);
+    ok(c.value('area')==='reef','custom demo rotation wraps');
+    ok(c.visits.length>=1,'visitors survive habitat changes');
+    c.edit('change_area_every',0);
     c.selectTab('Room');
     choose('humidity','sensor.demo_humidity');
     ok(el('humidity').hidden&&c.live.pool.airTarget.hum===62,'demo source');
@@ -32,6 +42,54 @@ try{
     const h={states,callService:async(d,s,data)=>calls.push([d,s,data.entity_id,data.value])};
     c.setConfig({entity:'select.test_area'});
     c.hass=h;
+    for(const [state,expected] of [['34.0','34 animals'],['1.0','1 animal'],['0','0 animals'],['unavailable','']]){
+      states['sensor.test_animals']={state,attributes:{}};
+      c.hass=h;
+      ok(el('count').textContent===expected,'animal count '+state);
+    }
+    for(const [state,expected] of [['0.00222041481174529','8 s'],['0.025','1 min 30 s'],['1.5','1 h 30 min'],['2','2 h'],['unknown','']]){
+      states['sensor.test_next_egg_hatches_in']={state,attributes:{unit_of_measurement:'h'}};
+      c.hass=h;
+      ok(el('hatch').textContent===(expected?'Next egg hatches in '+expected:''),'hatch time '+state);
+    }
+    ok(el('routeBox').hidden&&el('species').textContent.includes('firmware'),'older firmware fallback');
+    states['sensor.test_species_counts']={state:'3,0,12',attributes:{}};
+    states['select.test_call_an_animal']={state:'choose',attributes:{options:['choose','koi','minnow','tang']}};
+    states['sensor.test_recent_visitors']={state:'turtle,moonjelly',attributes:{}};
+    states['text.test_habitat_rotation']={state:'',attributes:{}};
+    states['switch.test_habitat_fade']={state:'off',attributes:{}};
+    c.hass=h;
+    ok(el('species').textContent==='Tang12Koi3'&&el('count').textContent==='15 animals','panel counts by species');
+    ok(el('visits').textContent==='Sea turtle  ·  Moon jelly','recent guest order');
+    ok(!el('routeBox').hidden,'custom settings available');
+    ok(!el('species').querySelector('canvas'),'text population layout');
+    el('portraits').click();
+    ok(el('species').querySelectorAll('canvas').length===2,'portrait population layout');
+    el('portraits').click();
+    el('orderMode').click();
+    const [,pond,reef]=el('strip').children;
+    reef.click();
+    pond.click();
+    ok(reef.lastChild.textContent==='1'&&pond.lastChild.textContent==='2'&&c.value('area')==='pond','numbered portraits without changing area');
+    ok(calls.pop().join('|')==='text|set_value|text.test_habitat_rotation|reef,pond','custom order');
+    ok(calls.pop()[3]==='reef','first habitat');
+    states['text.test_habitat_rotation'].state='reef,pond';
+    c.hass=h;
+    reef.click();
+    ok(pond.lastChild.textContent==='1'&&!reef.lastChild.textContent&&calls.pop()[3]==='pond','renumber after removal');
+    el('allAreas').click();
+    el('visitNow').click();
+    ok(!pond.lastChild.textContent&&!c.ordering,'return to visit mode');
+    ok(calls.pop()[3]==='','restore all');
+    el('habitat_fade').click();
+    ok(calls.pop()[1]==='turn_on','fade enabled');
+    states['number.test_co2']={state:'2000',attributes:{}};
+    states['number.test_fine_dust']={state:'70',attributes:{}};
+    c.hass=h;
+    ok(el('co2Effect').textContent.includes('65% slower')&&el('fine_dustEffect').textContent.includes('100%'),'room effect targets');
+    states['sensor.test_room_light']={state:'35.2952079772949',attributes:{unit_of_measurement:'%'}};
+    c.hass=h;
+    ok(el('day').textContent==='Room light 35%','room light precision');
     ok(el('temperature').hidden,'missing assignment');
     for(const [k,unit,device_class] of [['temperature','°F','temperature'],['humidity','%','humidity'],['co2','ppm','carbon_dioxide'],['fine_dust','µg/m³','pm25']]){
       const source='sensor.room_'+k,field='text.test_'+k+'_sensor',reading='number.test_'+k;
@@ -40,10 +98,9 @@ try{
       states[reading]={state:'68',attributes:{unit_of_measurement:unit}};
       c.hass=h;
       ok(!el(k).hidden,'manual');
-      if(k==='temperature')ok(c.live.pool.airTarget.temp===20,'Fahrenheit');
+      if(k==='temperature')ok(c.live.pool.airTarget.temp===20&&el(k+'Effect').textContent.includes('2% faster'),'Fahrenheit');
       choose(k,source);
-      ok(el(k).hidden&&!calls.length,'pending assignment');
-      await c.apply();
+      ok(el(k).hidden&&calls.length===1,'immediate assignment');
       const link=calls.pop();
       ok(el(k).hidden&&link.join('|')===['text','set_value',field,source].join('|'),'link');
       states[field].state=source;
@@ -52,18 +109,23 @@ try{
       c.addEventListener('hass-more-info',e=>info=e.detail.entityId,{once:true});
       el(k+'Info').click();
       ok(info===source,'open linked sensor');
+      states[source].state=states[reading].state='70.376543';
+      c.hass=h;
+      const shown={temperature:'70.4 °F',humidity:'70%',co2:'70 ppm',fine_dust:'70.4 µg/m³'}[k];
+      ok(el(k+'Value').textContent===shown&&el(k+'Status').textContent==='Sensor · '+shown,'precision '+k);
+      states[reading].state='68';
       states[source].state='unavailable';
       c.hass=h;
       ok(el(k).hidden&&el(k+'Status').textContent.includes('unavailable'),'offline lock');
       choose(k,'');
       ok(el(k).hidden,'pending unlink');
-      await c.apply();
       ok(calls.pop().join('|')===['text','set_value',field,''].join('|')&&el(k).hidden,'await confirmation');
       states[field].state='';
       c.hass=h;
       const target=k==='co2'?640:42;el(k).value=target;
       el(k).dispatchEvent(new Event('input'));
-      await c.apply();
+      ok(!calls.length,'no write during drag');
+      el(k).dispatchEvent(new Event('change'));
       ok(calls.pop().join('|')===['number','set_value',reading,target].join('|'),'manual write');
       states[field].state='unknown';
       c.hass=h;
@@ -72,7 +134,6 @@ try{
     for(const margin of [0,100,150]){
       c.edit('room_beyond_the_edges',margin);
       ok(c.live.pool.roam===margin*c.live.pool.w/100,'preview margin');
-      await c.apply();
       ok(calls.pop()[3]===margin,'applied margin');
     }
     customElements.define('ha-entity-picker',class extends HTMLElement{});
@@ -84,16 +145,45 @@ try{
     ok(picker.includeEntities.join(',')==='sensor.room_humidity','only compatible sensors');
     const pick=value=>picker.dispatchEvent(new CustomEvent('value-changed',{detail:{value}}));
     pick('sensor.room_humidity');
-    ok(!calls.length&&el('humidity').hidden,'native selection is staged');
-    await c.apply();
+    ok(calls.length===1&&el('humidity').hidden,'native selection is live');
     ok(calls.pop().join('|')==='text|set_value|text.test_humidity_sensor|sensor.room_humidity','native link');
     states['text.test_humidity_sensor'].state='sensor.room_humidity';
     c.hass=h;
     pick(undefined);
-    ok(el('humidity').hidden&&!calls.length,'native clear is staged');
-    await c.apply();
+    ok(el('humidity').hidden&&calls.length===1,'native clear is live');
     ok(calls.pop().join('|')==='text|set_value|text.test_humidity_sensor|','native clear');
     ok(!el('error').textContent,'no card errors');
+    ok(!el('apply')&&!el('reset'),'no staged controls');
+    states['switch.test_pause']={state:'off',attributes:{}};
+    states['switch.test_wrap_around']={state:'off',attributes:{}};
+    c.hass=h;
+    el('pause').click();
+    ok(calls.pop()[1]==='turn_on'&&el('pause').textContent==='Resume','live pause');
+    states['switch.test_pause'].state='on';
+    c.hass=h;
+    el('wrap_around').click();
+    ok(calls.pop()[1]==='turn_on','live toggle');
+    const slider=el('room_beyond_the_edges');
+    for(const v of [105,110,115]){
+      slider.value=v;
+      slider.dispatchEvent(new Event('input'));
+    }
+    ok(!calls.length&&c.value('room_beyond_the_edges')===115,'local slider drag');
+    slider.dispatchEvent(new Event('change'));
+    ok(calls.length===1&&calls.pop()[3]===115,'single slider release');
+    states['select.test_area'].state='unavailable';
+    c.hass=h;
+    c.edit('area','reef');
+    el('pause').click();
+    await c.tap(1,1);
+    ok(el('status').textContent==='Offline'&&c.value('area')==='reef'&&!calls.length,'offline simulation');
+    states['select.test_area'].state='pond';
+    c.hass=h;
+    ok(!calls.length&&c.value('area')==='pond'&&c.value('room_beyond_the_edges')===95,'no offline replay');
+    c.hass={states,callService:async()=>{throw Error('Write rejected')}};
+    await c.edit('pause',false);
+    ok(c.value('pause')&&el('error').textContent==='Write rejected','failed write rolls back');
+    c.hass=h;
   });
   for(const [width,height] of [[320,600],[390,850],[650,900]]){
     await page.setViewportSize({width,height});
@@ -113,6 +203,24 @@ try{
       if(!before||view.scrollTop!==before)throw Error('habitat scroll changed');
     });
   }
+  // A normal height card should show six species and a visitor without scrolling.
+  await page.setViewportSize({width:320,height:820});
+  await page.evaluate(()=>{
+    const c=document.querySelector('tidepool-studio');
+    c.selectTab('Pool');
+    c.hass={states:{
+      'select.test_area':{state:'pond',attributes:{}},
+      'sensor.test_species_counts':{state:'2,3,4,5,6,7',attributes:{}},
+      'select.test_call_an_animal':{state:'choose',attributes:{options:['choose','koi','minnow','tang','clownfish','trout','turtle']}},
+      'sensor.test_recent_visitors':{state:'moonjelly',attributes:{}},
+      'sensor.test_next_egg_hatches_in':{state:'1',attributes:{unit_of_measurement:'h'}}
+    }};
+    for(const pixel_art of [false,true]){
+      c.setConfig({entity:'select.test_area',pixel_art});
+      const view=c.el('Pool');
+      if(view.scrollHeight>view.clientHeight||view.scrollWidth>view.clientWidth||c.el('species').children.length!==6||c.el('visits').textContent!=='Moon jelly')throw Error('population layout');
+    }
+  });
   // Serve a local card with a simulated HA camera proxy. No panel or credentials needed.
   let fail=false,requests=0;
   const dir=mkdtempSync(join(tmpdir(),'tide-camera-'));
@@ -177,11 +285,12 @@ try{
   const box=await page.locator('button#pool').boundingBox();
   await page.mouse.click(box.x+box.width*.22,box.y+box.height*.8);
   assert.deepEqual(await page.evaluate(()=>window.taps),[['text','set_value',{entity_id:'text.test_feed_at',value:'7,25'}]]);
-  assert.equal(await page.evaluate(()=>{window.card.edit('area','reef');return window.card.el('frame').hidden}),true);
+  assert.equal(await page.evaluate(()=>{window.card.edit('area','reef');return window.card.el('frame').hidden}),false);
+  assert.deepEqual(await page.evaluate(()=>window.taps[1]),['select','select_option',{entity_id:'select.test_area',option:'reef'}]);
   await page.mouse.click(box.x+4,box.y+6);
-  assert.equal(await page.evaluate(()=>window.taps.length),1);
+  assert.equal(await page.evaluate(()=>window.taps.length),3);
   fail=true;
-  await page.evaluate(()=>window.card.el('reset').click());
+
   await page.waitForFunction(()=>window.card.nextFrame>performance.now()+4000,null,{timeout:4000});
   assert.equal(await page.evaluate(()=>window.card.el('frame').hidden),true);
   assert.equal(requests,2);

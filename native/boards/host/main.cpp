@@ -34,6 +34,16 @@ static int hotspot(int n, char **word) {
     const std::string what = word[i], with = i + 1 < n ? word[i + 1] : ""; const int cells = c.cols() * c.rows(); const uint8_t *p = host::shown();
     if (what == "net") { net = atoi(with.c_str()); i++; } else if (what == "keys") { keys = atoi(with.c_str()); i++; } else if (what == "light") { c.light(atof(with.c_str())); i++; }
     else if (what == "tap") { c.feed_at(with); i++; }
+    else if (what == "rotation") { c.keep("rotation", with); i++; }
+    else if (what == "advance") { c.area(c.next_rotation()); }
+    else if (what == "guest") { c.guest(); }
+    else if (what == "fade") { c.fade(with == "on"); i++; }
+    else if (what == "census") {
+      const auto counts = c.species_counts();
+      unsigned light = 0;
+      for (int j = 0; j < cells * 3; ++j) light += p[j];
+      printf("census %s %d %s %s %u\n", area_name(c.area_now()), c.animals(), counts.c_str(), c.recent_visitors().c_str(), light);
+    }
     else if (what == "checksum") { printf("frame %u\n", sum(cells*3)); }
     else if (what == "run") {
       for (const uint32_t from = board::millis(), ms = (uint32_t) atol(with.c_str()); board::millis() - from < ms && !c.forgot;) {

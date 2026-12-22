@@ -16,7 +16,7 @@ struct Setting { const char *name; bool text; float usual = 0, least = 0, most =
  * no longer used is left out here and then travels along unread. The order means nothing. tidepool.cpp replaces what is usual for crowd,
  * roam, food, floor, breeding, wrap and smooth by what native/pool.config.mjs says. */
 inline constexpr Setting SETTINGS[] = {
-  {"area", true}, {"guests", true}, {"names", true}, {"year", true}, // the choice as its list in Home Assistant spells it; area: its id
+  {"rotation", true}, {"fade", false, 0, 0, 1}, {"area", true}, {"guests", true}, {"names", true}, {"year", true}, // the choice as its list in Home Assistant spells it; area: its id
   {"speed", false, 100, 10, 200}, {"crowd", false, 120, 20, 300}, {"tour", false, 0, 0, 240}, {"name-for", false, 15, 3, 60}, {"age", false, 0, 0, 255},
   {"life", false, 1, 1, 100000}, // as times ten minutes, not as a place in the list
   {"days", false, 1, 0, 1}, {"seasons", false, 1, 0, 1}, {"lit", false, 1, 0, 1}, {"brightness", false, 50, 0, 100},

@@ -10,6 +10,19 @@ import { makePool } from '../src/qa/run.js';
 import { change, isOn, keyframes, query, SCREENS, screenOf, SETTINGS, summary, tidy, valueAt, VARIANTS, without } from '../src/qa/settings.js';
 import { lanesFor, leastHeight, tracksOf } from '../src/qa/timeline.js';
 import device from '../native/pool.config.mjs';
+import { sprites } from '../dashboard/ecology.js';
+
+it('every species has a distinct Studio portrait within the 14 by 10 canvas', () => {
+  const shapes = new Set();
+  for (const { id } of R.species.all()) {
+    assert.ok(sprites[id], id);
+    const rows = sprites[id].split('/');
+    assert.ok(rows.length <= 10 && rows.every(row => row.length <= 14 && /^[ pase]+$/.test(row)), id);
+    const shape = sprites[id].replace(/[pase]/g, '#');
+    assert.ok(!shapes.has(shape), id);
+    shapes.add(shape);
+  }
+});
 
 /** A pool made of nothing but a list of animals that the test moves itself. */
 function puppets(...creatures) {

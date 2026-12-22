@@ -114,6 +114,10 @@ uint8_t *Pool::picture(float ahead) {
 #endif
   return rgb;
 }
+void Pool::census(uint16_t *counts, int capacity) const {
+  for (int i = 0; i < capacity; ++i) counts[i] = 0;
+  for (const Creature &c : w_->creatures) if (c.used && c.species >= 0 && c.species < capacity) ++counts[c.species];
+}
 int Pool::animals() const { return w_->total(); }
 bool Pool::animal(int i, PoolAnimal &to) const {
   for (const Creature &c : w_->creatures) if (c.used && !i--) { to = {c.id, c.species, c.x, c.y, c.h, c.len, c.alive}; return true; } return false;

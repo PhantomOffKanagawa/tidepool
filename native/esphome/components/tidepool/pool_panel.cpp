@@ -82,8 +82,77 @@ void Panel::begin() { // which area and how full comes a moment later
   board::begin(); if (failed_) return; Pool::seed(board::random()); for (const uint32_t t = millis(); (wanted_ < 0 || crowd_ <= 0) && millis() - t < 3000;) wait(2);
   choose(); show(wanted_ >= 0 && wanted_ < Pool::areas() ? wanted_ : 0); wanted_ = -1;
 }
+// Rotation is a list of area IDs in the order chosen. Manual area changes
+// still reach every habitat. Ignore entries from unknown firmware versions.
+int Panel::next_rotation() const {
+  const std::string list = kept_text("rotation");
+  int first = -1, current = area_now();
+  bool found = false;
+  for (size_t start = 0; start < list.size();) {
+    const size_t end = list.find(',', start);
+    const int i = Pool::areaOf(list.substr(start, end-start).c_str());
+    if (i >= 0) {
+      if (first < 0) first = i;
+      if (found && i != current) return i;
+      found = found || i == current;
+    }
+    if (end == std::string::npos) break;
+    start = end+1;
+  }
+  return first >= 0 ? first : (current+1) % Pool::areas();
+}
+
+void Panel::survey() {
+  // Never let a reader delay the display. Visitors are recorded as they
+  // arrive, even between updates to Home Assistant.
+  const int guest = pool.guestNow();
+  if (guest == previous_guest_ && surveyed_ && millis()-surveyed_ < 500) return;
+  if (census_busy_.exchange(1, std::memory_order_acquire)) return;
+  if (guest >= 0 && guest != previous_guest_) {
+    auto &visits = census_.visitors;
+    for (int i = 4; i > 0; --i) visits[i] = visits[i-1];
+    visits[0] = guest;
+  }
+  previous_guest_ = guest;
+  pool.census(census_.counts, 64);
+  surveyed_ = millis();
+  census_busy_.store(0, std::memory_order_release);
+}
+
+// Same order as the "Call an animal" select, excluding its "choose" entry.
+// Even a full panel fits comfortably in a Home Assistant state.
+std::string Panel::species_counts() {
+  if (Pool::kinds() > 64) return "";
+  if (!census_busy_.exchange(1, std::memory_order_acquire)) {
+    published_ = census_;
+    census_busy_.store(0, std::memory_order_release);
+  }
+  std::string out;
+  for (int i = 0; i < Pool::kinds(); ++i) {
+    if (i) out += ',';
+    out += std::to_string(published_.counts[i]);
+  }
+  return out;
+}
+
+std::string Panel::recent_visitors() const {
+  std::string out;
+  for (int i : published_.visitors) {
+    if (i < 0) break;
+    if (!out.empty()) out += ',';
+    out += Pool::kind(i);
+  }
+  return out.empty() ? "none" : out;
+}
+
 /** The pool that came in box_, or a new one. */
-void Panel::show(int n) { area_ = n; began = 0; if (size_ > 0 && pool.load(n, box_, size_)) { pool.ripen(away_); } else { pool.area(n); began = millis() | 1; } size_ = 0; }
+void Panel::show(int n) {
+  fading_ = fade_.load() && area_ != n;
+  surveyed_ = 0;
+  area_ = n; began = 0; if (size_ > 0 && pool.load(n, box_, size_)) { pool.ripen(away_); } else { pool.area(n); began = millis() | 1; }
+  size_ = 0;
+  fade_start_ = millis();
+}
 /** Keeps the pool as it is now and, with next >= 0, asks for that area; until it comes this one goes on. */
 void Panel::hand(int next, Then then) { size_ = pool.save(box_, room_); from_ = area_; to_ = next; then_ = then; young_ = began && millis() - began < 600000; job_ = ASKED; }
 const char *Panel::hatched() { if (bornOut_ == bornIn_) return nullptr; const int s = born_[bornOut_ & 15]; bornOut_ = bornOut_ + 1; return Pool::kind(s); }
@@ -121,13 +190,19 @@ void Panel::turn() {
   if (now - told > 5000000) { fps_ = frames * 1e6f / (now - told); work_ = frames ? busy * 1e-3f / frames : 0; most_ = longest * 1e-3f; told = now; frames = busy = longest = 0; }
   static uint32_t dark = 0; static bool gliding = false; if (light <= 0) { pool_snapshot.capture(nullptr, cols, rows); if (!off) { board::dark(); dark = millis(); } off = true; gliding = false; behind = 0; if (millis() - dark > 10000 && !paused_) { pool.ripen((millis() - dark) * .001f); dark = millis(); egg_ = pool.nextEgg(); } wait(30); return; } off = false; // eggs go on in the dark
   board::brightness(fmaxf(.02f, light * (screen ? 1 : 1 - .55f * fmaxf(0, dusk))));
-  if (behind < STEP) { if (left <= 0 && !screen) { wait(1); return; } wait(20); } // the countdown and the screens of the panel's own network show on a paused pool too
+  if (behind < STEP) { if (left <= 0 && !screen && !fading_) { wait(1); return; } wait(20); } // the countdown and the screens of the panel's own network show on a paused pool too
   for (int n = 0; behind >= STEP && n < 2; n++, behind -= STEP) { pool.step(STEP); for (int s; (s = pool.hatched()) >= 0;) if (LIFE_TIMES[life_] >= 36) { born_[bornIn_ & 15] = (uint8_t) s; bornIn_ = bornIn_ + 1; } } if (behind > STEP) behind = 0; // then it drops time
   uint8_t *rgb = pool.picture(); const int bytes = cols * rows * 3;
   // Smooth motion: every LED goes a quarter of the way to its new color with each picture, which is the page's glide of about a tenth of a second at 30 pictures a second.
   // Kept in 256ths, so that a slow change still arrives.
   if (!tune_[5] && soft) { free(soft); soft = nullptr; } else if (tune_[5] && !soft) soft = (uint16_t *) malloc(sizeof(uint16_t) * bytes);
   if (tune_[5] && soft) { uint16_t *__restrict s = soft; uint8_t *__restrict p = rgb; for (int i = 0; i < bytes; i++) { const int to = p[i] << 8; s[i] = gliding ? s[i] + (to - s[i]) * 62 / 256 : to; p[i] = (s[i] + 128) >> 8; } gliding = true; } else gliding = false;
+  if (fading_) {
+    const uint32_t age = millis()-fade_start_;
+    if (age >= 800 || !fade_.load()) fading_ = false;
+    else for (int i = 0; i < bytes; ++i) rgb[i] = rgb[i] * age / 800;
+  }
+  survey();
   // Save only the pool. Network credentials and setup overlays must stay on the LEDs.
   pool_snapshot.capture(set > 0 ? rgb : nullptr, cols, rows);
   // A screen about the panel's own network takes the pool's place. While that network is open and the pool shows, the pool has a small sign in its corner and once a minute words pass: on a panel
