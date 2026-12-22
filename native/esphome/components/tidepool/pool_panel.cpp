@@ -190,7 +190,7 @@ void Panel::turn() {
   if (now - told > 5000000) { fps_ = frames * 1e6f / (now - told); work_ = frames ? busy * 1e-3f / frames : 0; most_ = longest * 1e-3f; told = now; frames = busy = longest = 0; }
   static uint32_t dark = 0; static bool gliding = false; if (light <= 0) { pool_snapshot.capture(nullptr, cols, rows); if (!off) { board::dark(); dark = millis(); } off = true; gliding = false; behind = 0; if (millis() - dark > 10000 && !paused_) { pool.ripen((millis() - dark) * .001f); dark = millis(); egg_ = pool.nextEgg(); } wait(30); return; } off = false; // eggs go on in the dark
   board::brightness(fmaxf(.02f, light * (screen ? 1 : 1 - .55f * fmaxf(0, dusk))));
-  if (behind < FRAME_STEP) { if (left <= 0 && !screen && !fading_) { wait(1); return; } wait(20); } // the countdown and the screens of the panel's own network show on a paused pool too
+  if (behind < FRAME_STEP) { if (left <= 0 && !screen && (!fading_ || !paused_)) { wait(1); return; } wait(20); } // the countdown and the screens of the panel's own network show on a paused pool too
   for (int n = 0; ; n++) {
     const float dt = nextStep(behind, speed, n);
     if (!dt) break;
