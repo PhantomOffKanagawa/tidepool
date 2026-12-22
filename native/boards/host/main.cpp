@@ -33,6 +33,8 @@ static int hotspot(int n, char **word) {
   for (int i = 6; i < n; i++) {
     const std::string what = word[i], with = i + 1 < n ? word[i + 1] : ""; const int cells = c.cols() * c.rows(); const uint8_t *p = host::shown();
     if (what == "net") { net = atoi(with.c_str()); i++; } else if (what == "keys") { keys = atoi(with.c_str()); i++; } else if (what == "light") { c.light(atof(with.c_str())); i++; }
+    else if (what == "tap") { c.feed_at(with); i++; }
+    else if (what == "checksum") { printf("frame %u\n", sum(cells*3)); }
     else if (what == "run") {
       for (const uint32_t from = board::millis(), ms = (uint32_t) atol(with.c_str()); board::millis() - from < ms && !c.forgot;) {
         host::press(keys); host::turn(); c.work((Net) net); const int ask = c.hotspot_asked(); if (!ask) continue; printf("asked %d\n", ask);

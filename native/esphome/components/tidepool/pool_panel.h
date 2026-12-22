@@ -4,6 +4,7 @@
 // fills in (restart, forget, said). A computer compiles and runs this too, with the board in boards/host (test/boards.test.mjs).
 #pragma once
 #include <cstring>
+#include <atomic>
 #include <string>
 #include "hotspot.h"
 #include "panel.h"
@@ -18,6 +19,18 @@ class Panel {
    *  how the panel stands with Wi-Fi, for what the LEDs show about its own network. stop: before a restart or a new version. */
   void start(); void work(Net net); void stop();
   // asked for once
+  // Publish a complete LED position across cores in one operation. Zero means idle.
+  void feed_at(const std::string &point) {
+    unsigned value=0,col=0,digits=0;
+    bool comma=false;
+    for (char c:point) {
+      if (c==',' && !comma && digits) { col=value; comma=true; value=digits=0; continue; }
+      if (c<'0' || c>'9' || ++digits>2) return;
+      value=value*10+c-'0';
+      if (value>31) return;
+    }
+    if (comma && digits) tap_.store(1+col+32*value,std::memory_order_release);
+  }
   void feed() { feed_ = true; } void fresh() { fresh_ = true; } void hatch() { hatch_ = true; } void scare() { scare_ = true; } void next() { next_ = true; } /** The pool that was there before the last fresh() or hatch(). */ void back() { back_ = true; } void guest() { guest_ = true; } void name() { name_ = true; }
   /** Everything is erased after a countdown on the LEDs: Wi-Fi, the key of Home Assistant, the pools and all settings. Asked again while it counts, it stops. */ void erase() { erase_ = true; }
   void area(int i); void visitor(int i) { visitor_ = i; }
@@ -94,6 +107,7 @@ class Panel {
   /** The panel's own network: its name, its password and the two lines the LEDs show of it, the code that joins it, and what the LEDs show now. All but show_ are written once, in start(); show_ belongs to the second core. */
   char network_[33]{}, pass_[64]{}, shown_[33]{}, one_[32]{}, two_[32]{}; Qr code_; bool coded_ = false; HotspotShow show_; void secret(); bool notify(uint8_t *rgb);
   volatile bool erase_ = false, wipe_ = false; volatile uint8_t net_ = ALONE, ask_ = 0; volatile uint32_t mark_ = 0; // wiped_: nothing is written any more; net_: how it stands with Wi-Fi; ask_: what the volume keys ask of the Wi-Fi; mark_: when the second core last came by
+  std::atomic<unsigned> tap_{0};
   volatile bool ready_ = false, feed_ = false, fresh_ = false, hatch_ = false, scare_ = false, next_ = false, guest_ = false, name_ = false, paused_ = false;
   volatile int wanted_ = -1, visitor_ = -1, guests_ = 0, names_ = 0, area_ = 0, animals_ = 0, guest_now_ = -1, keys_ = 0;
   volatile float light_ = .5f, speed_ = 1, crowd_ = 0, name_for_ = 0, night_ = -1, year_ = -1, grown_ = 255, fps_ = 0, glow_ = -1, work_ = 0, most_ = 0, temp_ = NAN, hum_ = NAN, co2_ = NAN, pm_ = NAN;

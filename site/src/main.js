@@ -70,6 +70,22 @@ function nextArea(hero, top, wake) {
   });
 }
 
+// An anchor jump can race the initial habitat layout, scroll restoration and
+// the auto-glide over the drawing. Keep the target aligned until the first input.
+let alignStudio = location.hash === '#studio';
+function positionStudio() {
+  if (!alignStudio || location.hash !== '#studio') return;
+  const {top, height} = $('studio').getBoundingClientRect();
+  const inset = height > innerHeight ? 24 : (innerHeight - height) / 2;
+  if (Math.abs(top - inset) > 1) scrollBy({top: top - inset, behavior: 'instant'});
+}
+for (const event of ['wheel', 'touchstart', 'keydown', 'pointerdown']) {
+  addEventListener(event, () => { alignStudio = false; }, {passive:true});
+}
+addEventListener('pageshow', () => requestAnimationFrame(positionStudio));
+document.fonts.ready.then(positionStudio);
+new ResizeObserver(positionStudio).observe(document.body);
+
 async function start() {
   let ready = true; try { await loadEngine(); } catch (e) { console.error(e); ready = false; }
   // The top of the page shows an area picked at random from those that read well behind the words, never the panel's first one; the panel
@@ -104,9 +120,13 @@ async function start() {
   { let lastY = scrollY, dir = 1, idle = 0, gliding = 0;
     const still = matchMedia('(prefers-reduced-motion: reduce)'), stop = () => { cancelAnimationFrame(gliding); gliding = 0; };
     const glide = to => { const from = scrollY, t0 = performance.now(), ms = 900 + Math.min(1100, Math.abs(to - from) * 1.6); const go = now => { const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; scrollTo({ top: from + (to - from) * e, behavior: 'instant' }); gliding = k < 1 ? requestAnimationFrame(go) : 0; }; gliding = requestAnimationFrame(go); };
+    addEventListener('hashchange', () => {
+      alignStudio = location.hash === '#studio';
+      if (alignStudio) { stop(); clearTimeout(idle); requestAnimationFrame(positionStudio); }
+    });
     let fingers = 0; // never while a finger is on the screen: the glide starts only once the touch, and the momentum after it, are over
     addEventListener('touchstart', e => { fingers = e.touches.length; }, { passive: true }); for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, e => { fingers = e.touches.length; }, { passive: true });
-    const settle = () => { if (gliding || still.matches || fingers > 0) return; const hh = $('top').offsetHeight, u = scrollY / hh; if (u > .04 && u < .97) { glide(dir > 0 ? build.offsetTop : 0); return; }
+    const settle = () => { if (alignStudio || gliding || still.matches || fingers > 0) return; const hh = $('top').offsetHeight, u = scrollY / hh; if (u > .04 && u < .97) { glide(dir > 0 ? build.offsetTop : 0); return; }
       // Stopped, going either way, while the panel's face shows LEDs still dark (from .74, as it turns face on and starts to light, to .94): on,
       // slowly, until all are lit; or, when hardly any are lit yet, back to the drawing's last frame before that. Before that the drawing is left where the reader stopped, to be read.
       const q = progress(), run = drawn(); if (run > 0 && q > .74 && q < .94) glide(build.offsetTop + (span(q, .76, .94) < .05 ? .735 : .95) * run); }; // under 5 % lit: back to the drawing's last frame before the dark face
@@ -213,6 +233,7 @@ async function start() {
   more?.addEventListener('click', () => document.querySelector('.overview').scrollIntoView({ behavior: reduce ? 'instant' : 'smooth' }));
   addEventListener('scroll', hinting, { passive: true }); addEventListener('resize', hinting); setTimeout(hinting, 500);
   arrange(); phone.addEventListener('change', () => { arrange(); fitEnds(); });
+  requestAnimationFrame(positionStudio);
   window.tidepool = { progress, hero, reef, plan, fps: () => rate }; // for checks
   wake();
 

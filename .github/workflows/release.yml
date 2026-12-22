@@ -96,6 +96,7 @@ jobs:
       - run: pipx install uv==0.9.12
       - run: sudo apt-get install -y --no-install-recommends pigz
       - run: npm ci
+      - run: node dashboard/build.mjs
       - name: The key that signs updates
         env:
           KEY: ${{ secrets.TIDEPOOL_UPDATE_KEY }}
@@ -111,6 +112,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Tidepool $VERSION" --generate-notes --latest \
+            "native/build/tidepool-studio.js" \
             "native/build/release-$VERSION/tidepool-cosmic-unicorn.uf2" \
             "native/build/release-$VERSION/tidepool-cosmic-unicorn.bin.gz" \
             "native/build/release-$VERSION/tidepool-cosmic-unicorn.bin.gz.md5" \

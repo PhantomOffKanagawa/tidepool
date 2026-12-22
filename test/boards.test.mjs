@@ -129,9 +129,25 @@ it('nothing outside the engine reaches for its globals: size, settings, readings
 });
 it('the pool\'s side of the firmware includes no header of a board or of ESPHome, and a board none of the pool', () => {
   const includes = f => [...bare(f).matchAll(/#include\s+[<"]([^>"]+)[>"]/g)].map(m => m[1]);
-  const POOL = ['pool_panel.h', 'pool_panel.cpp', 'store.cpp', 'panel.h', 'hotspot.h', 'board.h'], allowed = /^(c[a-z]+|string|pool_panel\.h|panel\.h|hotspot\.h|board\.h|pool_api\.h|choices\.h|types\.h)$/;
+  const POOL = ['pool_snapshot.h', 'pool_panel.h', 'pool_panel.cpp', 'store.cpp', 'panel.h', 'hotspot.h', 'board.h'], allowed = /^(c[a-z]+|string|atomic|initializer_list|pool_snapshot\.h|pool_panel\.h|panel\.h|hotspot\.h|board\.h|pool_api\.h|choices\.h|types\.h)$/;
   for (const f of POOL) for (const i of includes(join(part, f))) assert.match(i, allowed, `${f} includes ${i}`);
   for (const b of readdirSync(boards, { withFileTypes: true }).filter(e => e.isDirectory())) for (const f of readdirSync(join(boards, b.name)).filter(f => /\.(cpp|h)$/.test(f) && !/\.pio\.h$/.test(f) && f !== 'main.cpp'))
     for (const i of includes(join(boards, b.name, f))) assert.doesNotMatch(i, /^(pool|pool_api|pool_panel|panel|canvas|types|kit|esphome\/.*)\.?h?$/, `${b.name}/${f} includes ${i}`);
   assert.deepEqual(includes(join(part, 'tidepool.cpp')).filter(i => /cosmic|pimoroni|pico\//.test(i)), [], 'the part of ESPHome knows no board');
+});
+
+it('tap feeding targets the requested cell and ignores malformed positions', async t => {
+  if (none) return t.skip('no g++');
+  const picture = async point => {
+    const r = await run(panel, 'hotspot', '-', '42', '-', '3', 'run', '600', ...(point ? ['tap', point] : []), 'run', '180', 'checksum');
+    assert.equal(r.code, 0, r.all);
+    assert.match(r.out, /frame [0-9]+/);
+    return r.out.match(/frame [0-9]+/)[0];
+  };
+  const before = await picture();
+  for (const bad of ['32,0', '1,32', '-1,3', '2,', '5,6,7']) assert.equal(await picture(bad), before);
+  const a = await picture('0,0'), b = await picture('31,31');
+  assert.notEqual(a, before);
+  assert.notEqual(b, before);
+  assert.notEqual(a,b);
 });

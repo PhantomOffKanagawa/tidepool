@@ -120,12 +120,14 @@ const shared = (html, path) => {
   return html.replace('</head>', () => `${tags}<meta name="twitter:card" content="summary_large_image"></head>`);
 };
 rmSync(dist, { recursive: true, force: true });
-const files = { 'index.html': shared(pool, ''), 'welcome/index.html': shared(page(join(src, 'index.html'), css, welcome.js, { up: '../', pwa: true, more: { mark: markSvg(BRAND) } }), 'welcome/'), 'install/index.html': shared(installPage('../'), 'install/'), 'qa/index.html': shared(qa, 'qa/'), 'social.png': readFileSync(join(src, 'social.png')),
+const studio = await build({ entryPoints: [join(root,'dashboard/card.js')], bundle: true, format: 'iife', minify: true, write: false, plugins: [repoRoot] });
+const demo = readFileSync(join(root,'dashboard/preview.html'),'utf8').replace('../native/build/tidepool-studio.js','./tidepool-studio.js');
+const files = { 'studio/index.html': demo, 'studio/tidepool-studio.js': studio.outputFiles[0].contents, 'index.html': shared(pool, ''), 'welcome/index.html': shared(page(join(src, 'index.html'), css, welcome.js, { up: '../', pwa: true, more: { mark: markSvg(BRAND) } }), 'welcome/'), 'install/index.html': shared(installPage('../'), 'install/'), 'qa/index.html': shared(qa, 'qa/'), 'social.png': readFileSync(join(src, 'social.png')),
   'manifest.webmanifest': manifest(), 'NOTICES.txt': notices, ...icons(), ...brandSheet(),
   // GitHub Pages: no Jekyll, and a page for addresses that are not there, which finds the site's root by itself (it may be served at /<name>/).
   '.nojekyll': '', '404.html': `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${th('lost.title')}</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:8px;background:#040c0e;color:#e8eaed;font:16px/1.5 sans-serif;text-align:center}a{color:#7fe0ec}</style></head><body><p>${th('lost.text')}</p><p><a id="home" href="/">${th('lost.home')}</a> · <a id="welcome" href="/welcome/">${th('lost.about')}</a></p><script>const b=location.hostname.endsWith('github.io')?'/'+location.pathname.split('/')[1]+'/':'/';document.getElementById('home').href=b;document.getElementById('welcome').href=b+'welcome/'</script></body></html>` };
 const hash = createHash('sha256'); for (const [k, v] of Object.entries(files).sort()) hash.update(k).update(v);
-const version = hash.digest('hex').slice(0, 12), cached = ['./', 'welcome/', 'install/', 'qa/', 'manifest.webmanifest', ...Object.keys(files).filter(f => f.startsWith('icons/'))];
+const version = hash.digest('hex').slice(0, 12), cached = ['./', 'welcome/', 'install/', 'studio/index.html', 'studio/tidepool-studio.js', 'qa/', 'manifest.webmanifest', ...Object.keys(files).filter(f => f.startsWith('icons/'))];
 files['sw.js'] = worker(version, cached);
 for (const [name, data] of Object.entries(files)) { const at = join(dist, name); mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, data); }
 const kb = n => (n / 1024).toFixed(0) + ' KB';

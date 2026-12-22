@@ -2,6 +2,7 @@
 // every board: the hardware is behind board.h and the pool behind pool_api.h.
 #pragma GCC optimize("O3")
 #include "pool_panel.h"
+#include "pool_snapshot.h"
 #include "board.h"
 #include "choices.h"
 #include "types.h"
@@ -100,6 +101,10 @@ void Panel::turn() {
   // The volume keys and the panel's own network (hotspot.h). What they ask of the Wi-Fi goes to the first core.
   static HotspotKeys volume; const Net net = (Net) net_; if (const int ask = show_.step(net, volume.step(down & 128, down & 256, both || left != 0, millis()), coded_, millis(), brighter); ask) ask_ = (uint8_t) ask;
   const bool screen = show_.screen != HotspotShow::POOL;
+  if (const unsigned tap=tap_.exchange(0,std::memory_order_acquire)) {
+    const unsigned pos=tap-1;
+    pool.feed((pos%32+.5f)*pool.wide()/32,(pos/32+.5f)*pool.high()/32);
+  }
   if (take(feed_) || hit & 1) pool.feed(); if (take(next_) || hit & 2) wanted_ = ((job_ == ASKED && to_ >= 0 ? to_ : area_) + 1) % areas; if (take(guest_)) pool.guest(); if (take(name_)) pool.name();
   static uint32_t kept = millis(); if (job_ == DONE) { if (to_ >= 0) show(to_); if (then_ == FRESH) pool.fill(); if (then_ == EGGS) pool.eggs(); if (then_ == FRESH || then_ == EGGS) began = millis() | 1; if (then_ != STAY) keep_ = true; job_ = NONE; }
   static Then wish = STAY; if (take(fresh_) || hit & 4) wish = FRESH; if (take(hatch_) || hit & 8) wish = EGGS; if (take(back_)) wish = BACK;
@@ -114,7 +119,7 @@ void Panel::turn() {
   // A screen that a key asked for shows on a dark panel too, as the countdown does. The password and the code have a brightness of their own (HotspotShow::level).
   const float set = light_, light = left > 0 ? fmaxf(set, .5f) : !screen || (set <= 0 && !show_.byKey) ? set : show_.words() ? show_.light(millis()) : fmaxf(set, .5f), speed = speed_; const uint32_t now = micros(); behind += (now - last) * 1e-6f * (paused_ ? 0 : speed); last = now;
   if (now - told > 5000000) { fps_ = frames * 1e6f / (now - told); work_ = frames ? busy * 1e-3f / frames : 0; most_ = longest * 1e-3f; told = now; frames = busy = longest = 0; }
-  static uint32_t dark = 0; static bool gliding = false; if (light <= 0) { if (!off) { board::dark(); dark = millis(); } off = true; gliding = false; behind = 0; if (millis() - dark > 10000 && !paused_) { pool.ripen((millis() - dark) * .001f); dark = millis(); egg_ = pool.nextEgg(); } wait(30); return; } off = false; // eggs go on in the dark
+  static uint32_t dark = 0; static bool gliding = false; if (light <= 0) { pool_snapshot.capture(nullptr, cols, rows); if (!off) { board::dark(); dark = millis(); } off = true; gliding = false; behind = 0; if (millis() - dark > 10000 && !paused_) { pool.ripen((millis() - dark) * .001f); dark = millis(); egg_ = pool.nextEgg(); } wait(30); return; } off = false; // eggs go on in the dark
   board::brightness(fmaxf(.02f, light * (screen ? 1 : 1 - .55f * fmaxf(0, dusk))));
   if (behind < STEP) { if (left <= 0 && !screen) { wait(1); return; } wait(20); } // the countdown and the screens of the panel's own network show on a paused pool too
   for (int n = 0; behind >= STEP && n < 2; n++, behind -= STEP) { pool.step(STEP); for (int s; (s = pool.hatched()) >= 0;) if (LIFE_TIMES[life_] >= 36) { born_[bornIn_ & 15] = (uint8_t) s; bornIn_ = bornIn_ + 1; } } if (behind > STEP) behind = 0; // then it drops time
@@ -123,6 +128,8 @@ void Panel::turn() {
   // Kept in 256ths, so that a slow change still arrives.
   if (!tune_[5] && soft) { free(soft); soft = nullptr; } else if (tune_[5] && !soft) soft = (uint16_t *) malloc(sizeof(uint16_t) * bytes);
   if (tune_[5] && soft) { uint16_t *__restrict s = soft; uint8_t *__restrict p = rgb; for (int i = 0; i < bytes; i++) { const int to = p[i] << 8; s[i] = gliding ? s[i] + (to - s[i]) * 62 / 256 : to; p[i] = (s[i] + 128) >> 8; } gliding = true; } else gliding = false;
+  // Save only the pool. Network credentials and setup overlays must stay on the LEDs.
+  pool_snapshot.capture(set > 0 ? rgb : nullptr, cols, rows);
   // A screen about the panel's own network takes the pool's place. While that network is open and the pool shows, the pool has a small sign in its corner and once a minute words pass: on a panel
   // that lost its Wi-Fi they say which key shows the password, and on one with too few LEDs for the screen they say the password itself.
   static uint32_t opened = 0; static const int UP = board::beside(32), DOWN = board::beside(64); const bool drawn = screen && notify(rgb); if (drawn && show_.words()) keyHint(rgb, cols, rows, UP, DOWN, millis());

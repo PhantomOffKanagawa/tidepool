@@ -668,6 +668,36 @@ On a panel
 
 [The install guide]({root}install/), step by step. To build the firmware yourself: `npm run esphome`. An animal, a plant or a whole place is one plain file: `npm run new -- species shark` writes a starting point.
 
+## Welcome / Tidepool Studio
+
+### studio.name
+
+Tidepool Studio
+
+### studio.tag
+
+Home Assistant
+
+### studio.intro
+
+A little window into your pool. Tap the water to feed the fish, try another habitat or see how your room changes the water.
+
+### studio.note
+
+Try the card here. This pool lives in your browser. On your dashboard, the panel’s camera shows your own fish.
+
+### studio.add
+
+Add to Marketplace
+
+### studio.guide
+
+Setup guide
+
+### studio.install
+
+With firmware 1.1 or later, the panel adds its own camera through ESPHome. Download Tidepool Studio from Marketplace, refresh your browser and add the card to a dashboard. If you have several panels, choose the **Area** entity for your panel. In **Room**, select a sensor and tap **Apply**.
+
 ## Welcome / The end
 
 ### end.line
@@ -857,7 +887,7 @@ Add it to Home Assistant, if you like
 
 ### step.ha.text
 
-When the panel and Home Assistant are on the same network, Home Assistant finds the panel by itself through ESPHome: add it when it is offered. On another network, or if you prefer, add it by hand: Settings, Devices & services, Add integration, ESPHome, and enter the panel's address, which your router lists under a name beginning with `tidepool`. Then write the entity IDs of your room's sensors into **Temperature sensor**, **Humidity sensor**, **CO2 sensor** and **Fine dust sensor**, such as `sensor.bedroom_co2`. The water follows them from then on.
+When the panel and Home Assistant are on the same network, Home Assistant finds the panel by itself through ESPHome: add it when it is offered. On another network, or if you prefer, add it by hand: Settings, Devices & services, Add integration, ESPHome, and enter the panel's address, which your router lists under a name beginning with `tidepool`. Choose your room’s sensors during setup or link them later in Tidepool Studio.
 
 Without Home Assistant the pool runs all the same, and the keys on the panel work.
 

@@ -8,7 +8,7 @@ name: site
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'src/**', 'native/**', 'scripts/**', 'package.json', 'package-lock.json', '.nvmrc', '.github/workflows/site.yml']
+    paths: ['dashboard/**', 'site/**', 'src/**', 'native/**', 'scripts/**', 'package.json', 'package-lock.json', '.nvmrc', '.github/workflows/site.yml']
   workflow_dispatch:
 
 permissions:

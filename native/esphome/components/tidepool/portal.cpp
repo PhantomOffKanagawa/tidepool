@@ -1,6 +1,7 @@
 // What a phone meets on the panel's own network (portal.h), on the chip: the names, and the page with the choice between Wi-Fi and settings.
 #include "tidepool.h"
 #include "portal.h"
+#include "pool_snapshot.h"
 #include "esphome/core/application.h"
 #include "esphome/core/log.h"
 #include "esphome/components/captive_portal/captive_portal.h"
@@ -78,6 +79,7 @@ class Door : public AsyncWebHandler {
   static web_server::WebServer *settings;
 #endif
   bool canHandle(AsyncWebServerRequest *request) const override {
+    if (snapshot(request)) return true;
     const PortalTo way = to(request); static const char *const WAY[] = {"esphome", "choice", "settings", "403", "302"};
     // Every request passes here once, before anybody answers it. On the home's Wi-Fi nothing is written down: this is about the panel's own network.
     if (wifi::global_wifi_component->is_ap_active()) {
@@ -87,6 +89,19 @@ class Door : public AsyncWebHandler {
     return way != PortalTo::ESPHOME;
   }
   void handleRequest(AsyncWebServerRequest *request) override {
+    if (snapshot(request)) {
+      if (wifi::global_wifi_component->is_ap_active()) return request->send(403, "text/plain", "Setup active");
+      auto *response = request->beginResponseStream("image/png", PoolSnapshot::SIZE);
+      // The stream owns its copy even if another client requests a frame before transmission finishes.
+      size_t written = 0;
+      pool_snapshot.read([&](const uint8_t *data, size_t size) { written = response->write(data, size); });
+      if (written != PoolSnapshot::SIZE) {
+        delete response;
+        return request->send(503, "text/plain", "No pool frame available");
+      }
+      response->addHeader("Cache-Control", "no-store");
+      return request->send(response);
+    }
     switch (to(request)) {
       case PortalTo::ELSEWHERE: { auto *const on = request->beginResponse(302, "text/plain", ""); on->addHeader("Location", (String("http://") + here().c_str() + "/").c_str()); on->addHeader("Cache-Control", "no-store"); request->send(on); break; }
       case PortalTo::REFUSED: request->send(403, "text/plain", "Only from the panel's own network: hold volume up on the panel, join Tidepool."); break;
@@ -98,6 +113,9 @@ class Door : public AsyncWebHandler {
   }
 
  private:
+  static bool snapshot(AsyncWebServerRequest *request) {
+    return request->method() == HTTP_GET && request->url() == "/api/frame.png";
+  }
   static PortalTo to(AsyncWebServerRequest *request) {
     const auto *const portal = captive_portal::global_captive_portal; const char *const url = request->url().c_str(); bool page = false, wanted = false;
 #ifdef USE_WEBSERVER

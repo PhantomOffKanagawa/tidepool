@@ -6,11 +6,15 @@ import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome.const import CONF_ID
 from esphome.core import CORE
+from esphome.core.entity_helpers import setup_entity
 from esphome.helpers import copy_file_if_changed
+
+AUTO_LOAD = ["camera"]
 
 DEPENDENCIES = ["wifi", "api", "logger", "captive_portal"]
 ns = cg.esphome_ns.namespace("tidepool")
 Tidepool = ns.class_("Tidepool", cg.Component)
+PoolCamera = ns.class_("PoolCamera", cg.Component, cg.EntityBase)
 CONF_HOTSPOT = "hotspot"
 CONF_HOTSPOT_PASSWORD = "hotspot_password"
 CONF_BOARD = "board"
@@ -30,6 +34,9 @@ def hotspot_password(value):
 CONFIG_SCHEMA = cv.Schema(
     {
         cv.GenerateID(): cv.declare_id(Tidepool),
+        cv.Required("camera"): cv.ENTITY_BASE_SCHEMA.extend({
+            cv.GenerateID(): cv.declare_id(PoolCamera)
+        }).extend(cv.COMPONENT_SCHEMA),
         cv.Optional(CONF_HOTSPOT, default="Tidepool"): cv.ssid,
         cv.Optional(CONF_HOTSPOT_PASSWORD, default=""): hotspot_password,
         cv.Optional(CONF_SETTINGS_PAGE): cv.use_id(cg.esphome_ns.namespace("web_server").class_("WebServer")),  # ESPHome's web_server, to have it at /settings too
@@ -41,6 +48,11 @@ CONFIG_SCHEMA = cv.Schema(
 
 
 async def to_code(config):
+    cg.add_define("USE_CAMERA")
+    camera = config["camera"]
+    preview = cg.new_Pvariable(camera[CONF_ID])
+    await setup_entity(preview, camera, "camera")
+    await cg.register_component(preview, camera)
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
     cg.add(var.hotspot(config[CONF_HOTSPOT], config[CONF_HOTSPOT_PASSWORD]))

@@ -53,7 +53,7 @@ export const boards = [{
       <h4>${th('step.wifi.phone')}</h4>
       ${tp('hotspot.opens')}${tp('hotspot.keys')}${tp('hotspot.page')}${tp('hotspot.off')}` },
     { title: t('step.settings.title'), html: `${tp('step.settings.text')}{{settings}}${tp('step.settings.ha')}` },
-    { title: t('step.ha.title'), html: tp('step.ha.text') }
+    { title: t('step.ha.title'), html: `${tp('step.ha.text')}<div id="studio"><h4>${th('studio.name')}</h4>${tp('studio.install')}<div class="cta"><a class="pill primary" href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=PhantomOffKanagawa&amp;repository=tidepool&amp;category=plugin">${th('studio.add')}</a><a class="pill" href="../welcome/#studio">${th('studio.name')}</a></div></div>` }
   ],
   keys: [['A', t('keys.a')], ['B', t('keys.b')], ['C', t('keys.c')], ['D', t('keys.d')], [t('keys.sleep.name'), t('keys.sleep')], [t('keys.bright.name'), t('keys.bright')], [t('keys.reset.name'), t('keys.reset')]],
   erase: tp('keys.erase')

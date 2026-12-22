@@ -20,6 +20,12 @@ Every animal is a jointed skeleton that swims, schools, hunts, eats, lays eggs a
 - Animals, plants and areas are plain files that a person or a language model edits (`docs/MAKE.md`), with a QA page (`/qa` of `npm run dev`) to judge how they look and live.
 - Nothing is drawn from pictures. Animals, plants and floors are built from code and data. All artwork is original.
 
+## Tidepool Studio for Home Assistant
+
+[Try the card](https://phantomoffkanagawa.github.io/tidepool/welcome/#studio) · [Add to Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=PhantomOffKanagawa&repository=tidepool&category=plugin) · [Setup guide](dashboard/README.md)
+
+Tap the pool to feed the fish at that spot. Browse ten habitats, connect room sensors and adjust the panel from a single dashboard card. Tidepool 1.1 adds a native ESPHome camera so you can see your own pool. Changes to a habitat stay in the preview until you choose **Apply**.
+
 ## Open the page
 
 **Double-click `index.html`.** It is one file that needs no server and no internet.
@@ -74,7 +80,7 @@ The build was made and tried on Linux. It needs `git` and [uv](https://docs.astr
 1. Hold the BOOTSEL button on the back of the panel while you plug in the USB cable. The panel appears as a drive named `RPI-RP2`.
 2. Copy `tidepool-cosmic-unicorn.uf2` to that drive. The panel restarts and shows the pool.
 3. Give it your Wi-Fi. Either open https://web.esphome.io in Chrome or Edge with the panel still on USB, or join the network "Tidepool" that the panel opens when it knows no Wi-Fi: its password stands on the LEDs (volume down shows a QR code instead, which a phone reads through the diffuser and not from bare LEDs).
-4. On the same network Home Assistant then finds the panel by itself: add it when it is offered. On another network, or if you prefer, add it by hand (Settings, Devices & services, Add integration, ESPHome) with the panel's address, which your router lists under a name beginning with `tidepool`. Then write the entity IDs of your room's sensors into **Temperature sensor**, **Humidity sensor**, **CO2 sensor** and **Fine dust sensor**, such as `sensor.bedroom_co2`.
+4. On the same network Home Assistant then finds the panel by itself: add it when it is offered. On another network, or if you prefer, add it by hand (Settings, Devices & services, Add integration, ESPHome) with the panel's address, which your router lists under a name beginning with `tidepool`. In Tidepool Studio, open **Room** and choose the sensors the pool should follow.
 
 Later versions can be installed over the local network with ESPHome. The firmware has no password for this and no encryption key for Home Assistant yet, so use it only on a network you trust.
 
