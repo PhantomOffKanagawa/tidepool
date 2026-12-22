@@ -30,6 +30,10 @@ a.go{color:var(--text);font-weight:600;text-decoration:none;border-bottom:1px so
 .hero-note{margin:0 0 0 auto;position:relative;display:flex;align-items:center;flex:none}
 /* One text slot left of the area button: the feed hint, or the area's name for a moment; right-aligned to a fixed edge, so nothing moves. */
 .slot{position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);display:grid;justify-items:end;white-space:nowrap;font:12.5px/1.2 var(--sans);text-shadow:0 0 8px #000,0 0 2px #000;pointer-events:none}
+/* Let the hint use only the space between the actions and the 40px area button. */
+.hero-row .hero-note{flex:1 0 40px;justify-content:flex-end;container-type:inline-size}
+.hero-row .slot{right:52px;width:max-content;max-width:calc(100% - 52px);white-space:normal;text-align:right;text-wrap:balance;align-items:center}
+@container (width < 202px){.hero-row .slot .hint{display:none}}
 .slot>*{grid-area:1/1;transition:opacity .35s}.slot .hint{color:rgb(255 255 255/.6)}.slot .where{color:var(--text);opacity:0}
 .hero-note.naming .slot .where{opacity:1}.hero-note.naming .slot .hint{opacity:0}.slot.cramped{display:none}
 .slot .hint.gone{opacity:0}
