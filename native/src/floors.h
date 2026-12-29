@@ -254,7 +254,7 @@ void make(const float *f, uint8_t *rgb) {
 }
 /** The floor with its light at a time, keep/256 of it left and `add` laid over it. at: where LED 0 looks in each copy's net, x and y in 1/256 of a
  *  point; step: how far on the next LED looks. */
-void HOT(draw)(uint8_t *rgb, const int *at, const int *step, int keep, const int *add) {
+void POOL_HOT(draw)(uint8_t *rgb, const int *at, const int *step, int keep, const int *add) {
   const int S = cell(), C = COLS, R = ROWS; const uint8_t *g = ground, *net[2]; int n[2]; for (int l = 0; l < 2; l++) { const int level = levelOf(UNIT * S, WIDTH[l]); net[l] = weave(level); n[l] = FINEST >> level; }
   const bool lit = strength > 0; const int kept = keep * (FLOOR_LIGHT < 0 ? bright : (int)(FLOOR_LIGHT * 256)) >> 8, share[2] = {(int)(SHARE[0] * 256), (int)(SHARE[1] * 256)};
   /** The net of copy l at (u, v), between its four nearest points: 0..255. */

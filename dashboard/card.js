@@ -541,7 +541,7 @@ class TidepoolCard extends HTMLElement {
     image.onload=image.onerror=e=>{
       if(this.cameraRequest!==image)return;
       this.cameraRequest=null;
-      const ok=e.type==='load'&&[32,256].includes(image.naturalWidth)&&image.naturalHeight===image.naturalWidth&&this.cameraPath()===path&&this.visible&&!document.hidden;
+      const ok=e.type==='load'&&[32,64,256,512].includes(image.naturalWidth)&&image.naturalHeight===image.naturalWidth&&this.cameraPath()===path&&this.visible&&!document.hidden;
       if(ok)this.el('frame').replaceWith(image);
       this.showFrame(ok);
       this.nextFrame=performance.now()+(ok?1500:6000);

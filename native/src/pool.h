@@ -12,9 +12,10 @@ constexpr float PI_F = 3.14159265f, TAU_F = 6.2831853f;
 extern float SIDE, SCALE;
 /** How far past the edge animals may swim, in pool units. */
 extern float ROAM;
-#ifdef LIVE
-/** The picture exactly as a panel shows it after this step. Otherwise the page draws between two steps: animals a little ahead (AHEAD), plants on their way (plants.cpp). */
+// Fractional drawing time never advances the simulation.
+extern float AHEAD;
 extern bool EXACT;
+#ifdef LIVE
 /** The page has room for the largest pool from the start, because its pool changes size while it lives. */
 constexpr int MOST_PLANTS = 2000;
 #endif
@@ -120,7 +121,7 @@ struct Steer {
 inline float drowsy(const Species &s) { return NIGHT < 0 || !s.awake ? 0 : s.awake > 0 ? NIGHT : 1 - NIGHT; }
 /** Everything a pool has many of. A larger pool has room for more: 48 animals, 72 bits of food, 24 eggs and 48 plants in one as large as a
  *  32x32 panel shows at its usual view, up to eight times that (plants: four times) from about four times its sides. */
-struct Lists { Many<Creature> creatures; Many<FoodBit> foods; Many<Egg> eggs; Many<Sprig> sprigs;
+struct Lists { Many<Creature> creatures; Many<FoodBit> foods; Many<Egg> eggs; Many<Sprig> sprigs, previous; Many<uint32_t> plant_tick;
 #ifndef LIVE
   /** For a pool of another size than the tables were made for: the area with its plants put where they stand in this one (World::open). */
   Many<Plant> moved; Area own;

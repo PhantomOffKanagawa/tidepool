@@ -1,8 +1,14 @@
-# Local hardware test. The runner stages the shared engine in engine/.
+interval:
+  - interval: 10ms
+    then:
+      - lambda: |-
+          board::present([](const uint8_t *rgb, uint8_t level) {
+            board::paint<Color>(*id(matrix), rgb, level);
+          });
 esphome:
-  name: tidepool-s3
-  friendly_name: Tidepool S3
-  includes: [engine]
+  project: { name: tidepool.matrix-portal-s3, version: "${version}" }
+http_request:
+  verify_ssl: true
 esp32:
   variant: esp32s3
   flash_size: 8MB
@@ -16,19 +22,6 @@ psram:
 logger:
   hardware_uart: USB_SERIAL_JTAG
   level: INFO
-binary_sensor:
-  - platform: gpio
-    id: up_key
-    pin: {number: 6, mode: INPUT_PULLUP, inverted: true}
-    filters: [delayed_on: 25ms]
-    on_press:
-      - lambda: tidepool_s3::feed();
-  - platform: gpio
-    id: down_key
-    pin: {number: 7, mode: INPUT_PULLUP, inverted: true}
-    filters: [delayed_on: 25ms]
-    on_press:
-      - lambda: tidepool_s3::next();
 display:
   - platform: hub75
     id: matrix
@@ -39,15 +32,8 @@ display:
     double_buffer: true
     brightness: 12
     gamma_correct: LINEAR
-    update_interval: 33ms
+    update_interval: never
     auto_clear_enabled: false
-    lambda: |-
-      const auto *rgb = tidepool_s3::frame();
-      if (rgb == nullptr) {
-        it.fill(Color::BLACK);
-        it.line(0, 0, 63, 63, Color(255, 0, 0));
-        return;
-      }
-      for (int y = 0; y < 64; ++y)
-        for (int x = 0; x < 64; ++x, rgb += 3)
-          it.draw_pixel_at(x, y, Color(rgb[0], rgb[1], rgb[2]));
+wifi:
+  ap:
+    manual_ip: { static_ip: 4.3.2.1, gateway: 4.3.2.1, subnet: 255.255.255.0 }

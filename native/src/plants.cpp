@@ -3,6 +3,7 @@
 #include "hot.h"
 #include <cstdlib>
 #include <cstring>
+#include <initializer_list>
 namespace {
 enum Kind : uint8_t { STEM, LEAVES, BUDS, BLADES, ARMS, BRANCHES, DISC, FLOWER, SCATTER }; // the order of PARTS in flora.js
 enum Air : uint8_t { STEADY, DRIES, BLEACHES, MELTS };
@@ -119,22 +120,15 @@ struct Artist {
     for (int k = 0; k < parts; k++, v += 2 + v[1]) { const Reader r{v + 2, (uint32_t)i, (uint32_t)k * 1000 + 5000}; switch (v[0]) { case STEM: drawStem(r); break; case LEAVES: drawLeaves(r); break; case BUDS: drawBuds(r); break; case BLADES: drawBlades(r); break; case ARMS: drawArms(r); break; case BRANCHES: drawBranches(r); break; case DISC: drawDisc(r); break; case FLOWER: drawFlower(r); break; case SCATTER: drawScatter(r); } }
   }
 };
-#ifdef LIVE
-/** A plant is thought about only every fourth step, and the page draws more often than that. So it shows every plant on its way from where it
- *  was to where it is, a seventh of a second late. */
-Sprig before[MOST_PLANTS]; uint32_t moved[MOST_PLANTS];
+// Advance a quarter of the plants per tick. Draw every plant between its
+// last two poses so the simulation cadence never dictates the display rate.
 Sprig between(const World &w, int i) {
-  const Sprig &a = before[i]; Sprig s = w.sprigs[i]; const float t = clampf(((float)((uint32_t)w.tick - moved[i]) + AHEAD * 30) / 4, 0, 1); const auto mix = [&](float Sprig::*v) { s.*v = a.*v + (s.*v - a.*v) * t; };
+  const Sprig &a = w.previous[i]; Sprig s = w.sprigs[i]; const float t = clampf(((float)((uint32_t)w.tick - w.plant_tick[i]) + AHEAD * 30) / 4, 0, 1); const auto mix = [&](float Sprig::*v) { s.*v = a.*v + (s.*v - a.*v) * t; };
   for (float Sprig::*v : {&Sprig::x, &Sprig::y, &Sprig::rot, &Sprig::grow, &Sprig::bx, &Sprig::by, &Sprig::px, &Sprig::py, &Sprig::air}) mix(v); return s;
 }
-#endif
 /** A shadow: every shape of the plant together, some way off. */
 void drawOne(const World &w, int i, uint8_t *rgba, bool dark = false, bool flat = false) {
-#ifdef LIVE
   const Sprig s = EXACT ? w.sprigs[i] : between(w, i); const float now = w.time + AHEAD;
-#else
-  const Sprig &s = w.sprigs[i]; const float now = w.time;
-#endif
   if (s.grow < .05f) return; const int16_t *f = FLORA[w.area->plants[i].kind]; const float dry = f[1] == DRIES ? clampf(1 - GROWTH, -.4f, .85f) : 0;
   Artist a{w, rgba, i, s, now, {f[2] * dice(i, 4, -1, 1), f[1] == BLEACHES ? s.air : 0, dry}, LOOKS[w.area->look].paint == PAINT_ink, {led(s.x + (dark ? 22 : 0)), led(s.y + (dark ? 30 : 0))}, dark ? 0 : 256, flat}; part.clear(); a.draw(); if (dark) { static const uint8_t black[3] = {0, 8, 12}; paint4(rgba, part, black, (int)(w.area->shadow * 256)); part.clear(); }
 }
@@ -146,18 +140,14 @@ static float wants(const Plant &p) { return GROWTH * (1 + .2f * summer()) * clam
 static float ripe(int i) { const float from = fmaxf(0, dice(i, 6, -.2f, .6f)); return AGE >= 1 ? 1 : AGE < from ? 0 : clampf(.25f + (AGE - from) / .4f * .75f, 0, 1); }
 void plantsStart(World &w, float most) {
   for (int i = 0; i < w.area->plantCount && i < w.sprigs.n; i++) { const Plant &p = w.area->plants[i]; Sprig &s = w.sprigs[i]; s = Sprig{}; s.x = p.x; s.y = p.y; s.vr = dice(i, 5, -.04f, .04f); s.grow = fminf(most, wants(p) * ripe(i));
-#ifdef LIVE
-    before[i] = s; moved[i] = w.tick;
-#endif
+    w.previous[i] = s; w.plant_tick[i] = w.tick;
   }
 }
 void plantsStep(World &w, float dt, float speed) { // a quarter of them each step
   dt *= 4; const float k = fminf(1, dt * 1.5f), fade = 1 - fminf(1, dt * 1.6f);
   for (int i = w.tick & 3; i < w.area->plantCount && i < w.sprigs.n; i += 4) {
     Sprig &s = w.sprigs[i]; const Plant &p = w.area->plants[i]; float fx, fy;
-#ifdef LIVE
-    before[i] = s; moved[i] = w.tick;
-#endif
+    w.previous[i] = s; w.plant_tick[i] = w.tick;
     w.flow(s.x, s.y, fx, fy); s.bx += (fx * .018f - s.bx) * k; s.by += (fy * .018f - s.by) * k; s.px *= fade; s.py *= fade;
     const float want = wants(p) * ripe(i); if (s.grow < .05f && want > .1f) s.grow = .05f; s.grow += (want - s.grow) * fminf(1, dt * speed * (w.closed && s.grow < want ? .006f : .08f) * (s.grow < want ? (1 - .7f * AIRQ) * (1 + .5f * WARMTH) * w.sys.nutrients : 1));
     const int how = FLORA[p.kind][1]; if (how >= BLEACHES) s.air += ((how == MELTS ? clampf((airNow.temp - 24) / 8, 0, 1) : clampf((airNow.temp - 29) / 5, 0, 1)) - s.air) * fminf(1, dt * .1f);
@@ -174,49 +164,18 @@ void plantsBite(World &w, int i, float much) { if (i < w.sprigs.n) w.sprigs[i].g
 void plantsTip(const World &w, int i, float &x, float &y) { const Plant &p = w.area->plants[i]; const Sprig &s = w.sprigs[i]; x = s.x + (p.tipX - p.x) * .9f; y = s.y + (p.tipY - p.y) * .9f; }
 
 /* ---- layers: red, green, blue already multiplied by how much they cover, then that ---- */
-static void over(uint8_t *out, const uint8_t *a, const uint8_t *b, int t) { // t 0..256 from a to b
-  for (int i = 0, n = COLS * ROWS; i < n; i++, out += BPP, a += 4, b += 4) {
-    const int al = a[3] + ((b[3] - a[3]) * t >> 8); if (!al) continue; const int keep = 256 - al - (al >> 7);
-    for (int k = 0; k < 3; k++) { const int v = (out[k] * keep >> 8) + a[k] + ((b[k] - a[k]) * t >> 8); out[k] = v > 255 ? 255 : v; }
-  }
-}
-/** Floor plants and the shadows of floating ones, or some of them: from plant `i` on, `count` at most. Returns where it stopped. */
-static int floorPlants(const World &w, uint8_t *layer, int i, int count) {
+static void floorPlants(const World &w, uint8_t *layer) {
   const int n = w.area->plantCount < w.sprigs.n ? w.area->plantCount : w.sprigs.n;
-  if (!i && w.area->shadow > 0) for (int k = 0; k < n; k++) if (w.area->plants[k].surface) drawOne(w, k, layer, true);
-  for (; i < n && count > 0; i++) if (!w.area->plants[i].surface) { drawOne(w, i, layer); count--; } return i;
+  if (w.area->shadow > 0) for (int i = 0; i < n; i++) if (w.area->plants[i].surface) drawOne(w, i, layer, true);
+  for (int i = 0; i < n; i++) if (!w.area->plants[i].surface) drawOne(w, i, layer);
 }
 static void floating(const World &w, uint8_t *rgb) { for (int i = 0; i < w.area->plantCount && i < w.sprigs.n; i++) if (w.area->plants[i].surface) drawOne(w, i, rgb, false, true); }
-/** One layer as large as the picture, and where plants are slow to draw a second one for those that are coming. */
 static uint8_t *shown;
-#if POOL_SLOW
-static uint8_t *coming;
-void plantsSized(Room &r) { r.take(shown, (size_t)COLS * ROWS * 4); r.take(coming, (size_t)COLS * ROWS * 4); }
-#else
 void plantsSized(Room &r) { r.take(shown, (size_t)COLS * ROWS * 4); }
-#endif
-#ifdef LIVE
-/** As host.cpp has them: all of them anew for every picture, on a layer as large as the picture is now. */
 void plantsDraw(const World &w, uint8_t *rgb, bool surface) {
   if (surface) { floating(w, rgb); return; }
-  uint8_t *const px = shown; floorPlants(w, px, 0, w.sprigs.n);
+  uint8_t *const px = shown; floorPlants(w, px);
   for (int y = 0; y < ROWS; y++) { int *t = touched + y * 2; if (t[1] < t[0]) continue; uint8_t *a = px + (y * COLS + t[0]) * 4, *out = rgb + (y * COLS + t[0]) * BPP; // only where a plant is: laid over the picture, and cleared for the next one
     for (int x = t[0]; x <= t[1]; x++, out += BPP, a += 4) { const int al = a[3]; if (!al) continue; const int keep = 256 - al - (al >> 7); for (int k = 0; k < 3; k++) { const int v = (out[k] * keep >> 8) + a[k]; out[k] = v > 255 ? 255 : v; } }
     memset(px + (y * COLS + t[0]) * 4, 0, (t[1] - t[0] + 1) * 4); t[0] = COLS; t[1] = -1; }
 }
-#elif POOL_SLOW
-/** Floor plants are slow, so a new layer of them is drawn bit by bit during HALF frames, and during the next HALF the one that shows turns into it.
- *  Only two layers: Wi-Fi needs the rest of the memory. */
-constexpr int HALF = 10;
-void plantsDraw(const World &w, uint8_t *rgb, bool surface) {
-  if (surface) { floating(w, rgb); return; }
-  static const char *of; static float time; static int frame, next; if (!w.area->plantCount) return; const int bytes = COLS * ROWS * 4;
-  if (of != w.area->id || w.time < time) { of = w.area->id; frame = next = 0; memset(shown, 0, bytes); floorPlants(w, shown, 0, w.sprigs.n); memset(coming, 0, bytes); } time = w.time;
-  if (frame < HALF) next = floorPlants(w, coming, next, frame == HALF - 1 ? w.sprigs.n : (w.area->plantCount + HALF - 1) / HALF);
-  else { const int k = 256 / (2 * HALF - frame); uint8_t *__restrict to = shown; const uint8_t *__restrict from = coming; for (int i = 0; i < bytes; i++) to[i] = (uint8_t)(to[i] + ((from[i] - to[i]) * k >> 8)); }
-  if (++frame == 2 * HALF) { frame = next = 0; memset(coming, 0, bytes); }
-  over(rgb, shown, shown, 0);
-}
-#else
-void plantsDraw(const World &w, uint8_t *rgb, bool surface) { if (surface) { floating(w, rgb); return; } memset(shown, 0, COLS * ROWS * 4); floorPlants(w, shown, 0, w.sprigs.n); over(rgb, shown, shown, 0); }
-#endif

@@ -195,7 +195,7 @@ void Panel::turn() {
     pool.step(PoolClock::STEP);
     for (int s; (s = pool.hatched()) >= 0;) if (LIFE_TIMES[life_] >= 36) { born_[bornIn_ & 15] = (uint8_t) s; bornIn_ = bornIn_ + 1; }
   }
-  uint8_t *rgb = pool.picture(); const int bytes = cols * rows * 3;
+  uint8_t *rgb = pool.picture(clock.ahead()); const int bytes = cols * rows * 3;
   // Smooth motion: every LED goes a quarter of the way to its new color with each picture, which is the page's glide of about a tenth of a second at 30 pictures a second.
   // Kept in 256ths, so that a slow change still arrives.
   if (!tune_[5] && soft) { free(soft); soft = nullptr; } else if (tune_[5] && !soft) soft = (uint16_t *) malloc(sizeof(uint16_t) * bytes);

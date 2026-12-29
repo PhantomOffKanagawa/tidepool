@@ -10,6 +10,8 @@ import { gunzipSync } from 'node:zlib';
 import { root } from '../scripts/build.mjs';
 import { FLASH, ROOM, SPARE, manifest, mustNotHold, programOf, version } from '../scripts/native/esphome.mjs';
 
+const cosmic = readFileSync(join(root, 'native/boards/cosmic_unicorn/panel.yaml'), 'utf8');
+const matrix = readFileSync(join(root, 'native/boards/matrix_portal_s3/panel.yaml'), 'utf8');
 const yaml = readFileSync(join(root, 'native/esphome/tidepool.yaml'), 'utf8'), code = yaml.split('\n').map(l => l.replace(/ # .*$/, '')).join('\n'), built = join(root, 'native/build');
 
 it('ESPHome keeps nothing of ours: its block has fixed places, and a setting more or less would move the Wi-Fi', () => {
@@ -18,7 +20,7 @@ it('ESPHome keeps nothing of ours: its block has fixed places, and a setting mor
 });
 it('the configuration holds no network, no password, no key, no place and no address of the giver', () => {
   assert.doesNotMatch(code, /\b(password|networks|key|manual_ip|use_address)\s*:/); assert.deepEqual([...code.matchAll(/\bssid: *(.*)/g)].map(m => m[1].trim()), ['${hotspot}']);
-  const start = Object.fromEntries([...yaml.split('\nesphome:')[0].matchAll(/^  (\w+): *("[^"]*"|[^#\n]*)/gm)].map(m => [m[1], m[2].trim()])); assert.equal(start.updates, '"https://github.com/PhantomOffKanagawa/tidepool/releases/latest/download/tidepool-cosmic-unicorn.json"', 'a panel looks at the releases unless it is told otherwise'); assert.match(code, /^http_request:\n  verify_ssl: false\n  timeout: 15s\n  follow_redirects: true\n  redirect_limit: 5$/m, 'a release answers with a redirect'); assert.equal(start.hotspot_password, '""'); assert.equal(start.latitude, 'NAN'); assert.equal(start.longitude, 'NAN');
+  const start = Object.fromEntries([...yaml.split('\nesphome:')[0].matchAll(/^  (\w+): *("[^"]*"|[^#\n]*)/gm)].map(m => [m[1], m[2].trim()])); assert.equal(start.updates, '"https://github.com/PhantomOffKanagawa/tidepool/releases/latest/download/tidepool-cosmic-unicorn.json"', 'a panel looks at the releases unless it is told otherwise'); assert.match(cosmic, /verify_ssl: false/); assert.match(matrix, /verify_ssl: true/); assert.match(code, /^http_request:\n  timeout: 15s\n  follow_redirects: true\n  redirect_limit: 5$/m, 'a release answers with a redirect'); assert.equal(start.hotspot_password, '""'); assert.equal(start.latitude, 'NAN'); assert.equal(start.longitude, 'NAN');
   assert.doesNotMatch(code, /\b(?:\d{1,3}\.){3}\d{1,3}\b/); assert.deepEqual([...code.matchAll(/entity_id: *([\w.]+)/g)].map(m => m[1]).filter(e => !['sun.sun', 'zone.home'].includes(e)), []); assert.match(code, /timezone: UTC[^]*timezone: UTC/);
 });
 it('the panel\'s own network is Tidepool, its password comes from the panel and is shown nowhere but on the LEDs', () => {
@@ -37,12 +39,12 @@ it('the panel runs without Home Assistant and without Wi-Fi, and can be erased f
 it('the flash is divided as the panels that are out have it, and the program and its update run out of room together', () => {
   // Whoever changes ROOM changes this line too, and reads native/README.md first: a panel that is out cannot take a program that was divided differently.
   assert.equal(ROOM, 888 * 1024, 'the store for updates must never move once a panel is out'); assert.equal(FLASH, 2093056); assert.equal(ROOM % 4096, 0); assert.equal(SPARE % 4096, 0);
-  assert.match(yaml, /board_build\.filesystem_size: \$\{update_room\}/);
+  assert.match(cosmic, /board_build\.filesystem_size: \$\{update_room\}/);
   const program = FLASH - ROOM, update = ROOM - SPARE, pressed = .683; assert.ok(Math.abs(program * pressed - update) < 16 * 1024, `a full program of ${program >> 10} KB makes an update of ${Math.round(program * pressed) >> 10} KB, and the room for one is ${update >> 10} KB`);
   const areas = readdirSync(join(root, 'src/content/areas')).filter(f => f.endsWith('.json')).length; assert.ok((areas + 9) * 4096 <= SPARE, `${areas} kept pools and what the store needs do not fit in ${SPARE >> 10} KB`);
 });
 it('there is one version: package.json, the firmware and the manifest', () => {
-  assert.match(version(), /^\d+\.\d+\.\d+$/); assert.equal(version(), JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version); assert.match(code, /project: \{ name: [\w-]+\.[\w-]+, version: "\$\{version\}" \}/);
+  assert.match(version(), /^\d+\.\d+\.\d+$/); assert.equal(version(), JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version); for (const config of [cosmic, matrix]) assert.match(config, /project: \{ name: [\w-]+\.[\w-]+, version: "\$\{version\}" \}/);
   const gz = Buffer.from('a program'), m = manifest('3.1.0', 'pool.bin.gz', gz); assert.equal(m.version, '3.1.0'); assert.equal(m.builds[0].chipFamily, 'RP2040'); assert.deepEqual(Object.keys(m.builds[0].ota).sort(), ['md5', 'path', 'summary']);
   assert.equal(m.builds[0].ota.md5, createHash('md5').update(gz).digest('hex')); assert.equal(m.builds[0].ota.path, 'pool.bin.gz');
 });

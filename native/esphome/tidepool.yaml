@@ -15,7 +15,6 @@ esphome:
   name: ${name}
   friendly_name: ${friendly_name}
   name_add_mac_suffix: true
-  project: { name: tidepool.cosmic-unicorn, version: "${version}" } # Home Assistant shows it, and Update compares it with the newest one
   on_boot: # last of all. The settings are kept by name in a file (panel.h, store.cpp) and are shown here; ESPHome itself keeps only Wi-Fi and the key of Home Assistant
     priority: -200
     then:
@@ -30,12 +29,8 @@ esphome:
           id(pool).fade(id(fade_in).state);
           auto light = id(panel).make_call(); light.set_state(id(pool).kept("lit") > 0); light.set_brightness(id(pool).kept("brightness") / 100); light.set_transition_length(0); light.perform();
           id(version_now).publish_state(ESPHOME_PROJECT_VERSION);
-  platformio_options:
-    board_build.f_cpu: 200000000L
-    board_build.filesystem_size: ${update_room} # a new version waits here, compressed
-
-rp2:
-  board: rpipicow
+packages:
+  hardware: !include panel.yaml
 external_components:
   - source: { type: local, path: components }
 tidepool: # the password goes to the Wi-Fi from here (tidepool.cpp), not from wifi: below
@@ -66,8 +61,7 @@ api:
 ota: # while a version is written the pool is held still again and again, which is not a pool that is frozen. A version has to be signed (verify.cpp); only a build that is not for a gift takes an unsigned one, and only this way, over the local network
   - { platform: esphome, on_begin: { lambda: 'id(pool).updating(true);' }, on_state_change: { lambda: 'tidepool::update_is_local(state == ota::OTA_STARTED || state == ota::OTA_IN_PROGRESS);' }, on_error: { lambda: 'id(pool).updating(false); tidepool::update_failed();' } }
   - { platform: http_request, id: fetcher, on_begin: { lambda: 'id(pool).install_begins();' }, on_error: { lambda: 'id(pool).install_failed();' } }
-http_request: # ESPHome cannot check certificates on this chip: what protects an update is its signature (verify.cpp)
-  verify_ssl: false
+http_request:
   timeout: 15s
   follow_redirects: true # a release on GitHub answers with the address of another computer, twice
   redirect_limit: 5

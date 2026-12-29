@@ -4,7 +4,8 @@ One folder for each board the pool runs on. A folder holds everything that is ab
 
 | Folder | Board |
 | --- | --- |
-| `cosmic_unicorn` | Pimoroni Cosmic Unicorn: 32x32 LEDs, nine keys (all are used), Pico W. The panel of today. |
+| `cosmic_unicorn` | Pimoroni Cosmic Unicorn: 32x32 LEDs, nine keys (all are used), Pico W. |
+| `matrix_portal_s3` | [Adafruit MatrixPortal S3](matrix_portal_s3/README.md) with a 64×64 HUB75 matrix, two keys and quad PSRAM. |
 | `host` | No board: a computer, for the tests. The shortest example of a board. |
 
 ## What is where
@@ -15,7 +16,7 @@ One folder for each board the pool runs on. A folder holds everything that is ab
   the password, the QR code and the screens of the panel's own network; and `usb.h`: the settings over the cable. They include no header of a board, of Arduino or of ESPHome.
 - **The firmware around it** is `tidepool.cpp` and `sources.cpp` in the same folder, and `native/esphome/tidepool.yaml`: ESPHome, Wi-Fi,
   Home Assistant, updates. It knows no board either.
-- **The board** is one file here that fills in `board.h`.
+- **The board** implements `board.h` and supplies a hardware package in `panel.yaml`.
 
 ## Adding a board
 
@@ -43,12 +44,8 @@ panel is then restarted from the first core.
 
 Then:
 
-1. In `scripts/native/esphome.mjs`, `BOARD` names the folder whose files `gather()` copies beside the component (with the driver of the
-   LEDs from Pimoroni for the Cosmic Unicorn), and the firmware's files are called after it: `tidepool-cosmic-unicorn.uf2`. Name the new
-   board there, bring its driver, and write the same name into `board:` at the top of `native/esphome/tidepool.yaml`: the panel says it
-   over the cable and in its log.
-2. In `native/esphome/tidepool.yaml` choose the chip (`rp2040:` or `esp32:`) and take out the two entities that only this board has, if it
-   has no such keys.
+1. Add a board option in `scripts/native/esphome.mjs`. It selects the adapter, package, release names and update address.
+2. Define the platform, driver and project in the board’s `panel.yaml`. Keep all shared entities in `native/esphome/tidepool.yaml`.
 3. A build draws up to 64 LEDs each way. For more, build with `-DPOOL_MOST_SIDE=128`: sums in the drawing code then use wider numbers.
 4. `node --test test/boards.test.mjs` says what a pool of the new size takes: `native/gen/host --size 64x64 board 3`
    prints the bytes and the time of a picture. Compare the bytes with what `memory()` gives.

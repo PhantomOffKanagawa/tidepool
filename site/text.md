@@ -592,15 +592,15 @@ Time moves it as well. At night the water darkens, the panel dims, plankton ligh
 
 ### needs.title
 
-What a Cosmic Unicorn panel needs
+What a panel needs
 
 ### needs.unicorn.name
 
-A Pimoroni Cosmic Unicorn
+Choose your display
 
 ### needs.unicorn.text
 
-32 × 32 LEDs with a Pico W on board.
+Pimoroni Cosmic Unicorn (32 × 32) or Adafruit MatrixPortal S3 with a 64 × 64 HUB75 matrix.
 
 ### needs.cable.name
 
@@ -650,7 +650,7 @@ On a panel
 
 ### make.panel.flash
 
-**Put it on the panel.** Download one file, hold BOOTSEL while you plug in the USB cable, and drag the file onto the drive that appears.
+**Put it on the panel.** Choose your board and follow its USB guide.
 
 ### make.panel.wifi
 
@@ -765,7 +765,7 @@ Install Tidepool
 ### install.description
 > Search results and link previews. Fits 160.
 
-Put Tidepool on an LED panel: download one file, hold BOOTSEL, drag it on, give it Wi-Fi.
+Install Tidepool on a Cosmic Unicorn or a MatrixPortal S3 and connect it to Wi-Fi.
 
 ### install.home
 > Read aloud for the logo in the top bar, which leads to the welcome page.
@@ -778,12 +778,58 @@ Put it on a panel
 
 ### install.intro
 
-Four steps and no tools beyond a USB cable, then two more if you like. Choose your board.
+Choose your board for the correct firmware and USB instructions.
 
 ### install.more
 > After the list of boards.
 
-More boards later.
+Both run the same pool and Tidepool Card.
+
+## Install / MatrixPortal S3
+
+### board.matrix.name
+
+Adafruit MatrixPortal S3
+
+### board.matrix.about
+
+64 × 64 HUB75 RGB matrix with an 8 MB MatrixPortal S3.
+
+### matrix.prepare
+
+Connect the matrix
+
+### matrix.wiring
+
+With power disconnected, fit the controller to the matrix input, check the E address jumper against your panel and connect the panel power leads. Use a supply rated for your matrix. Connect the controller to your computer with a USB-C data cable.
+
+### matrix.flash
+
+Install the factory image
+
+### matrix.web
+
+Open ESPHome Web
+
+### matrix.instructions
+
+Use Chrome or Edge. Select **Connect**, choose the MatrixPortal serial port, then **Install** and select the downloaded `.factory.bin`. Installing replaces the existing program. If it cannot connect, hold **Boot**, tap **Reset**, then release **Boot** and retry. Tap **Reset** after installation and disconnect the browser flasher before using the controls below.
+
+### matrix.hotspot
+
+Join **Tidepool** with the password shown on the panel. Open `http://4.3.2.1` if the setup page does not open automatically. Hold Up for a second and release to show the password again, or hold Down and release for a QR code. Hold both for two seconds to switch off the hotspot.
+
+### matrix.up
+
+Up
+
+### matrix.down
+
+Down
+
+### matrix.reset
+
+Reset restarts the panel. Use the USB settings above or Home Assistant for the other controls.
 
 ## Install / Cosmic Unicorn
 
@@ -893,7 +939,7 @@ Without Home Assistant the pool runs all the same, and the keys on the panel wor
 
 ### keys.title
 
-The keys, on the back of the panel along its edges (their names are printed on the front)
+Panel buttons
 
 ### keys.a
 

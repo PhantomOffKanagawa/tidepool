@@ -1,16 +1,17 @@
 # Tidepool on the Adafruit MatrixPortal S3
 
-This standalone hardware test runs the shared C++ engine, all ten habitats and all 32 species on one 64×64 HUB75 panel. The ESPHome HUB75 component drives the panel with double buffering. The engine allocates its pool in quad PSRAM. The test starts in Reef at low brightness and rotates every minute.
+Use one 64×64 HUB75 matrix with its E address line connected. The board adapter runs the shared panel loop on the second core, uses PSRAM for the pool and keeps settings and habitats in NVS. The display uses double buffering and a conservative brightness range. There is no onboard room light reading.
 
-- Press **Up** to feed.
-- Press **Down** to open the next habitat and reset the one-minute timer.
-- USB serial at 115200 reports frame rate, lit pixels, animal count, internal memory and stack margin every five seconds.
+| Button | Tap | Hold for one second and release |
+| --- | --- | --- |
+| Up | Feed | Show the hotspot password |
+| Down | Next habitat | Show the hotspot QR code |
 
-Each habitat opens a new pool. This test has no persistent saves, networking, Home Assistant entities or OTA updates. Keep the existing Cosmic Unicorn firmware and update manifests separate.
+Hold both for two seconds to turn off the hotspot. USB settings and Home Assistant expose the other actions, including factory reset. The camera reports a 512×512 JPEG with an 8×8 block per LED. The panel also serves the original 64×64 pixels at `/api/frame.png`.
 
 ## Build and install
 
-Use Node 22, npm dependencies and ESPHome 2026.12.1. The build uses the existing native/.tools/esphome/venv if present, otherwise it runs esphome from PATH. From the repository root:
+Use Node 22 and uv. For local signed builds create a development key once with `npm run esphome -- --new-key`. A board flashed with a development key needs the public release factory image over USB before it can accept production updates.
 
 ```sh
 npm ci

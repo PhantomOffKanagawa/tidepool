@@ -150,7 +150,7 @@ class Pool {
   /** How many bytes picture() gives for one LED: red, green and blue, and in the page a fourth that is always 255. */
   static int channels();
   /** The pool as it is now, row by row from the top left: cols() * rows() * channels() bytes. They are the caller's to write over, as a board
-   *  does that lays words on the picture; the next call draws them anew. ahead: only in the page, seconds since the last step, to draw
+   *  does that lays words on the picture; the next call draws them anew. ahead: seconds since the last step, to draw
    *  between two steps; below 0 exactly the last step. */
   uint8_t *picture(float ahead = -1);
   /** How many animals there are; and animal number i of them, false when there are fewer. */

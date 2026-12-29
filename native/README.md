@@ -1,4 +1,8 @@
-# The pool on a Cosmic Unicorn (Pico W), with ESPHome
+# Tidepool with ESPHome
+
+Both panels use the same engine, settings, camera and Tidepool Card. See the [MatrixPortal S3 guide](boards/matrix_portal_s3/README.md) for the 64×64 HUB75 build and [board adapters](boards/README.md) for the hardware interface.
+
+## Cosmic Unicorn (Pico W)
 
 `npm run esphome` makes `native/build/tidepool-cosmic-unicorn.uf2` (to install over USB) and `tidepool-cosmic-unicorn.bin.gz` (an update over Wi-Fi). It is the C++ engine in `native/src` with every area of `pool.config.mjs`, as a part of ESPHome (`esphome/components/tidepool`), with the controls in `esphome/tidepool.yaml`. It needs [uv](https://docs.astral.sh/uv) and git, and fetches the rest itself the first time, about 1.4 GB into `native/.tools`: ESPHome and Pimoroni's driver for the panel, both in fixed versions (`ESPHOME` and `PIMORONI` in `scripts/native/esphome.mjs`).
 

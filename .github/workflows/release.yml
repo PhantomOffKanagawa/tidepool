@@ -113,6 +113,9 @@ jobs:
         run: |
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Tidepool $VERSION" --generate-notes --latest \
             "native/build/tidepool-studio.js" \
+            "native/build/release-$VERSION/tidepool-matrix-portal-s3.factory.bin" \
+            "native/build/release-$VERSION/tidepool-matrix-portal-s3.ota.bin" \
+            "native/build/release-$VERSION/tidepool-matrix-portal-s3.json" \
             "native/build/release-$VERSION/tidepool-cosmic-unicorn.uf2" \
             "native/build/release-$VERSION/tidepool-cosmic-unicorn.bin.gz" \
             "native/build/release-$VERSION/tidepool-cosmic-unicorn.bin.gz.md5" \

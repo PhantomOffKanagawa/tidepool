@@ -65,3 +65,15 @@ for (const usb of document.querySelectorAll('.usb')) {
 
 /* ---- the settings, when the page has a place for them ---- */
 for (const box of document.querySelectorAll('.settings')) settingsPanel(box, link);
+
+// Keep both guides available to links and browser search.
+function selectGuide() {
+  const links = [...document.querySelectorAll('.boards a')];
+  const active = links.find(a => location.hash.startsWith(a.hash)) || links[0];
+  for (const a of links) {
+    if (a === active) a.setAttribute('aria-current', 'true');
+    else a.removeAttribute('aria-current');
+  }
+}
+window.addEventListener('hashchange', selectGuide);
+selectGuide();

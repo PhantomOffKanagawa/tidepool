@@ -8,8 +8,9 @@
 #include <cstdlib>
 #include <cstring>
 
+float AHEAD; bool EXACT;
 #ifdef LIVE
-float AHEAD; bool VIVID, EXACT;
+bool VIVID;
 #endif
 /** Whether some Pool of this program has taken the memory for drawing: there is one set of it. */
 static bool begun = false;
@@ -107,11 +108,7 @@ void Pool::step(float dt) { fresh_ = false; w_->step(dt); }
 int Pool::channels() { return BPP; }
 uint8_t *Pool::picture(float ahead) {
   uint8_t *rgb = first_ ? first_->rgb_ : (refit(), rgb_);
-#ifdef LIVE
   EXACT = ahead < 0; AHEAD = EXACT ? 0 : ahead; render(*w_, rgb); EXACT = false;
-#else
-  render(*w_, rgb);
-#endif
   return rgb;
 }
 void Pool::census(uint16_t *counts, int capacity) const {

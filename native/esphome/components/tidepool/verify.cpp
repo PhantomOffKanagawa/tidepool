@@ -1,3 +1,4 @@
+#ifndef USE_ESP32
 // Hands the check of verify.h to Arduino's updater, through which every new program goes: the one fetched from the update address, the one that ESPHome's tool sends
 // over the local network, and one from the upload page of the panel's own network. The updater then wants the file to end with a signature, checks it once the whole
 // file is in the store, and refuses the file otherwise; the program that runs is not touched before that. update_key.h is written by scripts/native/esphome.mjs:
@@ -57,3 +58,5 @@ void update_failed() {
 const char *update_guard() { return said; }
 void update_refused(const char *why) { static char kept[100]; if (strncmp(why, "refused", 7)) return; snprintf(kept, sizeof kept, "%s", why); said = kept; }
 }}
+
+#endif
