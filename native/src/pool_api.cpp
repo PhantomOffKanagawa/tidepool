@@ -28,7 +28,22 @@ static const char *wrong(const PoolSize &s) {
 }
 size_t Pool::needs(const PoolSize &size) {
   if (wrong(size)) return 0; const int cols = COLS, rows = ROWS; const float unit = UNIT, wide = WIDE, high = HIGH, side = SIDE, scale = SCALE; // so that asking changes nothing
-  measure(size); Room r; World none{}, *w = nullptr; uint8_t *rgb = nullptr; r.take(w, 1); none.room(r); drawing(r, rgb);
+  measure(size); Room r; World none{}, *w = nullptr; uint8_t *rgb = nullptr; r.take(w, 1); none.room(r, size.zoomable);
+#ifndef LIVE
+  // The floor grid and outline scratch space change at discrete thresholds.
+  // Measure every selectable view rather than assuming the extremes cost most.
+  if (size.zoomable) {
+    size_t peak = 0;
+    for (int percent = 50; percent <= 150; percent += 5) {
+      PoolSize view{size.cols, size.rows, size.unit * 100 / percent};
+      measure(view);
+      Room scratch; drawing(scratch, rgb);
+      if (scratch.used > peak) peak = scratch.used;
+    }
+    r.used += peak;
+  } else
+#endif
+  drawing(r, rgb);
   COLS = cols; ROWS = rows; UNIT = unit; WIDE = wide; HIGH = high; SIDE = side; SCALE = scale; return r.used;
 }
 bool Pool::begin(const PoolSize &size, void *block, size_t most) {
@@ -40,7 +55,9 @@ bool Pool::begin(const PoolSize &size, void *block, size_t most) {
   if (begun || w_) { snprintf(why_, sizeof why_, "the pool has begun: a device takes its memory once"); return false; }
   const size_t bytes = needs(size); if ((most || block) && bytes > most) { snprintf(why_, sizeof why_, "%dx%d LEDs of %g units need %u KB, and the pool may take %u KB", size.cols, size.rows, (double)size.unit, (unsigned)((bytes + 1023) / 1024), (unsigned)(most / 1024)); return false; }
   Room r; r.block = block ? (uint8_t *)block : (uint8_t *)malloc(bytes); if (!r.block) { snprintf(why_, sizeof why_, "%dx%d LEDs of %g units need %u KB, and they are not there", size.cols, size.rows, (double)size.unit, (unsigned)((bytes + 1023) / 1024)); return false; }
-  measure(size); r.take(w_, 1); w_->room(r); drawing(r, rgb_); held_ = r.used; begun = true; fresh_ = true;
+  measure(size); r.take(w_, 1); w_->room(r, size.zoomable);
+  if (size.zoomable) { drawing_ = r.block + r.used; baseUnit_ = size.unit; }
+  drawing(r, rgb_); held_ = bytes; begun = true; fresh_ = true;
   set_.crowd = USUAL_CROWD; set_.life = USUAL_LIFE; set_.roam = SIDE * MARGIN; ROAM = set_.roam; loopNow(); return true;
 #endif
 }
@@ -70,6 +87,30 @@ void Pool::sense(const PoolReadings &r) { setAir(r.temp, r.hum, r.co2, r.dust); 
 #ifndef LIVE
 PoolUsual Pool::usual() { return {{USUAL_COLS, USUAL_ROWS, USUAL_UNIT}, USUAL_CROWD, USUAL_LIFE, MARGIN, USUAL_FLOOR}; }
 PoolSize Pool::fit(int cols, int rows) { const int least = cols < rows ? cols : rows, usual = USUAL_COLS < USUAL_ROWS ? USUAL_COLS : USUAL_ROWS; return {cols, rows, least == usual ? USUAL_UNIT : USUAL_UNIT * usual / least}; }
+bool Pool::zoom(int percent) {
+  if (!drawing_ || percent < 50 || percent > 150 || percent % 5) return false;
+  if (percent == zoom_) return true;
+  PoolSize view{COLS, ROWS, baseUnit_ * 100 / percent};
+  const float ratio = float(zoom_) / percent;
+  zoom_ = percent;
+  measure(view);
+  Room scratch; scratch.block = drawing_;
+  drawing(scratch, rgb_);
+  if (area_ >= 0) {
+    w_->rescale(ratio, ratio);
+    w_->open(area_);
+    for (int i = 0; i < w_->area->plantCount; ++i) {
+      const auto &plant = w_->area->plants[i];
+      auto &s = w_->sprigs[i];
+      const float dx = plant.x * (1 - 1 / ratio), dy = plant.y * (1 - 1 / ratio);
+      s.x += dx; s.y += dy;
+      w_->previous[i].x += dx; w_->previous[i].y += dy;
+    }
+  }
+  ROAM = set_.roam *= ratio;
+  loopNow();
+  return true;
+}
 int Pool::areas() { return N_AREAS; }
 const char *Pool::areaId(int i) { return i >= 0 && i < N_AREAS ? AREAS[i].id : ""; }
 int Pool::areaOf(const char *id) { for (int i = 0; i < N_AREAS; i++) if (!strcmp(AREAS[i].id, id)) return i; return -1; }
@@ -78,7 +119,7 @@ int Pool::next() { area((area_ + 1) % N_AREAS); return area_; }
 int Pool::savedArea(const uint8_t *from, int size) { return World::areaOf(from, size); }
 bool Pool::load(int area, const uint8_t *from, int size) {
   if (area < 0 || area >= N_AREAS || World::areaOf(from, size) != area) return false; fresh_ = false; const int was = area_; w_->open(area);
-  if (w_->load(from, size)) { area_ = area; return true; } if (was >= 0) w_->open(was); return false;
+  if (w_->load(from, size, zoom_ * .01f)) { area_ = area; return true; } if (was >= 0) w_->open(was); return false;
 }
 #endif
 int Pool::kinds() { return N_SPECIES; }
@@ -126,8 +167,8 @@ int Pool::hatched() {
   const int born = w_->stats.births; if (told_ > born) told_ = 0; /* the pool began again */ if (told_ == born) return -1; if (born - told_ > 8) told_ = born - 8; return w_->hatched[told_++ & 7];
 }
 int Pool::saveRoom() const { const auto most = [](int n) { return n < 255 ? n : 255; }; return 11 + most(w_->creatures.n) * 36 + most(w_->eggs.n) * 28 + most(w_->sprigs.n); } // as save() in saves.cpp writes it
-int Pool::save(uint8_t *to, int room) const { return w_->save(to, room); }
-bool Pool::load(const uint8_t *from, int size) { return w_->area && w_->load(from, size); }
+int Pool::save(uint8_t *to, int room) const { return w_->save(to, room, zoom_ * .01f); }
+bool Pool::load(const uint8_t *from, int size) { return w_->area && w_->load(from, size, zoom_ * .01f); }
 void Pool::ripen(float seconds) { w_->ripen(seconds); }
 #ifdef LIVE
 void Pool::vivid(bool on) { if (VIVID == on) return; VIVID = on; floorStale = true; for (Creature &c : w_->creatures) if (c.used) makeSkin(c, 0); }

@@ -65,4 +65,4 @@ Measured by `test/boards.test.mjs` on a computer; the bytes are the same on a ch
 | 64x64 | 360x360, four times the water | 171 KB | 2.0 to 2.2 |
 
 The Pico W of the Cosmic Unicorn gives the pool 96 KB, so 64x64 is refused there with a sentence in the log. A Pico 2 W (520 KB) or an
-ESP32-S3 (512 KB) has room for 200 KB, which is the budget the test holds 64x64 to.
+ESP32-S3 (512 KB) has room for 200 KB, which is the budget the test holds a fixed 64×64 view to. The MatrixPortal S3 reserves 256 KiB in PSRAM for a live zoomable pool.

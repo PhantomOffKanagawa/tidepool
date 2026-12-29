@@ -69,6 +69,7 @@ class Panel {
   /** How long a life takes: which of LIFE_TIMES in choices.h. Kept as times ten minutes. */
   void life(int i); int life_now() const { return life_; }
   /** In percent: 0 how far past the edge animals swim (of the panel's width), 1 food, 2 brightness of the floor, 3 how often eggs are laid; 4 is 1 when the pool is a loop, 5 when the LEDs fade. */
+  void zoom(float percent);
   void tune(int which, float percent); float tuned(int which) const { return tune_[which]; }
   /** Once a second: seconds since 1970, 0 when not known. Eggs go on ripening while their pool is not shown or the power is off, and the days are counted. */
   void clock(uint32_t now);
@@ -118,6 +119,7 @@ class Panel {
   /** room_: how many bytes a pool of this size takes at most when it is kept (Pool::saveRoom); box_ has that many, after the four bytes that say when. */
   int room_ = 0; uint8_t *file_ = nullptr, *box_ = nullptr; bool failed_ = false; enum Job : uint8_t { NONE, ASKED, DONE }; enum Then : uint8_t { STAY, FRESH, EGGS, BACK }; /* after it was kept */ volatile Then then_ = STAY; volatile bool young_ = false, back_ = false; volatile uint8_t born_[16]; volatile uint8_t bornIn_ = 0, bornOut_ = 0; // store.cpp: box_ belongs to the first core while ASKED and to the second one otherwise
   volatile Job job_ = NONE; volatile int size_ = 0, from_ = -1, to_ = -1, life_ = 0; volatile uint32_t since_ = 0, clock_ = 0, late_ = 0, away_ = 0, ripen_ = 0; volatile bool keep_ = false; volatile float egg_ = -1;
+  volatile int zoom_ = 100;
   volatile uint8_t tune_[TUNINGS]{}; uint32_t keptAt_ = 0; Settings kept_; Days days_; void read_settings(); void write_settings(); void apply(); void place() { latitude_ = kept_.number("latitude"); longitude_ = kept_.number("longitude"); } void wipe(); void stuck(); void fetch(const std::string &file); void put(int area); void serve(); void gap(); void hand(int next, Then then = STAY); void show(int area); void choose();
   void *own_ = nullptr; volatile bool leave_ = false, gone_ = false; // the pool's memory when it was asked for here; aside()
   bool recalled_ = false, wiped_ = false, updating_ = false; float latitude_ = NAN, longitude_ = NAN; char hint_[112]{}, lost_[80]{};

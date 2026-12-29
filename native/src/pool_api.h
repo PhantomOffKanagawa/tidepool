@@ -40,7 +40,7 @@ struct Glyph;
 /** How large the picture is and how much of the pool an LED shows. cols, rows: LEDs across and down, 8 to most(). unit: pool units for one
  *  LED; a koi is about 60 units long, and a 32x32 panel at its usual view has LEDs of 5.6 units. The pool is then unit * cols wide and
  *  unit * rows high, unless wide and high say otherwise (the page, where the last LED of a row may be cut). */
-struct PoolSize { int cols, rows; float unit; float wide = 0, high = 0; };
+struct PoolSize { int cols, rows; float unit; float wide = 0, high = 0; bool zoomable = false; };
 
 /** What can be chosen. All of it may change at any time: set() takes it over, and the pool follows without starting again. */
 struct PoolSettings {
@@ -108,6 +108,8 @@ class Pool {
   static PoolUsual usual();
   /** The size for a panel of these LEDs that shows as much of the pool across its shorter side as the tables were made for. */
   static PoolSize fit(int cols, int rows);
+  // Zoom changes the water in view, never the number of LEDs or animal slots.
+  bool zoom(int percent);
   static int areas(); static const char *areaId(int i);
   /** Which area that is, or -1. */
   static int areaOf(const char *id);
@@ -183,5 +185,10 @@ class Pool {
 #endif
  private:
   void refit();
+#ifndef LIVE
+  uint8_t *drawing_ = nullptr;
+  float baseUnit_ = 0;
+#endif
+  int zoom_ = 100;
   World *w_ = nullptr; uint8_t *rgb_ = nullptr; const Pool *first_ = nullptr; size_t held_ = 0; PoolSettings set_; int area_ = -1, told_ = 0; bool fresh_ = false, stale_ = false; char why_[120] = "";
 };

@@ -20,7 +20,7 @@ inline constexpr Setting SETTINGS[] = {
   {"speed", false, 100, 10, 200}, {"crowd", false, 120, 20, 300}, {"tour", false, 0, 0, 240}, {"name-for", false, 15, 3, 60}, {"age", false, 0, 0, 255},
   {"life", false, 1, 1, 100000}, // as times ten minutes, not as a place in the list
   {"days", false, 1, 0, 1}, {"seasons", false, 1, 0, 1}, {"lit", false, 1, 0, 1}, {"brightness", false, 50, 0, 100},
-  {"roam", false, 100, 0, 250}, {"food", false, 100, 0, 250}, {"floor", false, 100, 0, 250}, {"breeding", false, 100, 0, 250}, {"wrap", false, 0, 0, 1}, {"smooth", false, 0, 0, 1},
+  {"zoom", false, 100, 50, 150}, {"roam", false, 100, 0, 250}, {"food", false, 100, 0, 250}, {"floor", false, 100, 0, 250}, {"breeding", false, 100, 0, 250}, {"wrap", false, 0, 0, 1}, {"smooth", false, 0, 0, 1},
   {"temperature-from", true}, {"humidity-from", true}, {"co2-from", true}, {"dust-from", true}, // entity IDs of Home Assistant
   {"updates", true}, // where newer versions are announced
   {"refused", true}, // the version that ran and why a new one was not installed, when the panel had to start again after it (newer.cpp)

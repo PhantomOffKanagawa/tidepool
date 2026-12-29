@@ -24,7 +24,7 @@ Every animal is a jointed skeleton that swims, schools, hunts, eats, lays eggs a
 
 [Try the card](https://phantomoffkanagawa.github.io/tidepool/welcome/#studio) · [Add to Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=PhantomOffKanagawa&repository=tidepool&category=plugin) · [Setup guide](dashboard/README.md)
 
-Tap the pool to feed the fish at that spot. Browse ten habitats, connect room sensors and adjust the panel from a single dashboard card. Tidepool 1.1 adds a native ESPHome camera so you can see your own pool. Habitat choices, switches and sensor assignments take effect immediately. Sliders update the panel when released. Offline changes stay in the simulation and are discarded on reconnection. With firmware 1.2 or newer, [Tidepool Card](dashboard/README.md) shows species counts and recent visitors, and lets you choose a rotation order and optional fade between habitats.
+Tap the pool to feed the fish at that spot. In Settings, adjust Habitat zoom and Room beyond the edges to see how much water is visible and how far animals can roam. Browse ten habitats, connect room sensors and adjust the panel from a single dashboard card. Tidepool 1.1 adds a native ESPHome camera so you can see your own pool. Habitat choices, switches and sensor assignments take effect immediately. Sliders update the panel when released. Offline changes stay in the simulation and are discarded on reconnection. With firmware 1.2 or newer, [Tidepool Card](dashboard/README.md) shows species counts and recent visitors, and lets you choose a rotation order and optional fade between habitats.
 
 ## Open the page
 

@@ -136,7 +136,8 @@ struct World : Lists {
   void born(const Creature *c);
 
   /** Takes the room for a pool of the size that is set (SCALE). The animals that were there are gone. */
-  void room(Room &r);
+  void room(Room &r, bool zoomable = false);
+  void rescale(float sx, float sy);
   /** Becomes the same pool as another one of the same size, animal by animal. */
   void like(const World &o);
   /** Makes area i of the tables its own without filling it: for a pool that is read from a note (load). */
@@ -154,11 +155,11 @@ struct World : Lists {
   static void shift(Creature &c, float dx, float dy);
   void settle();
   /** Into at most this many bytes; returns how many, 0 when it does not fit. In saves.cpp, as are the next three. */
-  int save(uint8_t *to, int room) const;
+  int save(uint8_t *to, int room, float scale = 1) const;
   /** Which area a saved pool belongs to, or -1. */
   static int areaOf(const uint8_t *from, int size);
   /** Goes on with a saved pool of this area. False, and nothing changes, when it is not one. */
-  bool load(const uint8_t *from, int size);
+  bool load(const uint8_t *from, int size, float scale = 1);
   /** This much time went by without us: eggs go on ripening, animals wait. */
   void ripen(float seconds);
   /** Seconds until the next egg hatches, -1: there is none. */

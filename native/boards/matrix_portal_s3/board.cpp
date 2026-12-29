@@ -29,7 +29,7 @@ void present(Output output) {
 }
 Shape shape() { return {64, 64}; }
 void *memory(size_t &bytes) {
-  bytes = 192 * 1024;
+  bytes = 256 * 1024;
   return heap_caps_calloc(1, bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
 }
 uint32_t random() { return esp_random(); }

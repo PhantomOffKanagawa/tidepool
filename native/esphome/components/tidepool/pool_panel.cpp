@@ -27,7 +27,9 @@ void Panel::log(char level, const char *format, ...) { char text[160]; va_list m
  * picture: the entities of Home Assistant only hear of it later (on_boot in tidepool.yaml). */
 void Panel::start() {
   for (int i = 0; i < TUNINGS; i++) kept_.usually(TUNED[i], usual(i)); kept_.usually("crowd", roundf(Pool::usual().crowd * 100));
-  const board::Shape shape = board::shape(); size_t bytes = 0; void *block = board::memory(bytes); const PoolSize size = Pool::fit(shape.cols, shape.rows);
+  const board::Shape shape = board::shape(); size_t bytes = 0; void *block = board::memory(bytes); PoolSize size = Pool::fit(shape.cols, shape.rows);
+  size.zoomable = true;
+  kept_.usually("zoom", shape.cols >= 64 && shape.rows >= 64 ? 75 : 100);
   // The pool's memory is asked for here and not by the pool, so that it can be given back (aside).
   if (!block) if (const size_t needs = Pool::needs(size); needs && (!bytes || needs <= bytes)) if ((own_ = malloc(needs))) { block = own_; bytes = needs; }
   failed_ = !pool.begin(size, block, bytes);
@@ -38,6 +40,7 @@ void Panel::start() {
 }
 int Panel::area_kept() const { const std::string id = kept_.text("area"); const int i = Pool::areaOf(id.c_str()); return i < 0 ? 0 : i; }
 void Panel::apply() {
+  zoom_ = 5 * (int)roundf(kept_.number("zoom") / 5);
   for (int i = 0; i < TUNINGS; i++) tune_[i] = (uint8_t) (kept_.number(TUNED[i]) + .5f); life_ = 0; for (int i = 0; i < LIFE_CHOICES; i++) if (LIFE_TIMES[i] <= kept_.number("life")) life_ = i;
   speed_ = kept_.number("speed") / 100; crowd_ = kept_.number("crowd") / 100; grown_ = kept_.number("age"); light_ = kept_.number("lit") > 0 ? kept_.number("brightness") / 100 : 0; place();
   const int i = area_kept(); fetch(std::string("/pool-") + area_name(i)); gap(); wanted_ = i;
@@ -46,6 +49,12 @@ void Panel::keep(const char *name, float v) { if (recalled_ && kept_.set(name, v
 void Panel::keep(const char *name, const std::string &v) { if (recalled_ && kept_.set(name, v)) keptAt_ = millis() | 1; }
 void Panel::area(int i) { if (!recalled_ || i < 0 || i >= Pool::areas()) return; wanted_ = i; keep("area", std::string(area_name(i))); }
 void Panel::life(int i) { if (!recalled_ || i < 0 || i >= LIFE_CHOICES) return; life_ = i; keep("life", LIFE_TIMES[i]); }
+void Panel::zoom(float percent) {
+  if (!recalled_ || !(percent >= 50 && percent <= 150)) return;
+  const int level = 5 * (int)roundf(percent / 5);
+  zoom_ = level;
+  keep("zoom", (float)level);
+}
 void Panel::tune(int i, float percent) { if (!recalled_ || !(percent >= 0 && percent <= 250)) return; tune_[i] = (uint8_t) (percent + .5f); keep(TUNED[i], (float) tune_[i]); }
 /** One of the screens about the panel's own network, in place of the pool. False on a panel with too few LEDs for it: that one keeps its pool, and the words that pass say the same. */
 bool Panel::notify(uint8_t *rgb) {
@@ -75,6 +84,7 @@ const char *Panel::season_now() const { static const char *const S[] = {"winter"
 static uint32_t began = 0; // when this pool was started, 0: long ago
 /** What is chosen, as the pool takes it: before the first picture, and then before every one. */
 void Panel::choose() {
+  pool.zoom(zoom_);
   PoolSettings s = pool.settings(); const float crowd = crowd_; if (crowd > 0) s.crowd = crowd; s.pace = speed_; s.life = LIFE_TIMES[life_]; s.roam = pool.side() * tune_[0] * .01f; s.wrap = tune_[4];
   s.food = tune_[1] * .01f; s.floor = tune_[2] * .01f; s.breeding = fmaxf(.1f, tune_[3] * .01f); s.guests = GUEST_MINUTES[guests_]; s.names = NAME_SECONDS[names_]; s.nameFor = name_for_; pool.set(s);
 }
@@ -178,7 +188,10 @@ void Panel::turn() {
   static uint32_t kept = millis(); if (job_ == DONE) { if (to_ >= 0) show(to_); if (then_ == FRESH) pool.fill(); if (then_ == EGGS) pool.eggs(); if (then_ == FRESH || then_ == EGGS) began = millis() | 1; if (then_ != STAY) keep_ = true; job_ = NONE; }
   static Then wish = STAY; if (take(fresh_) || hit & 4) wish = FRESH; if (take(hatch_) || hit & 8) wish = EGGS; if (take(back_)) wish = BACK;
   if (job_ == NONE) { if (wish != STAY) { hand(-1, wish); wish = STAY; } else if (const int n = wanted_; n >= 0) { wanted_ = -1; if (n != area_ && n < areas) { hand(n); kept = millis(); } } else if (keep_ || millis() - kept > 1800000) { hand(-1); keep_ = false; kept = millis(); } }
-  choose(); if (const uint32_t s = ripen_; s) { ripen_ = 0; pool.ripen(s); }
+  const float previousSide = pool.side();
+  choose();
+  const bool resized = previousSide != pool.side();
+  if (const uint32_t s = ripen_; s) { ripen_ = 0; pool.ripen(s); }
   if (const int v = visitor_; v >= 0) { visitor_ = -1; pool.visit(v); }
   if (take(scare_)) pool.scare();
   // Night comes and goes slowly, whatever the sun's height does from one reading to the next.
@@ -190,7 +203,8 @@ void Panel::turn() {
   if (now - told > 5000000) { fps_ = frames * 1e6f / (now - told); work_ = frames ? busy * 1e-3f / frames : 0; most_ = longest * 1e-3f; told = now; frames = busy = longest = 0; }
   static uint32_t dark = 0; static bool gliding = false; if (light <= 0) { pool_snapshot.capture(nullptr, cols, rows); if (!off) { board::dark(); dark = millis(); } off = true; gliding = false; clock = {}; if (millis() - dark > 10000 && !paused_) { pool.ripen((millis() - dark) * .001f); dark = millis(); egg_ = pool.nextEgg(); } wait(30); return; } off = false; // eggs go on in the dark
   board::brightness(fmaxf(.02f, light * (screen ? 1 : 1 - .55f * fmaxf(0, dusk))));
-  if (!ticks) { if (left <= 0 && !screen && (!fading_ || !paused_)) { wait(1); return; } wait(20); } // the countdown and the screens of the panel's own network show on a paused pool too
+  if (resized) gliding = false;
+  if (!ticks && !resized) { if (left <= 0 && !screen && (!fading_ || !paused_)) { wait(1); return; } wait(20); } // the countdown and the screens of the panel's own network show on a paused pool too
   for (int n = 0; n < ticks; n++) {
     pool.step(PoolClock::STEP);
     for (int s; (s = pool.hatched()) >= 0;) if (LIFE_TIMES[life_] >= 36) { born_[bornIn_ & 15] = (uint8_t) s; bornIn_ = bornIn_ + 1; }

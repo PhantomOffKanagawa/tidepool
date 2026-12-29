@@ -70,7 +70,12 @@ int World::foodCount(int t) const { int n = 0; for (const FoodBit &f : foods) n 
 
 /** How much plankton a new pool has: 16 bits in one as small as a panel's, more from about 500 units a side. */
 #define FIRST_FOOD (int)(80 * clampf(SCALE, .2f, 2))
-void World::room(Room &r) {
+void World::rescale(float sx, float sy) {
+  for (Creature &c : creatures) if (c.used) World::shift(c, c.x * (sx - 1), c.y * (sy - 1));
+  for (FoodBit &f : foods) { f.x *= sx; f.y *= sy; } for (Egg &e : eggs) { e.x *= sx; e.y *= sy; }
+  for (Ripple &r : ripples) { r.x *= sx; r.y *= sy; }
+}
+void World::room(Room &r, bool zoomable) {
 #ifdef LIVE
   const float k = 8; const int plants = MOST_PLANTS;
 #else
@@ -80,7 +85,7 @@ void World::room(Room &r) {
   take(creatures, (int)(48 * k)); take(foods, (int)(72 * k)); take(eggs, (int)(24 * k)); take(sprigs, plants);
   take(previous, plants); take(plant_tick, plants);
 #ifndef LIVE
-  if (fabsf(WIDE - USUAL_WIDE) > .01f || fabsf(HIGH - USUAL_HIGH) > .01f) take(moved, plants); // open() says what for
+  if (zoomable || fabsf(WIDE - USUAL_WIDE) > .01f || fabsf(HIGH - USUAL_HIGH) > .01f) take(moved, plants); // open() says what for
 #endif
 }
 void World::like(const World &o) {
