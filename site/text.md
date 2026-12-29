@@ -696,7 +696,9 @@ Setup guide
 
 ### studio.install
 
-With firmware 1.1 or later, the panel adds its own camera through ESPHome. Download Tidepool Card from Marketplace, refresh your browser and add the card to a dashboard. If you have several panels, choose the **Area** entity for your panel. In **Room**, select a sensor to link it immediately. Release a slider to send its new value to the panel. For species counts, recent visitor history, custom rotation and fades, use firmware and card version 1.2 or later.
+With firmware 1.1 or later, the panel adds its own camera through ESPHome. Download Tidepool Card from Marketplace, refresh your browser and add the card to a dashboard. If you have several panels, choose the **Area** entity for your panel. In **Room**, select a sensor to link it immediately. For species counts, recent visitor history, custom rotation and fades, use firmware and card version 1.2 or later.
+
+With firmware and card version 1.3 or later, open **Settings** and drag **Habitat zoom** or type a percentage. Adjust **Beyond edges** to give animals room to swim offscreen. The diagram shows the visible water inside the full roaming area.
 
 ## Welcome / The end
 
@@ -921,6 +923,8 @@ Settings over the cable, if you like
 ### step.settings.text
 
 Every setting Home Assistant has can also be read and changed here, over the USB cable, without Wi-Fi: the area, the speed, the brightness, the sensors to follow and the rest. The page shows what this panel has, so newer settings appear by themselves. The panel's own web page has them too: **Change its settings** on its own network, or its address on your Wi-Fi.
+
+With firmware 1.3 or later, **Habitat zoom** starts at 75% on MatrixPortal S3 and 100% on Cosmic Unicorn. Choose 50% to see more water or 150% for a closer look. Your animals and eggs stay in the pool.
 
 ### step.settings.ha
 > The one line on Home Assistant as the fullest way.
