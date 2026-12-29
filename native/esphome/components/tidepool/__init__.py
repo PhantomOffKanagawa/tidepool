@@ -62,6 +62,10 @@ async def to_code(config):
     if CONF_UPDATE in config and CONF_INSTALL in config:
         cg.add(var.updates(await cg.get_variable(config[CONF_UPDATE]), await cg.get_variable(config[CONF_INSTALL])))
     places = json.loads((Path(__file__).parent / "places.json").read_text())
+    if CORE.is_esp32:
+        cg.add_build_flag("-DPOOL_PANEL_SIDE=64")
+        cg.add_build_flag("-Wno-misleading-indentation")
+        return
     for folder in places["include"]:
         cg.add_build_flag("-I" + folder)
     for folder in places["hide"]:  # or messages of the compiler would name this computer's user and folders

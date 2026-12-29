@@ -31,6 +31,9 @@ struct Room {
 };
 /** Takes what the shapes need for a picture of COLS x ROWS LEDs. Before anything is drawn, and again when the size has changed. */
 void sized(Room &r);
+/** For every row the first and the last LED that paint4() has touched since the row was last set to COLS and -1: a layer as large as a screen is
+ *  mostly empty, and only what was touched needs to be laid over the picture and cleared. */
+extern int *touched;
 #ifdef LIVE
 using Wide = int64_t;
 /** The largest side, in LEDs, that this build draws. */
@@ -39,9 +42,6 @@ constexpr int MOST_SIDE = 16384;
 using Cross = int32_t;
 /** Bytes of a picture for one LED: red, green, blue, and for the page a fourth that stays 255, which is the form a canvas takes. */
 constexpr int BPP = 4;
-/** For every row the first and the last LED that paint4() has touched since the row was last set to COLS and -1: a layer as large as a screen is
- *  mostly empty, and only what was touched needs to be laid over the picture and cleared. */
-extern int *touched;
 #else
 /** The largest side, in LEDs, that this build draws: Pool::begin refuses more. It decides how wide the numbers of the drawing are, which a
  *  program cannot change while it runs. Up to 64 products of two lengths fit 32 bits; 64 bits are slow on a Pico W. -DPOOL_MOST_SIDE=256 for more. */

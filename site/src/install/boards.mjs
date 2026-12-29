@@ -39,7 +39,7 @@ const WIFI = fig(t('fig.wifi'), `
   ${T(214, 136, t('fig.wifi.leds'), 'small')}${T(214, 148, t('fig.wifi.example'), 'small')}`);
 
 const FILE = 'tidepool-cosmic-unicorn.uf2';
-export const boards = [{
+const unicorn = {
   id: 'cosmic-unicorn',
   name: t('board.unicorn.name'),
   about: t('board.unicorn.about'),
@@ -57,4 +57,23 @@ export const boards = [{
   ],
   keys: [['A', t('keys.a')], ['B', t('keys.b')], ['C', t('keys.c')], ['D', t('keys.d')], [t('keys.sleep.name'), t('keys.sleep')], [t('keys.bright.name'), t('keys.bright')], [t('keys.reset.name'), t('keys.reset')]],
   erase: tp('keys.erase')
-}];
+};
+
+const matrix = {
+  id: 'matrix-portal-s3',
+  name: t('board.matrix.name'),
+  about: t('board.matrix.about'),
+  file: 'tidepool-matrix-portal-s3.factory.bin',
+  steps: [
+    { title: t('matrix.prepare'), html: tp('matrix.wiring') },
+    { title: t('step.download.title'), html: '<p>{{download}}</p>' },
+    { title: t('matrix.flash'), html: `<p><a class="pill" target="_blank" rel="noopener" href="https://web.esphome.io/">${th('matrix.web')}</a></p>${tp('matrix.instructions')}` },
+    { title: t('step.wifi.title'), figure: WIFI, html: `${tp('step.wifi.text')}
+      <h4>${th('step.wifi.usb')}</h4>{{wifi}}
+      <h4>${th('step.wifi.phone')}</h4>${tp('matrix.hotspot')}` },
+    ...unicorn.steps.slice(4)
+  ],
+  keys: [[t('matrix.up'), t('keys.a')], [t('matrix.down'), t('keys.b')]],
+  erase: tp('matrix.reset')
+};
+export const boards = [unicorn, matrix];

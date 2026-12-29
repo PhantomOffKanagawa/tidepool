@@ -24,7 +24,7 @@ Every animal is a jointed skeleton that swims, schools, hunts, eats, lays eggs a
 
 [Try the card](https://phantomoffkanagawa.github.io/tidepool/welcome/#studio) · [Add to Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=PhantomOffKanagawa&repository=tidepool&category=plugin) · [Setup guide](dashboard/README.md)
 
-Tap the pool to feed the fish at that spot. Browse ten habitats, connect room sensors and adjust the panel from a single dashboard card. Tidepool 1.1 adds a native ESPHome camera so you can see your own pool. Habitat choices, switches and sensor assignments take effect immediately. Sliders update the panel when released. Offline changes stay in the simulation and are discarded on reconnection. With firmware 1.2 or newer, [Tidepool Card](dashboard/README.md) shows species counts and recent visitors, and lets you choose a rotation order and optional fade between habitats.
+Tap the pool to feed the fish at that spot. In Settings, adjust Habitat zoom and Room beyond the edges to see how much water is visible and how far animals can roam. Browse ten habitats, connect room sensors and adjust the panel from a single dashboard card. Tidepool 1.1 adds a native ESPHome camera so you can see your own pool. Habitat choices, switches and sensor assignments take effect immediately. Sliders update the panel when released. Offline changes stay in the simulation and are discarded on reconnection. With firmware 1.2 or newer, [Tidepool Card](dashboard/README.md) shows species counts and recent visitors, and lets you choose a rotation order and optional fade between habitats.
 
 ## Open the page
 
@@ -60,7 +60,7 @@ How the code fits together, and the format of every kind of content: [docs/ARCHI
 
 ### Hardware
 
-- A Pimoroni Cosmic Unicorn: 32 × 32 RGB LEDs with a Raspberry Pi Pico W on board.
+- Choose a [Pimoroni Cosmic Unicorn](https://phantomoffkanagawa.github.io/tidepool/install/#cosmic-unicorn) with 32 × 32 LEDs or an [Adafruit MatrixPortal S3](https://phantomoffkanagawa.github.io/tidepool/install/#matrix-portal-s3) with one 64 × 64 HUB75 RGB matrix.
 - A USB cable for the first installation, and a USB power supply.
 - Home Assistant is optional: the pool runs without it. The date and time for day, night and the seasons come from Home Assistant.
 - A printed diffuser and frame: the files for 3D printing are coming soon and are not in this repository yet.
@@ -75,14 +75,20 @@ This writes `native/build/tidepool-cosmic-unicorn.uf2` for USB and `native/build
 
 The build was made and tried on Linux. It needs `git` and [uv](https://docs.astral.sh/uv); no browser. The first run downloads ESPHome and Pimoroni's driver into `native/.tools`, about 1.7 GB. Both are fixed versions. Which areas the panel gets is set in `native/pool.config.mjs`.
 
-### Put it on the panel
+For MatrixPortal S3 run `npm run matrix-s3`. It produces a USB factory image, an OTA image and a separate ESP32-S3 manifest. Both boards share the same simulation, sensor mappings, saved habitats, camera and Tidepool Card.
+
+### Put it on the MatrixPortal S3
+
+Follow the [64 × 64 guide](https://phantomoffkanagawa.github.io/tidepool/install/#matrix-portal-s3) or [flash with esptool](native/boards/matrix_portal_s3/README.md). Install the `.factory.bin` over USB. Tap Up to feed and Down to change habitat.
+
+### Put it on the Cosmic Unicorn
 
 1. Hold the BOOTSEL button on the back of the panel while you plug in the USB cable. The panel appears as a drive named `RPI-RP2`.
 2. Copy `tidepool-cosmic-unicorn.uf2` to that drive. The panel restarts and shows the pool.
 3. Give it your Wi-Fi. Either open https://web.esphome.io in Chrome or Edge with the panel still on USB, or join the network "Tidepool" that the panel opens when it knows no Wi-Fi: its password stands on the LEDs (volume down shows a QR code instead, which a phone reads through the diffuser and not from bare LEDs).
 4. On the same network Home Assistant then finds the panel by itself: add it when it is offered. On another network, or if you prefer, add it by hand (Settings, Devices & services, Add integration, ESPHome) with the panel's address, which your router lists under a name beginning with `tidepool`. In Tidepool Card, open **Room** and choose the sensors the pool should follow.
 
-Later versions can be installed over the local network with ESPHome. The firmware has no password for this and no encryption key for Home Assistant yet, so use it only on a network you trust.
+Each board checks its own update manifest. Release firmware accepts signed updates. Home Assistant sets the API encryption key during pairing.
 
 More about the panel and the engine: [native/README.md](native/README.md).
 

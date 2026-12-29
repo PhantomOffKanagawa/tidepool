@@ -1,4 +1,8 @@
-# The pool on a Cosmic Unicorn (Pico W), with ESPHome
+# Tidepool with ESPHome
+
+Both panels use the same engine, settings, camera and Tidepool Card. See the [MatrixPortal S3 guide](boards/matrix_portal_s3/README.md) for the 64×64 HUB75 build and [board adapters](boards/README.md) for the hardware interface.
+
+## Cosmic Unicorn (Pico W)
 
 `npm run esphome` makes `native/build/tidepool-cosmic-unicorn.uf2` (to install over USB) and `tidepool-cosmic-unicorn.bin.gz` (an update over Wi-Fi). It is the C++ engine in `native/src` with every area of `pool.config.mjs`, as a part of ESPHome (`esphome/components/tidepool`), with the controls in `esphome/tidepool.yaml`. It needs [uv](https://docs.astral.sh/uv) and git, and fetches the rest itself the first time, about 1.4 GB into `native/.tools`: ESPHome and Pimoroni's driver for the panel, both in fixed versions (`ESPHOME` and `PIMORONI` in `scripts/native/esphome.mjs`).
 
@@ -221,7 +225,9 @@ How many animals there are follows the size of the water (`World::fill` in `src/
 
 ## Other boards and other sizes
 
-**No zoom while it runs.** How much of the pool an LED shows (`unit` of `PoolSize`, 5.6 pool units on this panel) is chosen when the pool begins, and a device takes its memory once, by that size: the lists of animals, food, eggs and plants are as long as the water is large (`World::room`). At 32x32 LEDs the pool takes 71 KB as it is, 84 to 88 KB when an LED shows half to three quarters as much (finer pictures of a smaller pool need a second list of plants), and 101 KB when it shows twice as much, which is over the 96 KB a pool may take beside ESPHome. A number that changes it while the pool runs would need the memory of the largest size from the start (30 KB that the encrypted connections need), a `Pool::begin` that measures again on a device as it does in the page, and tables of floors and plants for sizes they were not made for. So there is no such entity. The page has it (`view-<units>`) because a browser has the memory.
+**Habitat zoom** changes the visible water from 50% to 150% in 5% steps. The MatrixPortal S3 starts at 75% and the Cosmic Unicorn at 100%. At 100% you see 180 × 180 pool units. Divide 180 by the zoom fraction to get the visible side length. Room beyond the edges adds that percentage of the visible width on each side. For example, 75% zoom with 50% beyond the edges gives 240 × 240 in view and 480 × 480 for roaming.
+
+The panel reserves drawing space for every zoom step at startup. Changing zoom rescales the live pool while keeping population limits fixed. Saved positions use the original 100% coordinate system so you can switch habitats at any zoom.
 
 The engine is asked through one class, `Pool` in `src/pool_api.h`. The header says everything it can do; in short:
 

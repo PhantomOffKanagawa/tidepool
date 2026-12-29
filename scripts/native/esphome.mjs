@@ -19,8 +19,11 @@ import { root } from '../build.mjs';
 import { run, settings } from './export.mjs';
 
 /** The board this is built for (native/boards), and where its releases are: a panel looks there for newer versions unless it is told another address. */
-export const BOARD = 'cosmic_unicorn', RELEASES = 'https://github.com/PhantomOffKanagawa/tidepool/releases/latest/download/';
-const dir = join(root, 'native'), tools = join(dir, '.tools'), home = join(tools, 'esphome'), program = join(home, 'venv/bin/esphome'), stage = join(dir, 'gen/esphome'), part = join(stage, 'components/tidepool'), pimoroni = join(tools, 'pimoroni-pico');
+const option = process.argv.indexOf('--board');
+export const BOARD = option < 0 ? 'cosmic_unicorn' : process.argv[option + 1], RELEASES = 'https://github.com/PhantomOffKanagawa/tidepool/releases/latest/download/';
+const matrix = BOARD === 'matrix_portal_s3';
+if (!matrix && BOARD !== 'cosmic_unicorn') throw new Error('Unknown panel board');
+const dir = join(root, 'native'), tools = join(dir, '.tools'), home = join(tools, 'esphome'), program = join(home, 'venv/bin/esphome'), stage = join(dir, matrix ? 'gen/esphome-s3' : 'gen/esphome'), part = join(stage, 'components/tidepool'), pimoroni = join(tools, 'pimoroni-pico');
 export const ENGINE = ['behaviors', 'systems', 'world', 'chain', 'parts', 'plants', 'relations', 'kit', 'canvas', 'render', 'saves', 'pool_api'].map(f => f + '.cpp'), HEADERS = ['canvas.h', 'chain.h', 'choices.h', 'floors.h', 'hot.h', 'kit.h', 'parts.h', 'plants.h', 'pool.h', 'pool_api.h', 'tables.h', 'types.h'];
 /** Flash: the program, then the store where a compressed new version waits until the restart. Never move ROOM once panels are out: a program
  *  that reaches into the store of the running version would overwrite itself while it is installed, and a store that begins elsewhere is an
@@ -37,7 +40,7 @@ export const version = () => JSON.parse(readFileSync(join(root, 'package.json'),
 /** What a panel reads at its Update address (ESPHome's http_request update): the version it would get and where the file is, beside this one. A panel offers the update whenever this version is not its own. */
 /** The checksum ESPHome wants beside an update. A panel that looks at GitHub reads no manifest (newer.h): it fetches this file, <update>.md5, when it installs. */
 export const sumOf = gz => createHash('md5').update(gz).digest('hex');
-export const manifest = (version, file, gz) => ({ name: 'Tidepool', version, builds: [{ chipFamily: 'RP2040', ota: { path: file, md5: sumOf(gz), summary: 'Tidepool ' + version } }] });
+export const manifest = (version, file, gz, chipFamily = 'RP2040') => ({ name: 'Tidepool', version, builds: [{ chipFamily, ota: { path: file, md5: sumOf(gz), summary: 'Tidepool ' + version } }] });
 /** What must never be in a program that leaves the house: this computer's user and folders, which a compiler likes to write into messages, and every line of private/leaks.txt (a Wi-Fi name, a password, the name of a sensor).
  * Returns what was found, as "line 3 of private/leaks.txt" and never as the thing itself. */
 export function mustNotHold(program, listed = existsSync(join(root, 'private/leaks.txt')) ? readFileSync(join(root, 'private/leaks.txt'), 'utf8') : '') {
@@ -75,17 +78,40 @@ export function keyHeader(pem, strict) {
 const list = a => a.map(x => `- ${JSON.stringify(x)}`).join('\n') + '\n', find = (d, name) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name), hit = e.isDirectory() ? find(p, name) : e.name === name && p; if (hit) return hit; } };
 
 /** Everything ESPHome needs, in native/gen/esphome. Arduino has a HIGH of its own. */
-async function gather(pem, strict) {
+async function gather(pem, strict, keyFile) {
   const set = await settings(); rmSync(part, { recursive: true, force: true }); mkdirSync(part, { recursive: true }); const tables = join(stage, 'tables'); await run(tables, {});
   const FAST = { 'chain.cpp': 'O2' /* takes memory */, ...Object.fromEntries(['behaviors', 'systems', 'world', 'canvas', 'render', 'tidepool'].map(f => [f + '.cpp', 'O3'])) }; // as in native/CMakeLists.txt; ESPHome itself is built small
   const put = (from, name) => writeFileSync(join(part, name), (FAST[name] ? `#pragma GCC optimize("${FAST[name]}")\n` : '') + readFileSync(from, 'utf8').replace(/\bHIGH\b/g, 'POOL_HIGH').replace('"../gen/data.h"', '"data.h"').replace('"../pico_synth/', '"pico_synth/').replace('#include "pico_synth.hpp"', '#include "pico_synth/pico_synth.hpp"'));
   for (const f of [...ENGINE, ...HEADERS]) put(join(dir, 'src', f), f); put(join(tables, 'data.h'), 'data.h'); for (const f of readdirSync(join(dir, 'esphome/components/tidepool'))) if (/\.(py|h|cpp)$/.test(f)) put(join(dir, 'esphome/components/tidepool', f), f);
-  for (const f of readdirSync(join(dir, 'boards', BOARD))) put(join(dir, 'boards', BOARD, f), f); // the board: native/boards/README.md
-  for (const f of ['cosmic_unicorn/cosmic_unicorn.cpp', 'cosmic_unicorn/cosmic_unicorn.hpp', 'pico_synth/pico_synth.cpp']) cpSyncText(join(pimoroni, 'libraries', f), put);
+  for (const f of readdirSync(join(dir, 'boards', BOARD))) if (/\.(cpp|h)$/.test(f)) put(join(dir, 'boards', BOARD, f), f); // the board: native/boards/README.md
+  if (!matrix) for (const f of ['cosmic_unicorn/cosmic_unicorn.cpp', 'cosmic_unicorn/cosmic_unicorn.hpp', 'pico_synth/pico_synth.cpp']) cpSyncText(join(pimoroni, 'libraries', f), put);
   const real = p => { try { return realpathSync(p); } catch { return p; } }; // hide: folders of this computer that the compiler would write into the program's messages
   writeFileSync(join(part, 'places.json'), JSON.stringify({ include: [pimoroni, join(pimoroni, 'libraries'), join(pimoroni, 'libraries/pico_graphics')], hide: [...new Set([homedir(), root, real(root), tools, real(tools)])] }));
   const data = readFileSync(join(tables, 'data.h'), 'utf8'), kinds = [...(/enum SpeciesId \{(.*?)\}/.exec(data)[1]).matchAll(/SP_(\w+)/g)].map(m => m[1]), by = l => ['as designed', ...l.map(([, t]) => t.toLowerCase())];
   for (const [f, l] of [['areas', set.areas], ['guests', by(GUEST_TIMES)], ['names', by(NAME_TIMES)], ['life', LIFE.map(([, t]) => 'about ' + t.replace('1 hour', 'an hour'))], ['kinds', kinds], ['animals', ['choose', ...kinds]]]) writeFileSync(join(stage, f + '.yaml'), list(l));
+  if (matrix) {
+    // ESP-IDF reads the console directly. Route Improv through the same TP1
+    // demultiplexer as Arduino without modifying the installed ESPHome.
+    const source = execFileSync(join(home, 'venv/bin/python'), ['-c', 'import esphome.components.improv_serial as m; print(m.__file__)'], {encoding:'utf8'}).trim();
+    const dest = join(stage, 'components/improv_serial');
+    cpSync(dirname(source), dest, {recursive:true});
+    const header = join(dest, 'improv_serial_component.h');
+    const original = readFileSync(header,'utf8');
+    const patched = original.replace('logger::global_logger->console_read(byte)', 'esphome::tidepool::read_improv(byte)');
+    if (patched === original) throw new Error('ESPHome Improv console hook changed');
+    writeFileSync(header, '#include <cstdint>\nnamespace esphome::tidepool { bool read_improv(uint8_t &); }\n' + patched);
+  }
+  let hardware = readFileSync(join(dir, 'boards', BOARD, 'panel.yaml'), 'utf8');
+  if (matrix && pem) {
+    if (publicHalf(pem).modulus.length !== 384) throw new Error('MatrixPortal requires an RSA-3072 signing key');
+    hardware = hardware.replace('    advanced:', `    sdkconfig_options:
+      CONFIG_SECURE_SIGNED_APPS_NO_SECURE_BOOT: y
+      CONFIG_SECURE_SIGNED_ON_UPDATE_NO_SECURE_BOOT: y
+      CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES: y
+      CONFIG_SECURE_BOOT_SIGNING_KEY: '${JSON.stringify(realpathSync(keyFile))}'
+    advanced:`);
+  }
+  writeFileSync(join(stage, 'panel.yaml'), hardware);
   cpSync(join(dir, 'esphome/tidepool.yaml'), join(stage, 'tidepool.yaml')); writeFileSync(join(part, 'update_key.h'), keyHeader(pem, strict));
 }
 const cpSyncText = (from, put) => put(from, from.split('/').pop());
@@ -94,6 +120,7 @@ function fetch() {
   const quiet = { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' }, git = (...a) => execFileSync('git', ['-C', pimoroni, ...a], quiet).trim();
   if (!existsSync(program)) { console.log('Fetching ESPHome'); mkdirSync(home, { recursive: true }); execFileSync('uv', ['venv', '-q', '--python', '3.13', join(home, 'venv')], { stdio: 'inherit' }); execFileSync('uv', ['pip', 'install', '-q', '--python', join(home, 'venv/bin/python'), 'esphome==' + ESPHOME], { stdio: 'inherit' }); }
   const has = execFileSync(program, ['version'], quiet).replace(/^Version:\s*/, '').trim(); if (has !== ESPHOME) throw new Error(`native/.tools/esphome holds ESPHome ${has}, and this is built with ${ESPHOME}. Delete that folder; the next build fetches the right one.`);
+  if (matrix) return;
   let at = ''; try { at = git('rev-parse', 'HEAD'); } catch {}
   if (at !== PIMORONI) { console.log("Fetching Pimoroni's driver"); rmSync(pimoroni, { recursive: true, force: true }); mkdirSync(pimoroni, { recursive: true }); git('init', '-q'); git('fetch', '-q', '--depth', '1', 'https://github.com/pimoroni/pimoroni-pico', PIMORONI); git('checkout', '-q', 'FETCH_HEAD'); }
 }
@@ -103,11 +130,28 @@ function small(bin) {
   try { const gz = execFileSync('pigz', ['-11', '-n', '-c'], { input: bin, maxBuffer: 1 << 27, stdio: ['pipe', 'pipe', 'ignore'] }); if (gz.length > 18 && gz.length < bin.length) return gz; } catch { /* no pigz here */ }
   return gzipSync(bin, { level: 9 });
 }
+export function matrixProblems(factory, app, version) {
+  const issues = mustNotHold(factory);
+  for (const image of [factory, app]) {
+    if (image.length < 24 || image[0] !== 0xe9 || image.readUInt16LE(12) !== 9) issues.push('Expected an ESP32-S3 image');
+  }
+  if (!app.includes(Buffer.from(version + '\0'))) issues.push('Wrong MatrixPortal version');
+  if (app.length > 0x3c0000 || !factory.subarray(0x10000, 0x10000 + app.length).equals(app))
+    issues.push('Expected the OTA app in the first MatrixPortal slot');
+  return issues;
+}
+export function verifyMatrix(app, key) {
+  execFileSync(join(home, 'venv/bin/espsecure'), ['verify-signature', '--version', '2', '--keyfile', key, app], {stdio:'inherit'});
+}
 function build(more) {
-  for (const f of ['memmap_default.ld', 'firmware.elf']) rmSync(join(home, 'data/build/tidepool/.pioenvs/tidepool', f), { force: true }); // or pool_ram.py would have no effect after a change
-  const env = { ...process.env, PLATFORMIO_CORE_DIR: join(home, 'pio'), ESPHOME_DATA_DIR: join(home, 'data') };
-  try { execFileSync(program, ['-s', 'update_room', String(ROOM), ...Object.entries(more).flatMap(([k, v]) => ['-s', k, v]), 'compile', join(stage, 'tidepool.yaml')], { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 27 }); }
+  if (!matrix) for (const f of ['memmap_default.ld', 'firmware.elf']) rmSync(join(home, 'data/build/tidepool/.pioenvs/tidepool', f), { force: true }); // or pool_ram.py would have no effect after a change
+  const env = { ...process.env, PLATFORMIO_CORE_DIR: join(home, 'pio'), ESPHOME_DATA_DIR: join(home, matrix ? 'data-s3' : 'data') };
+  try { execFileSync(program, ['-s', 'update_room', String(ROOM), '-s', 'board', BOARD, ...Object.entries(more).flatMap(([k, v]) => ['-s', k, v]), 'compile', join(stage, 'tidepool.yaml')], { env, encoding: 'utf8', stdio: matrix ? 'inherit' : ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 27 }); }
   catch (e) { const text = (e.stdout || '') + (e.stderr || ''); throw new Error('ESPHome did not build it:\n' + (text.split('\n').filter(l => /error|overflow|invalid|will not fit|\[source/i.test(l) && !/Compiling/.test(l)).slice(0, 20).join('\n') || text.slice(-2500))); }
+  if (matrix) {
+    const out = join(env.ESPHOME_DATA_DIR, 'build/tidepool/build');
+    return { out, bin: readFileSync(join(out,'firmware.ota.bin')) };
+  }
   const out = join(home, 'data/build/tidepool/.pioenvs/tidepool'), bin = readFileSync(join(out, 'firmware.bin')), gz = small(bin); return { out, bin, gz };
 }
 if (import.meta.filename === process.argv[1]) try {
@@ -120,8 +164,22 @@ if (import.meta.filename === process.argv[1]) try {
   if (updates && !/^https?:\/\/[^\s"\\]+$/.test(updates)) throw new Error('--updates wants the address of a manifest.json, such as ' + RELEASES + 'tidepool-cosmic-unicorn.json');
   if (args.includes('--hotspot-password') && !/^[\x21-\x7e]{8,63}$/.test(secret) || /["\\$]/.test(secret)) throw new Error('--hotspot-password wants 8 to 63 letters and digits without spaces, quotes, $ or \\');
   const [latitude, longitude] = place ? place.split(',').map(Number) : [NaN, NaN]; if (place && !(Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180)) throw new Error('--place wants <latitude>,<longitude> in degrees, such as 52.5,13.4');
-  fetch(); await gather(pem, gift); const kb = n => (n / 1024).toFixed(0);
-  const { out, bin, gz: plain } = build({ version: called, updates, ...(secret ? { hotspot_password: secret } : {}), ...(place ? { latitude: latitude.toFixed(1), longitude: longitude.toFixed(1) } : {}) }), to = join(dir, 'build'), gz = pem ? sign(plain, pem) : plain;
+  if (matrix && send) throw new Error('Use the panel update entity for MatrixPortal OTA');
+  fetch(); await gather(pem, gift, keyFile); const kb = n => (n / 1024).toFixed(0);
+  const { out, bin, gz: plain } = build({ version: called, updates, ...(secret ? { hotspot_password: secret } : {}), ...(place ? { latitude: latitude.toFixed(1), longitude: longitude.toFixed(1) } : {}) }), to = join(dir, 'build');
+  if (matrix) {
+    const factory = readFileSync(join(out, 'firmware.factory.bin'));
+    const issues = matrixProblems(factory, bin, called);
+    if (issues.length) throw new Error(issues.join('\n'));
+    if (pem) verifyMatrix(join(out, 'firmware.ota.bin'), keyFile);
+    mkdirSync(to, {recursive:true});
+    writeFileSync(join(to, name + '.factory.bin'), factory);
+    writeFileSync(join(to, name + '.ota.bin'), bin);
+    writeFileSync(join(to, name + '.json'), JSON.stringify(manifest(called, name + '.ota.bin', bin, 'ESP32-S3'), null, 2) + '\n');
+    console.log(name, called, kb(bin.length), 'KB', pem ? 'signed' : 'unsigned');
+    process.exit(0);
+  }
+  const gz = pem ? sign(plain, pem) : plain;
   if (pem && !signedProgram(gz, pem)) throw new Error('The signature that was just made is not right. Nothing was written to native/build.');
   const leaks = mustNotHold(bin); if (leaks.length) throw new Error(`The program holds what must not leave the house (${leaks.join(', ')}). Nothing was written to native/build.`); if (bin.length > FLASH - ROOM || gz.length > ROOM - SPARE) throw new Error(`Too big to update over Wi-Fi: the program is ${kb(bin.length)} of ${kb(FLASH - ROOM)} KB, an update ${kb(gz.length)} of ${kb(ROOM - SPARE)} KB. Choose fewer areas in native/pool.config.mjs.`);
   mkdirSync(to, { recursive: true }); cpSync(join(out, 'firmware.uf2'), join(to, name + '.uf2')); writeFileSync(join(to, name + '.bin.gz'), gz); writeFileSync(join(to, name + '.bin.gz.md5'), sumOf(gz) + '\n'); writeFileSync(join(to, name + '.json'), JSON.stringify(manifest(called, name + '.bin.gz', gz), null, 1) + '\n');

@@ -1,4 +1,4 @@
-// One 32x32 pool frame shared between the renderer and the HTTP handler.
+// One square pool frame shared between the renderer and the HTTP handler.
 // Keep rows in PNG scanline order so encoding needs no second full buffer.
 #pragma once
 #include <atomic>
@@ -8,7 +8,10 @@
 
 namespace esphome { namespace tidepool {
 class PoolSnapshot {
-  static constexpr int W = 32, H = 32, STRIDE = W * 3 + 1, SNAPSHOT_RAW = H * STRIDE;
+#ifndef POOL_PANEL_SIDE
+#define POOL_PANEL_SIDE 32
+#endif
+  static constexpr int W = POOL_PANEL_SIDE, H = W, STRIDE = W * 3 + 1, SNAPSHOT_RAW = H * STRIDE;
   static constexpr int OFFSET = 48;  // signature, IHDR, IDAT header, zlib and stored block headers
   uint8_t bytes_[SNAPSHOT_RAW + 68]{};
   std::atomic<unsigned> busy_{0};  // RP2040 provides 32-bit atomic exchange.

@@ -66,8 +66,8 @@ const usb = `<div class="usb"><div class="usb-row"><improv-wifi-serial-launch-bu
   <p class="note">${th('usb.note')}</p><output aria-live="polite"></output></div>`;
 const settingsBox = `<div class="usb settings"><div class="usb-row"><button type="button" class="btn settings-open">${th('set.open')}</button><button type="button" class="btn ghost settings-again" hidden>${th('set.again')}</button></div><p class="settings-state note" role="status">${th('set.first')}</p><div class="settings-list"></div></div>`;
 const download = b => o.downloads ? `<a class="download" href="${esc(o.downloads + b.file)}" download>${th('install.download', { file: b.file })}</a>` : `<span class="download missing" aria-disabled="true">${esc(b.file)}</span> ${th('install.download.missing')}`;
-const guide = b => `<section class="board" id="${b.id}"><h2>${esc(b.name)}</h2><p class="about">${esc(b.about)}</p>
-  ${b.steps.map((s, i) => `<div class="step" data-n="${String(i + 1).padStart(2, '0')}"><div><h3>${esc(s.title)}</h3>${s.html.replace('{{download}}', () => download(b)).replace('{{wifi}}', () => usb).replace('{{settings}}', () => settingsBox)}${s.figure || ''}</div></div>`).join('\n')}
+const guide = (b, index) => `<section class="board" id="${b.id}"><h2>${esc(b.name)}</h2><p class="about">${esc(b.about)}</p>
+  ${b.steps.map((s, i) => `<div class="step" data-n="${String(i + 1).padStart(2, '0')}"><div><h3>${esc(s.title)}</h3>${s.html.replace('id="studio"', index ? `id="${b.id}-studio"` : 'id="studio"').replace('{{download}}', () => download(b)).replace('{{wifi}}', () => usb).replace('{{settings}}', () => settingsBox)}${s.figure || ''}</div></div>`).join('\n')}
   <div class="step" data-n="··"><div><h3>${th('keys.title')}</h3><dl class="keys">${b.keys.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${b.erase}</div></div></section>`;
 const install = await bundle(join(src, 'install', 'install.js')), installCss = css + readFileSync(join(src, 'install', 'install.css'), 'utf8');
 const installPage = up => page(join(src, 'install', 'index.html'), installCss, install.js, { up, pwa: true, more: {

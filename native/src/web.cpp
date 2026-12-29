@@ -67,8 +67,7 @@ static bool resized = true; // the picture has another size than the one pixels(
 /** In units; unit: how many of them one step of the drawing is. */
 OUT(resize) void resize(float wide, float high, float roam, float unit) {
   const float sx = wide / pool.wide(), sy = high / pool.high(); pool.begin({(int)ceilf(wide / unit - .001f), (int)ceilf(high / unit - .001f), unit, wide, high}); /* a hair less: 78 LEDs of 2.3077 units must not become 79 by rounding */ chosen.roam = roam; pool.set(chosen); resized = true; if (sx == 1 && sy == 1) return;
-  for (Creature &c : w.creatures) if (c.used) World::shift(c, c.x * (sx - 1), c.y * (sy - 1));
-  for (FoodBit &f : w.foods) { f.x *= sx; f.y *= sy; } for (Egg &e : w.eggs) { e.x *= sx; e.y *= sy; }
+  w.rescale(sx, sy);
 }
 OUT(setArea) void setArea(int n) {
   at = in; end = in + n; area.current = num(); area.stream = num(); area.shadow = num(); for (uint8_t &v : area.ripple) v = (uint8_t)whole(0, 255);

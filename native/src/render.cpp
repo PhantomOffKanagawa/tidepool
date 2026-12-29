@@ -33,11 +33,7 @@ template <class F> static void placesOf(const Creature &c, F draw) {
 /** glowing: only those, or only the others. By day there is no difference. */
 void animals(const World &w, uint8_t *rgb, int z, bool dark, bool glowing) {
   const Area &a = *w.area;
-#ifdef LIVE
-  const float ahead = AHEAD; // seconds since the last step: the browser draws more often than it thinks
-#else
-  constexpr float ahead = 0;
-#endif
+  const float ahead = AHEAD;
   for (const Creature &c : w.creatures) {
     const Species &sp = c.sp(); if (!c.used || (dark ? sp.layer == FLOOR : sp.layer != z) || (!dark && (sp.glows && NIGHT > .1f) != glowing)) continue;
     const float o = (c.alive ? 1 : clampf(1 - (c.deadT - 3) / 5, 0, 1)) * (dark ? a.shadow * .9f : 1), off = dark ? (6 + c.len * .1f * sp.depth) / UNIT : 0;
@@ -77,19 +73,15 @@ static void label(uint8_t *rgb, const char *name, float t, float lasts, float sh
 /** Above everything and in its own light: the animal that is named now (names.js). */
 static void naming(const World &w, uint8_t *rgb) {
   if (!w.named) return; const float lasts = NAME_FOR > 0 ? NAME_FOR : RULE_names.lasts, show = clampf(fminf(w.namedFor * 2, (lasts - w.namedFor) * 2), 0, 1);
-#ifdef LIVE
   const float ahead = AHEAD;
-#else
-  constexpr float ahead = 0;
-#endif
   for (const Creature &c : w.creatures) if (c.used && c.alive && c.id == w.named) placesOf(c, [&](float x, float y) { partsDraw(rgb, c, w.area->look, w.time + ahead, ahead * c.vx / UNIT + x, ahead * c.vy / UNIT + y, (int)(show * 235), true, true); });
   label(rgb, SPECIES[w.namedAs].name, w.namedFor, lasts, show);
 }
 /** How bright the light on everything is, in 1/256, from the air, the night and the time of year. Returns the least of the three. */
 static int lightNow(const World &w, int *light) {
-  const float cold = fmaxf(0, -WARMTH), hot = fmaxf(0, WARMTH); static const float COLD[3] = {150, 192, 255}, HOT[3] = {255, 212, 138}, STALE[3] = {206, 204, 168}, SMOKE[3] = {226, 200, 160}, MOON[3] = {92, 112, 184}, SNOW[3] = {196, 218, 255}, SUN[3] = {255, 246, 218}, BLOOM[3] = {240, 255, 232}, LEAF[3] = {255, 222, 178}; int least = 256; const float su = summer(), sp = spring();
+  const float cold = fmaxf(0, -WARMTH), hot = fmaxf(0, WARMTH); static const float COLD[3] = {150, 192, 255}, HOT_TINT[3] = {255, 212, 138}, STALE[3] = {206, 204, 168}, SMOKE[3] = {226, 200, 160}, MOON[3] = {92, 112, 184}, SNOW[3] = {196, 218, 255}, SUN[3] = {255, 246, 218}, BLOOM[3] = {240, 255, 232}, LEAF[3] = {255, 222, 178}; int least = 256; const float su = summer(), sp = spring();
   const Paint paint = LOOKS[w.area->look].paint; const float night = fmaxf(0, NIGHT) * (paint == PAINT_neon || paint == PAINT_deep ? .35f : 1); // where everything glows anyway, night changes little
-  for (int k = 0; k < 3; k++) { const auto mix = [k](const float *to, float by) { return 1 + (to[k] / 255 - 1) * by; }; light[k] = (int)(256 * mix(COLD, cold) * mix(HOT, hot) * mix(STALE, AIRQ) * mix(SMOKE, DUST) * mix(MOON, night) * mix(su < 0 ? SNOW : SUN, fabsf(su)) * mix(sp < 0 ? LEAF : BLOOM, fabsf(sp))); if (light[k] < least) least = light[k]; } return least;
+  for (int k = 0; k < 3; k++) { const auto mix = [k](const float *to, float by) { return 1 + (to[k] / 255 - 1) * by; }; light[k] = (int)(256 * mix(COLD, cold) * mix(HOT_TINT, hot) * mix(STALE, AIRQ) * mix(SMOKE, DUST) * mix(MOON, night) * mix(su < 0 ? SNOW : SUN, fabsf(su)) * mix(sp < 0 ? LEAF : BLOOM, fabsf(sp))); if (light[k] < least) least = light[k]; } return least;
 }
 /** Where the light on the floor is in its loop, which plays forwards and back: 0 .. LOOP_FRAMES - 1. */
 static float loopAt(float time) { const int last = LOOP_FRAMES - 1; float at = fmodf(time, LOOP_SECONDS * 2) / LOOP_SECONDS * last; if (at > last) at = 2 * last - at; return at; }

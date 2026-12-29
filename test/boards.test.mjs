@@ -26,6 +26,7 @@ before(() => {
   dir = mkdtempSync(join(tmpdir(), 'pool-boards-')); host = join(dir, 'host'); panel = join(dir, 'panel');
   const flags = ['-O2', '-std=c++17', '-I' + join(root, 'native/src')], engine = ENGINE.map(f => join(root, 'native/src', f + '.cpp'));
   execFileSync('g++', [...flags, '-o', host, ...engine, join(root, 'native/src/host.cpp')], { stdio: 'pipe' });
+  execFileSync('g++', [...flags, '-o', join(dir, 'zoom'), ...engine, join(root, 'test/zoom.cpp')]);
   // The pool's side of the firmware with the board of a computer: a header of Pimoroni, Arduino or ESPHome is nowhere to be found here, so needing one fails.
   execFileSync('g++', [...flags, '-I' + part, '-I' + join(boards, 'host'), '-o', panel, ...engine, join(part, 'pool_panel.cpp'), join(part, 'store.cpp'), join(boards, 'host/board.cpp'), join(boards, 'host/main.cpp')], { stdio: 'pipe' });
 });
@@ -170,5 +171,12 @@ it('Studio counts, visitors, rotation order and optional habitat fade', async t=
   assert.notEqual(normal[2].visits,'none');
   assert.ok(normal[3].visits.includes(normal[2].visits));
   assert.ok(fade[1].light<normal[1].light/2);
-  assert.equal(fade[2].light,normal[2].light);
+  // The host advances its clock for each millis() read, including fade
+  // checks. Fractional poses can differ by a few LED levels after the fade.
+  assert.ok(Math.abs(fade[2].light-normal[2].light) < normal[2].light * .001);
+});
+
+it('resizes every habitat within each panel budget and restores saves across zoom levels', t => {
+  if (none) return t.skip('no g++');
+  for (const side of ['32', '64']) execFileSync(join(dir, 'zoom'), [side]);
 });

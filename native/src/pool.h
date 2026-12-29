@@ -12,9 +12,10 @@ constexpr float PI_F = 3.14159265f, TAU_F = 6.2831853f;
 extern float SIDE, SCALE;
 /** How far past the edge animals may swim, in pool units. */
 extern float ROAM;
-#ifdef LIVE
-/** The picture exactly as a panel shows it after this step. Otherwise the page draws between two steps: animals a little ahead (AHEAD), plants on their way (plants.cpp). */
+// Fractional drawing time never advances the simulation.
+extern float AHEAD;
 extern bool EXACT;
+#ifdef LIVE
 /** The page has room for the largest pool from the start, because its pool changes size while it lives. */
 constexpr int MOST_PLANTS = 2000;
 #endif
@@ -120,7 +121,7 @@ struct Steer {
 inline float drowsy(const Species &s) { return NIGHT < 0 || !s.awake ? 0 : s.awake > 0 ? NIGHT : 1 - NIGHT; }
 /** Everything a pool has many of. A larger pool has room for more: 48 animals, 72 bits of food, 24 eggs and 48 plants in one as large as a
  *  32x32 panel shows at its usual view, up to eight times that (plants: four times) from about four times its sides. */
-struct Lists { Many<Creature> creatures; Many<FoodBit> foods; Many<Egg> eggs; Many<Sprig> sprigs;
+struct Lists { Many<Creature> creatures; Many<FoodBit> foods; Many<Egg> eggs; Many<Sprig> sprigs, previous; Many<uint32_t> plant_tick;
 #ifndef LIVE
   /** For a pool of another size than the tables were made for: the area with its plants put where they stand in this one (World::open). */
   Many<Plant> moved; Area own;
@@ -135,7 +136,8 @@ struct World : Lists {
   void born(const Creature *c);
 
   /** Takes the room for a pool of the size that is set (SCALE). The animals that were there are gone. */
-  void room(Room &r);
+  void room(Room &r, bool zoomable = false);
+  void rescale(float sx, float sy);
   /** Becomes the same pool as another one of the same size, animal by animal. */
   void like(const World &o);
   /** Makes area i of the tables its own without filling it: for a pool that is read from a note (load). */
@@ -153,11 +155,11 @@ struct World : Lists {
   static void shift(Creature &c, float dx, float dy);
   void settle();
   /** Into at most this many bytes; returns how many, 0 when it does not fit. In saves.cpp, as are the next three. */
-  int save(uint8_t *to, int room) const;
+  int save(uint8_t *to, int room, float scale = 1) const;
   /** Which area a saved pool belongs to, or -1. */
   static int areaOf(const uint8_t *from, int size);
   /** Goes on with a saved pool of this area. False, and nothing changes, when it is not one. */
-  bool load(const uint8_t *from, int size);
+  bool load(const uint8_t *from, int size, float scale = 1);
   /** This much time went by without us: eggs go on ripening, animals wait. */
   void ripen(float seconds);
   /** Seconds until the next egg hatches, -1: there is none. */

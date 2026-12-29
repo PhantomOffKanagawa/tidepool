@@ -15,13 +15,12 @@ esphome:
   name: ${name}
   friendly_name: ${friendly_name}
   name_add_mac_suffix: true
-  project: { name: tidepool.cosmic-unicorn, version: "${version}" } # Home Assistant shows it, and Update compares it with the newest one
   on_boot: # last of all. The settings are kept by name in a file (panel.h, store.cpp) and are shown here; ESPHome itself keeps only Wi-Fi and the key of Home Assistant
     priority: -200
     then:
       - lambda: |-
           id(pool).usually("latitude", ${latitude}); id(pool).usually("longitude", ${longitude}); id(pool).usually("updates", std::string("${updates}")); id(pool).recall();
-          const auto n = [](number::Number *e, const char *name) { e->publish_state(id(pool).kept(name)); }; n(id(speed), "speed"); n(id(crowd), "crowd"); n(id(tour), "tour"); n(id(name_for), "name-for"); n(id(age), "age"); n(id(roam), "roam"); n(id(food), "food"); n(id(ground), "floor"); n(id(breed), "breeding");
+          const auto n = [](number::Number *e, const char *name) { e->publish_state(id(pool).kept(name)); }; n(id(speed), "speed"); n(id(crowd), "crowd"); n(id(tour), "tour"); n(id(name_for), "name-for"); n(id(age), "age"); n(id(zoom_level), "zoom"); n(id(roam), "roam"); n(id(food), "food"); n(id(ground), "floor"); n(id(breed), "breeding");
           const auto s = [](select::Select *e, const char *name) { const auto at = e->index_of(id(pool).kept_text(name)); if (at.has_value()) e->publish_state(*at); }; s(id(area), "area"); s(id(guests), "guests"); s(id(names), "names"); s(id(year), "year"); id(life).publish_state((size_t) id(pool).life_now());
           id(days).publish_state(id(pool).kept("days") > 0); id(slow).publish_state(id(pool).kept("seasons") > 0); id(wraps).publish_state(id(pool).kept("wrap") > 0); id(glides).publish_state(id(pool).kept("smooth") > 0);
           text::Text *const all[] = {id(temp_field), id(hum_field), id(co2_field), id(pm_field)}; for (int i = 0; i < 4; i++) all[i]->publish_state(id(pool).chosen(i)); id(update_from).publish_state(id(pool).kept_text("updates"));
@@ -30,12 +29,8 @@ esphome:
           id(pool).fade(id(fade_in).state);
           auto light = id(panel).make_call(); light.set_state(id(pool).kept("lit") > 0); light.set_brightness(id(pool).kept("brightness") / 100); light.set_transition_length(0); light.perform();
           id(version_now).publish_state(ESPHOME_PROJECT_VERSION);
-  platformio_options:
-    board_build.f_cpu: 200000000L
-    board_build.filesystem_size: ${update_room} # a new version waits here, compressed
-
-rp2:
-  board: rpipicow
+packages:
+  hardware: !include panel.yaml
 external_components:
   - source: { type: local, path: components }
 tidepool: # the password goes to the Wi-Fi from here (tidepool.cpp), not from wifi: below
@@ -66,8 +61,7 @@ api:
 ota: # while a version is written the pool is held still again and again, which is not a pool that is frozen. A version has to be signed (verify.cpp); only a build that is not for a gift takes an unsigned one, and only this way, over the local network
   - { platform: esphome, on_begin: { lambda: 'id(pool).updating(true);' }, on_state_change: { lambda: 'tidepool::update_is_local(state == ota::OTA_STARTED || state == ota::OTA_IN_PROGRESS);' }, on_error: { lambda: 'id(pool).updating(false); tidepool::update_failed();' } }
   - { platform: http_request, id: fetcher, on_begin: { lambda: 'id(pool).install_begins();' }, on_error: { lambda: 'id(pool).install_failed();' } }
-http_request: # ESPHome cannot check certificates on this chip: what protects an update is its signature (verify.cpp)
-  verify_ssl: false
+http_request:
   timeout: 15s
   follow_redirects: true # a release on GitHub answers with the address of another computer, twice
   redirect_limit: 5
@@ -130,6 +124,7 @@ number: # what they are after a start is what the panel kept (on_boot); what the
   - { platform: template, id: name_for, name: A name stays for, icon: mdi:timer-outline, unit_of_measurement: s, min_value: 3, max_value: 60, step: 1, initial_value: 15, optimistic: true, on_value: { lambda: 'id(pool).name_for(x);' } }
   - { platform: template, id: age, name: Days growing, icon: mdi:calendar-clock, unit_of_measurement: d, min_value: 0, max_value: 255, step: 1, initial_value: 0, mode: box, optimistic: true, on_value: { lambda: 'id(pool).grown(x);' } }
   # What these are at first comes from native/pool.config.mjs (usual() in tidepool.cpp)
+  - { platform: template, id: zoom_level, name: Habitat zoom, icon: mdi:magnify, mode: slider, unit_of_measurement: '%', min_value: 50, max_value: 150, step: 5, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).zoom(x);' } }
   - { platform: template, id: roam, name: Room beyond the edges, icon: mdi:arrow-expand-horizontal, unit_of_measurement: '%', min_value: 0, max_value: 150, step: 5, initial_value: 100, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).tune(0, x);' } }
   - { platform: template, id: food, name: Amount of food, icon: mdi:food-apple-outline, unit_of_measurement: '%', min_value: 20, max_value: 250, step: 5, initial_value: 100, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).tune(1, x);' } }
   - { platform: template, id: ground, name: Floor brightness, icon: mdi:brightness-6, unit_of_measurement: '%', min_value: 0, max_value: 100, step: 5, initial_value: 100, optimistic: true, entity_category: config, on_value: { lambda: 'id(pool).tune(2, x);' } }

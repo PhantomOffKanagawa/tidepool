@@ -13,17 +13,13 @@ Mask body, part, inner; Pt outline[sizeof outline / sizeof *outline]; int outlin
 int COLS, ROWS, PER_JOINT, PER_SPINE; float UNIT = 1, WIDE, HIGH, PER_UNIT;
 static Cross (*cross)[12]; static uint8_t *count; // what Mask::fill() keeps for every row
 static uint16_t *far; // for rim(): how far every LED is from the shape; only where an outline is wider than one LED
-#ifdef LIVE
 int *touched;
-#endif
 void sized(Room &r) {
   PER_UNIT = LED / UNIT; PER_JOINT = (int)(65536.f * LED / UNIT / 64); PER_SPINE = (int)(65536.f * LED / UNIT / 4096 * 16);
   const size_t rows = (size_t)ROWS * 4; Mask *const all[] = {&body, &part, &inner};
   for (Mask *m : all) { r.take(m->bits.all, rows * COLS); m->x0 = COLS; m->y0 = ROWS; m->x1 = m->y1 = -1; }
   r.take(cross, rows); r.take(count, rows); if (rimWide() > 1) r.take(far, (size_t)COLS * ROWS); else if (!r.loose && r.real()) far = nullptr;
-#ifdef LIVE
   r.take(touched, ROWS * 2); if (r.real()) for (int y = 0; y < ROWS; y++) { touched[y * 2] = COLS; touched[y * 2 + 1] = -1; }
-#endif
 }
 int isin(int a) { a &= TURN - 1; const int i = a >> 8; return T.sine[i] + ((T.sine[i + 1] - T.sine[i]) * (a & 255) >> 8); }
 int iatan2(int y, int x) { // within a quarter of a degree
@@ -106,9 +102,7 @@ void rim(uint8_t *rgb, const Mask &m, const uint8_t *c, int alpha, int wide) {
   for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) { if (!far[(y - y0) * w + x - x0]) continue; bool near = false; for (int dy = -wide; dy <= wide && !near; dy++) { const int j = y + dy; if (j >= y0 && j <= y1) near = far[(j - y0) * w + x - x0] + (dy < 0 ? -dy : dy) <= wide; } if (near) put(x, y); }
 }
 void paint4(uint8_t *rgba, const Mask &m, const uint8_t *c, int alpha) {
-#ifdef LIVE
   for (int y = m.y0; y <= m.y1; y++) { int *t = touched + y * 2; if (m.x0 < t[0]) t[0] = m.x0; if (m.x1 > t[1]) t[1] = m.x1; }
-#endif
   const int C = COLS, x0 = m.x0, x1 = m.x1; for (int y = m.y0; y <= m.y1; y++) { uint8_t *o = rgba + (y * C + x0) * 4; const uint8_t *a = m.bits[y * 4] + x0;
     for (int x = x0; x <= x1; x++, o += 4, a++) { int n = T.ones[a[0]] + T.ones[a[C]] + T.ones[a[2 * C]] + T.ones[a[3 * C]]; if (!n) continue; n = n * alpha >> 5; for (int i = 0; i < 3; i++) o[i] = (uint8_t)(o[i] + ((c[i] - o[i]) * n >> 8)); o[3] = (uint8_t)(o[3] + ((255 - o[3]) * n >> 8)); } }
 }

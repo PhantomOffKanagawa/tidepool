@@ -1,4 +1,4 @@
-// npm run release: the three files of a release, built and checked, in native/build/release-<version>. It publishes nothing: the last lines say
+// npm run release: both sets of firmware files, built and checked, in native/build/release-<version>. It publishes nothing: the last lines say
 // what to do with them (docs/UPDATES.md, "A release, step by step").
 //   npm run release                              builds for panels that are given away (npm run esphome -- --gift), checks, copies
 //   npm run release -- --place 52.5,13.4         words after -- go on to npm run esphome
@@ -11,10 +11,15 @@ import { cpSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { root } from '../build.mjs';
-import { BOARD, FLASH, KEY, RELEASES, ROOM, SPARE, mustNotHold, programOf, publicHalf, signedProgram, version } from './esphome.mjs';
+import { BOARD, manifest, matrixProblems, verifyMatrix, FLASH, KEY, RELEASES, ROOM, SPARE, mustNotHold, programOf, publicHalf, signedProgram, version } from './esphome.mjs';
 
-/** The names of the three files, as a panel and the install page ask for them. */
-export const releaseNames = (board = BOARD) => { const name = 'tidepool-' + board.replace(/_/g, '-'); return { usb: name + '.uf2', update: name + '.bin.gz', sum: name + '.bin.gz.md5', manifest: name + '.json' }; };
+/** The names of each board’s files, as a panel and the install page ask for them. */
+export function releaseNames(board = BOARD) {
+  const name = 'tidepool-' + board.replace(/_/g, '-');
+  if (board === 'matrix_portal_s3')
+    return { usb: name + '.factory.bin', update: name + '.ota.bin', manifest: name + '.json' };
+  return { usb: name + '.uf2', update: name + '.bin.gz', sum: name + '.bin.gz.md5', manifest: name + '.json' };
+}
 
 /** What is wrong with the files of a release in `dir`, as sentences; none: they can go out. `pem` is the key that has to have signed the update,
  *  `wanted` the version they have to be. Everything a panel would stumble over later is looked at here, while nothing is published yet. */
@@ -45,17 +50,24 @@ export function releaseProblems(dir, pem, wanted, names = releaseNames()) {
 }
 
 if (import.meta.filename === process.argv[1]) try {
-  const args = process.argv.slice(2), only = args.includes('--check'), more = args.filter(a => a !== '--check'), built = join(root, 'native/build'), names = releaseNames(), now = version();
-  for (const no of ['--send', '--hotspot-password', '--no-updates', '--new-key', '--version']) if (more.includes(no)) throw new Error(`A release is not built with ${no}.`);
+  const args = process.argv.slice(2), only = args.includes('--check'), more = args.filter(a => a !== '--check'), built = join(root, 'native/build'), names = releaseNames(), matrix = releaseNames('matrix_portal_s3'), files = [...Object.values(names), ...Object.values(matrix)], now = version();
+  for (const no of ['--board', '--send', '--hotspot-password', '--no-updates', '--new-key', '--version']) if (more.includes(no)) throw new Error(`A release is not built with ${no}.`);
   if (!existsSync(KEY) && !more.includes('--key')) throw new Error(`A release is signed, and there is no ${KEY} (npm run esphome -- --new-key makes it, once).`);
-  if (!only) { const r = spawnSync(process.execPath, [join(root, 'scripts/native/esphome.mjs'), '--gift', ...more], { stdio: 'inherit' }); if (r.status !== 0) throw new Error('Nothing was built, so there is no release.'); }
+  if (!only) for (const board of [BOARD, 'matrix_portal_s3']) {
+    const r = spawnSync(process.execPath, [join(root, 'scripts/native/esphome.mjs'), '--gift', '--board', board, ...more], { stdio: 'inherit' });
+    if (r.status !== 0) throw new Error(`Could not build ${board}. No release was prepared.`);
+  }
   const key = more.includes('--key') ? more[more.indexOf('--key') + 1] : KEY, wrong = releaseProblems(built, readFileSync(key, 'utf8'), now);
+  const app = readFileSync(join(built, matrix.update));
+  wrong.push(...matrixProblems(readFileSync(join(built, matrix.usb)), app, now));
+  verifyMatrix(join(built, matrix.update), key);
+  const expected = manifest(now, matrix.update, app, 'ESP32-S3');
+  if (JSON.stringify(JSON.parse(readFileSync(join(built, matrix.manifest)))) !== JSON.stringify(expected)) wrong.push('Wrong MatrixPortal manifest');
   if (wrong.length) throw new Error(`These files are no release:\n- ${wrong.join('\n- ')}`);
-  const to = join(built, 'release-' + now); mkdirSync(to, { recursive: true }); for (const f of Object.values(names)) cpSync(join(built, f), join(to, f));
+  const to = join(built, 'release-' + now); mkdirSync(to, { recursive: true }); for (const f of files) cpSync(join(built, f), join(to, f));
   const sum = f => createHash('sha256').update(readFileSync(join(to, f))).digest('hex').slice(0, 16);
-  console.log(`\nVersion ${now}, in native/build/release-${now}:`); for (const f of Object.values(names)) console.log(`  ${f.padEnd(34)} ${String(readFileSync(join(to, f)).length >> 10).padStart(5)} KB  sha256 ${sum(f)}...`);
+  console.log(`\nVersion ${now}, in native/build/release-${now}:`); for (const f of files) console.log(`  ${f.padEnd(34)} ${String(readFileSync(join(to, f)).length >> 10).padStart(5)} KB  sha256 ${sum(f)}...`);
   if (only) console.log('Checked as they are: whether they were built with --gift (a panel that takes nothing unsigned) is not in the files. npm run release without --check builds them so.');
-  console.log(`Nothing is published. To publish (docs/UPDATES.md, "A release, step by step"): try the .uf2 on a panel, then make a release called v${now} on GitHub with these four files, marked as the latest:`);
-  console.log(`  gh release create v${now} --repo PhantomOffKanagawa/tidepool --title "Tidepool ${now}" --notes "..." --latest ${Object.values(names).map(f => `native/build/release-${now}/${f}`).join(' ')}`);
-  console.log(`Panels look at ${RELEASES}${names.manifest} every six hours.`);
+  console.log('Local files only. GitHub publishes both boards and the card after release approval.');
+  for (const target of [names, matrix]) console.log(`Update manifest: ${RELEASES}${target.manifest}`);
 } catch (e) { console.error(e.message); process.exit(1); }

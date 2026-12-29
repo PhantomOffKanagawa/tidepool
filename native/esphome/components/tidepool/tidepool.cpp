@@ -9,8 +9,12 @@
 #include "esphome/components/wifi/wifi_component.h"
 #include "verify.h"
 #include "esphome/core/version.h"
+#ifdef USE_ESP32
+#include <esp_system.h>
+#else
 #include <Arduino.h>
 #include <WiFi.h>
+#endif
 
 namespace esphome { namespace tidepool {
 static const char *const TAG = "tidepool";
@@ -48,17 +52,27 @@ void Tidepool::loop() {
     case HotspotShow::CLOSE: allow_hotspot(false); ESP_LOGI(TAG, "The volume keys turn the panel's own network off"); close_hotspot(); break;
     default: break;
   }
+#ifndef USE_ESP32
   if (WiFi.getMode() == WIFI_AP) { WiFi.mode(WIFI_AP_STA); hotspot_ = true; }
+#endif
   answer_cable(); answer_names(); watch_join();
   // For whoever reads the log over the cable: what the panel is and how it is doing, in one line, soon after the start, when the network changes and every minute.
   // It names no network and no password; the address is the panel's own on the home's network, for whoever looks for it there.
   static uint32_t toldAt = 0; static int toldNet = -1; const int net = joined ? 3 : !open ? 0 : w->has_sta() ? 2 : 1;
   if (millis() > 3000 && (!toldAt || net != toldNet || millis() - toldAt > 60000)) {
+#ifdef USE_ESP32
+    char reason[24];
+    snprintf(reason, sizeof reason, "ESP reset %d", (int)esp_reset_reason());
+    const int free_kb = esp_get_free_heap_size() / 1024;
+#else
     static const char *const WHY[] = {"unknown", "power on", "the reset key", "a restart that was asked for", "a restart by the program", "a debugger", "a glitch", "too little power"}; const int why = (int) rp2040.getResetReason();
+    const char *reason = WHY[why >= 0 && why < 8 ? why : 0];
+    const int free_kb = rp2040.getFreeHeap() / 1024;
+#endif
     toldAt = millis() | 1; toldNet = net;
-    char wifi[40]; if (joined) snprintf(wifi, sizeof wifi, "on Wi-Fi at %s", WiFi.localIP().toString().c_str());
+    char ip[network::IP_ADDRESS_BUFFER_SIZE], wifi[80]; if (joined) snprintf(wifi, sizeof wifi, "on Wi-Fi at %s", network::get_ip_addresses()[0].str_to(ip));
     ESP_LOGI(TAG, "Tidepool " ESPHOME_PROJECT_VERSION " on " TIDEPOOL_BOARD ": %s; its own network: %s; updates: %s; %d animals, %.0f pictures a second, %d KB of memory free; last start: %s",
-             joined ? wifi : net == 2 ? "Wi-Fi lost" : w->has_sta() ? "joining Wi-Fi" : "no Wi-Fi set up", hotspot_now(), update_guard(), animals(), (double) fps(), (int) (rp2040.getFreeHeap() / 1024), WHY[why >= 0 && why < 8 ? why : 0]);
+             joined ? wifi : net == 2 ? "Wi-Fi lost" : w->has_sta() ? "joining Wi-Fi" : "no Wi-Fi set up", hotspot_now(), update_guard(), animals(), (double) fps(), free_kb, reason);
   }
   if (hotspot_ && joined) {
     hotspot_ = false;

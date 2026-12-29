@@ -17,6 +17,7 @@ const isRoom=k=>room.some(([name])=>name===k);
 const isSource=k=>room.some(([name])=>sourceKey(name)===k);
 const units={temperature:['°C','°F'],humidity:['%'],co2:['ppm'],fine_dust:['µg/m³','μg/m³','ug/m3','µg/m3']};
 const classes={temperature:'temperature',humidity:'humidity',co2:'carbon_dioxide',fine_dust:'pm25'};
+const zoom=['habitat_zoom','Habitat zoom',50,150,5,100];
 const roam=['room_beyond_the_edges','Beyond edges',0,150,5,Math.round(device.margin*100)];
 const tour=['change_area_every','Rotate every',0,240,1,0];
 const ranges = [
@@ -25,7 +26,7 @@ const ranges = [
   ['population', 'Population', 20, 300, 10, 120],
   ['brightness', 'Panel brightness', 1, 100, 1, 100],
   ['floor_brightness', 'Floor brightness', 0, 100, 5, Math.round(device.floor*100)],
-  roam,
+  zoom, roam,
 ];
 const switches = [['day_and_night','Day and night'], ['smooth_motion','Smooth motion'], ['wrap_around','Wrap around'], ['seasons_and_growth','Seasons and growth']];
 const slider=([k,label,min,max,step])=>`<label>${label}<input id="${k}" type="range" min="${min}" max="${max}" step="${step}"><output id="${k}Value"></output></label>`;
@@ -114,6 +115,15 @@ summary output{font-weight:500}
 #Settings input:checked{background:var(--sea)}
 #Settings input:checked::before{transform:translateX(16px)}
 input:disabled{opacity:.45;cursor:default}
+#extent{display:flex;align-items:center;gap:14px;padding:10px 12px;background:var(--foam);border-radius:10px;font-size:13px}
+#extent[hidden]{display:none}
+#water{display:grid;place-items:center;flex:none;width:70px;aspect-ratio:1;border:1px dashed var(--sea);border-radius:5px;background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/6px 6px}
+#window{aspect-ratio:1;border:2px solid var(--sea);border-radius:3px;background:color-mix(in srgb,var(--sea) 20%,transparent)}
+#extent small{display:block;line-height:1.45}
+#extent b{font-weight:500;font-variant-numeric:tabular-nums}
+#Settings{padding-right:9px}
+#zoomNumber{width:30px;min-width:0;text-align:right;font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--sea);padding:0;appearance:textfield}
+#zoomNumber::-webkit-inner-spin-button{appearance:none}
 #Settings label{border-bottom:1px solid var(--line)}
 footer{height:36px;gap:5px;border-top:1px solid var(--line)}
 footer small{flex:1;min-width:0;max-height:46px;overflow:auto}
@@ -122,6 +132,7 @@ footer small{flex:1;min-width:0;max-height:46px;overflow:auto}
 `;
 
 class Preview extends Live {
+  feed(col,row) { this.pool.feed(col*this.pool.unit,row*this.pool.unit); }
   picture() {
     const {data}=this.pool.leds({vivid:device.vivid!==false,floor:this.floor??device.floor,smooth:this.smooth});
     this.image.data.set(data);
@@ -211,8 +222,16 @@ class TidepoolCard extends HTMLElement {
         <small style="display:block">Each effect shows one reading’s influence before the others combine.</small>
       </div>
       <div class="view" id="Settings" hidden>
-        ${ranges.slice(3).map(slider).join('')}
-        <small>0% keeps animals in view. 100% lets them swim one screen past each edge.</small>
+        ${ranges.slice(3,5).map(slider).join('')}
+        <label for="habitat_zoom">Habitat zoom
+          <input id="habitat_zoom" type="range" min="50" max="150" step="5">
+          <span><input type="number" id="zoomNumber" min="50" max="150" step="5" aria-label="Habitat zoom percent">%</span>
+        </label>
+        ${slider(roam)}
+        <div id="extent">
+          <div id="water" aria-hidden="true"><div id="window"></div></div>
+          <div><b id="visibleSize"></b><small id="roamingSize"></small><small id="edgeSize"></small></div>
+        </div>
         ${switches.map(([k,label])=>`<label>${label}<input id="${k}" type="checkbox"></label>`).join('')}
       </div>
       <footer><small id="hint"></small></footer>
@@ -232,12 +251,26 @@ class TidepoolCard extends HTMLElement {
     }
     for(const [k] of [...ranges,...switches]) {
       const input=this.el(k);
-      input.oninput=()=>this.edit(k,input.type==='range'?input.valueAsNumber:input.checked,input.type==='range');
+      input.oninput=()=>{
+        this.edit(k,input.type==='range'?input.valueAsNumber:input.checked,input.type==='range');
+        if(k===zoom[0]&&this.panelPrefix){
+          clearTimeout(this.zoomTimer);
+          this.zoomTimer=setTimeout(()=>this.commit(k),200);
+        }
+      };
       if(input.type==='range')input.onchange=()=>{
+        if(k===zoom[0])clearTimeout(this.zoomTimer);
         if(k==='population')this.populate();
         this.commit(k);
       };
     }
+    const numeric=this.el('zoomNumber');
+    numeric.onchange=()=>{
+      const value=numeric.valueAsNumber;
+      numeric.value=Number.isFinite(value)?Math.max(50,Math.min(150,Math.round(value/5)*5)):this.value(zoom[0]);
+      this.edit(zoom[0],Number(numeric.value));
+    };
+    numeric.onkeydown=e=>{if(e.key==='Enter')numeric.blur()};
     this.el('portraits').onclick=()=>{this.pixels=!this.pixels;this.stats()};
     this.el('habitat_fade').onchange=e=>this.edit('habitat_fade',e.target.checked);
     this.el('allAreas').onclick=()=>this.edit('habitat_rotation','');
@@ -284,6 +317,7 @@ class TidepoolCard extends HTMLElement {
     const area=this.h?.states[this.areaEntity]?.state;
     const prefix=area&&!['unknown','unavailable'].includes(area)?this.areaEntity.slice(7,-5):undefined;
     if(!reset&&this.panelPrefix===prefix)return;
+    clearTimeout(this.zoomTimer);
     this.panelPrefix=prefix;
     this.ordering=false;
     this.visits=[];
@@ -510,7 +544,7 @@ class TidepoolCard extends HTMLElement {
       b.firstChild.src=thumbnails.get(id);
     }
   }
-  disconnectedCallback(){this.observer.disconnect();cancelAnimationFrame(this.frame);this.stopCamera()}
+  disconnectedCallback(){clearTimeout(this.zoomTimer);this.observer.disconnect();cancelAnimationFrame(this.frame);this.stopCamera()}
   stopCamera(){
     this.cameraRequest=null;
     this.nextFrame=0;
@@ -541,7 +575,7 @@ class TidepoolCard extends HTMLElement {
     image.onload=image.onerror=e=>{
       if(this.cameraRequest!==image)return;
       this.cameraRequest=null;
-      const ok=e.type==='load'&&[32,256].includes(image.naturalWidth)&&image.naturalHeight===image.naturalWidth&&this.cameraPath()===path&&this.visible&&!document.hidden;
+      const ok=e.type==='load'&&[32,64,256,512].includes(image.naturalWidth)&&image.naturalHeight===image.naturalWidth&&this.cameraPath()===path&&this.visible&&!document.hidden;
       if(ok)this.el('frame').replaceWith(image);
       this.showFrame(ok);
       this.nextFrame=performance.now()+(ok?1500:6000);
@@ -607,14 +641,31 @@ class TidepoolCard extends HTMLElement {
       const input=this.el(k);
       input.disabled=!this.available(k);
       if(input.type==='range'){
-        input.value=this.value(k);this.el(k+'Value').textContent=input.disabled?'—':k===tour[0]?(+input.value?input.value+' min':'Off'):input.value+'%';
+        input.value=this.value(k);
+        if(k===zoom[0]){
+          const numeric=this.el('zoomNumber');
+          numeric.disabled=input.disabled;
+          if(this.shadowRoot.activeElement!==numeric)numeric.value=input.disabled?'':input.value;
+          continue;
+        }
+        this.el(k+'Value').textContent=input.disabled?'—':k===tour[0]?(+input.value?input.value+' min':'Off'):input.value+'%';
       }else input.checked=this.value(k);
     }
     const pool=this.live.pool;
-    const margin=Math.min(pool.w,pool.h)*this.value(roam[0])/100;
-    if(pool.roam!==margin){
+    const visible=device.view*100/this.value(zoom[0]);
+    const margin=visible*this.value(roam[0])/100;
+    const extent=visible+2*margin;
+    const square=n=>Math.round(n)+' × '+Math.round(n);
+    this.el('extent').hidden=!this.available(zoom[0])||!this.available(roam[0]);
+    this.el('window').style.width=100*visible/extent+'%';
+    this.el('visibleSize').textContent=square(visible)+' in view';
+    this.el('roamingSize').textContent=square(extent)+' roaming area';
+    this.el('edgeSize').textContent=Math.round(margin)+' units beyond each edge';
+    if(pool.w!==visible||pool.roam!==margin){
       pool.roam=margin;
-      pool.resize(pool.w,pool.h);
+      pool.detail(visible/this.live.cols);
+      pool.resize(visible,visible);
+      this.live.picture();
     }
     this.syncRoom();
     this.live.floor=this.value('floor_brightness')/100;
