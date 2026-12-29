@@ -15,6 +15,7 @@
     "qa": "node scripts/qa.mjs",
     "native": "node scripts/native/main.mjs",
     "esphome": "node scripts/native/esphome.mjs",
+    "matrix-s3": "node scripts/native/matrix-s3.mjs",
     "release": "node scripts/native/release.mjs",
     "engine": "node scripts/native/wasm.mjs",
     "finish": "node scripts/finish.mjs"
